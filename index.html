@@ -49,6 +49,7 @@ details summary{cursor:pointer;color:#ccc}
 footer{text-align:center;color:#777;font-size:.75rem;padding:1rem 1rem 2rem}
 .topnav{max-width:760px;margin:0 auto;padding:1rem 1.2rem 0;display:flex;gap:1rem;flex-wrap:wrap;font-size:.78rem}
 .topnav a{color:#999;border:none} .topnav a:hover{color:#fff}
+.part2-list li{margin:.5rem 0}
 </style>
 </head>
 <body>
@@ -141,6 +142,7 @@ atbash (atbash 24)</code></pre></figure>
 <div class="exercise"><h4>Упражнение 1</h4><p>Какво дава <code>caesar 3 "HASKELL"</code>?</p><details><summary>Покажи отговора</summary><p>KDVNHOO. Всяка буква се мести с три места напред.</p></details></div>
 <div class="exercise"><h4>Упражнение 2</h4><p>Защо <code>caesar 26</code> не променя текста?</p><details><summary>Покажи отговора</summary><p>Защото местенето с 26 е пълен кръг в азбуката от 26 букви, а <code>mod 26</code> го свежда до 0.</p></details></div>
 <div class="exercise"><h4>Упражнение 3</h4><p>С тулчето по-горе, без Atbash, напишете думата MONAD. Колко руни получавате и защо?</p><details><summary>Покажи отговора</summary><p>Пет руни, по една за всяка буква, защото в MONAD няма двойка от таблицата.</p></details></div>
+<h2 id="part2">Част II</h2><p>По-трудните бележки вече живеят тук, в черната книга. Без да си прочел „На групи и монади“, не си готов.</p><ol class="part2-list"><li><a href="part2-naturality-yoneda.html">Естественост и трикът на Йонеда</a></li><li><a href="part2-functors-naturality-yoneda.html">Функтори, естественост и Йонеда в дълбочина</a></li><li><a href="part2-function-types.html">Функционални типове в дълбочина</a></li><li><a href="part2-sums.html">Типове суми и копроизведения в дълбочина</a></li><li><a href="part2-products.html">Типове произведения, моноидални категории и вътрешни моноиди</a></li><li><a href="part2-adjunctions.html">Спрегнатости</a></li><li><a href="part2-algebras-coalgebras.html">Алгебри и коалгебри</a></li></ol><p class="tool-note">Бележките в Част II са превод и адаптация по Bartosz Milewski, <em>Category Theory for Programmers</em> (<a href="https://github.com/hmemcpy/milewski-ctfp-pdf">оригиналът</a>), под лиценз <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; подробности има на всяка страница.</p>
 <nav class="pager" aria-label="Навигация между страници"><a href="https://359haskelljunkie.github.io/na-grupi-i-monadi/h14.html"><small>Предишна</small>H14. Малък финален проект</a><a class="next" href="https://359haskelljunkie.github.io/na-grupi-i-monadi/#contents"><small>Следваща</small>Съдържание</a></nav>
 
 </article></main>
