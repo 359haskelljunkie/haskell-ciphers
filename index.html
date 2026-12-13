@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
 <title>H15. Шифри в Haskell | На групи и монади</title>
 <meta name="description" content="Шифърът на Цезар в Haskell, Atbash, Gematria Primus и разчитането на страницата A WARNING от Liber Primus.">
 <style>
@@ -21,6 +22,12 @@ code{color:#fff}
 .code-label{margin-right:.8rem;color:#ddd}
 .codeblock pre,.decode-steps{margin:0;padding:.8rem .9rem;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.86rem;line-height:1.55}
 .decode-steps{border:1px solid #333;background:#050505;margin:1.1rem 0}
+.decode-table{width:100%;border-collapse:collapse;font-size:.82rem;margin:1.1rem 0}
+.decode-table th,.decode-table td{border-bottom:1px solid #2a2a2a;padding:.4rem .35rem;text-align:left;vertical-align:top}
+.decode-table th{color:#999;font-weight:normal}
+.decode-table .runes{font-size:1.05rem;color:#fff;white-space:nowrap}
+.decode-table .sum{text-align:right;white-space:nowrap}
+.steps li{margin:.35rem 0}
 .warning-text p{margin:.25rem 0}
 .table-wrap{overflow-x:auto}
 .rune-table{width:100%;border-collapse:collapse;font-size:.82rem}
@@ -81,55 +88,41 @@ map (shift (-3)) "SURJUDPPLQJ SUDALV"</code></pre></figure>
 <h2>Atbash: азбуката в огледало</h2>
 <p>Има и по-стар трик: азбуката се обръща като в огледало. Първата буква се разменя с последната, втората с предпоследната и така нататък. Това се нарича Atbash. При него шифроването и разшифроването са една и съща операция, защото огледалото, приложено два пъти, връща оригинала.</p>
 <p>Ако буквите са номерирани от 0 до 28, както ще бъде след малко при руните, огледалото е една сметка:</p>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">atbash :: Int -&gt; Int
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">:{
+atbash :: Int -&gt; Int
 atbash i = 28 - i
-
+:}
 atbash (atbash 24)</code></pre></figure>
 <p>Резултатът е 24, откъдето сме тръгнали. Това е малка инволюция: стрелка, която е обратна на самата себе си. В Глава 10 ще срещнете изоморфизмите, а в Глава 16 групите, където всяка стъпка може да се върне назад. Шифрите са добър първи пример и за двете.</p>
 <h2>Една страница от Liber Primus</h2>
 <p>През 2014 г. загадката Cicada 3301 публикува <em>Liber Primus</em>, книга, написана с 29 руни. Азбуката се нарича Gematria Primus. Всяка руна отговаря на латинска буква или на двойка букви като TH и NG, и носи просто число. Някои латински букви споделят руна: U и V са една руна, C и K също, S и Z също. Затова разчетеният текст понякога изглежда като BOOC вместо BOOK и читателят довършва смисъла.</p>
-<div class="table-wrap"><table class="rune-table"><caption class="caption">Gematria Primus: руна, латински запис и просто число.</caption><tr><td><span class="r">ᚠ</span><br>F<br>2</td><td><span class="r">ᚢ</span><br>U<br>3</td><td><span class="r">ᚦ</span><br>TH<br>5</td><td><span class="r">ᚩ</span><br>O<br>7</td><td><span class="r">ᚱ</span><br>R<br>11</td><td><span class="r">ᚳ</span><br>C<br>13</td><td><span class="r">ᚷ</span><br>G<br>17</td><td><span class="r">ᚹ</span><br>W<br>19</td><td><span class="r">ᚺ</span><br>H<br>23</td><td><span class="r">ᚾ</span><br>N<br>29</td></tr><tr><td><span class="r">ᛁ</span><br>I<br>31</td><td><span class="r">ᛄ</span><br>J<br>37</td><td><span class="r">ᛇ</span><br>EO<br>41</td><td><span class="r">ᛈ</span><br>P<br>43</td><td><span class="r">ᛉ</span><br>X<br>47</td><td><span class="r">ᛋ</span><br>S<br>53</td><td><span class="r">ᛏ</span><br>T<br>59</td><td><span class="r">ᛒ</span><br>B<br>61</td><td><span class="r">ᛖ</span><br>E<br>67</td><td><span class="r">ᛗ</span><br>M<br>71</td></tr><tr><td><span class="r">ᛚ</span><br>L<br>73</td><td><span class="r">ᛝ</span><br>NG<br>79</td><td><span class="r">ᛟ</span><br>OE<br>83</td><td><span class="r">ᛞ</span><br>D<br>89</td><td><span class="r">ᚪ</span><br>A<br>97</td><td><span class="r">ᚫ</span><br>AE<br>101</td><td><span class="r">ᚣ</span><br>Y<br>103</td><td><span class="r">ᛡ</span><br>IA<br>107</td><td><span class="r">ᛠ</span><br>EA<br>109</td></tr></table></div>
-<p>Първата страница на книгата се казва A WARNING, предупреждение. Тя е шифрована точно с Atbash: всяка руна е заменена с огледалната си в таблицата от 29 руни. Самата страница стои сама <a href="https://359haskelljunkie.github.io/na-grupi-i-monadi/warning.html">преди предговора</a>. Ето как се разчита, стъпка по стъпка.</p>
-<p>Като приложите огледалото руна по руна, се получава следният текст. Руната за NG може да се чете и като ING, затова първата дума излиза WARNNG и се чете WARNING.</p>
-<figure style="margin:1.2rem auto;text-align:center"><img src="assets/liber-primus-warning.jpg" alt="Страницата A WARNING от Liber Primus" style="max-width:min(92vw,520px);height:auto;background:#fff"><figcaption style="color:#999;font-size:.8rem;margin-top:.4rem">Страницата A WARNING от Liber Primus (Cicada 3301, 2014).</figcaption></figure>
-<pre class="decode-steps">Key: Substitution with reversed Gematria (Gematria Primus 2014).
-
-ᚱ•ᛝᚱᚪᛗᚹ
-ᛄᛁᚻᛖᛁᛡᛁ•ᛗᚫᚣᚹ•ᛠᚪᚫᚾ•ᚣᛖᛈ•ᛄᚫᚫᛞ
-ᛁᛉᛞᛁᛋᛇ•ᛝᛚᚱᛇ•ᚦᚫᛡ•ᛞᛗᚫᛝ•ᛇᚫ•ᛄᛁ•ᛇᚪᛡᛁ
-ᛇᛁᛈᛇ•ᚣᛁ•ᛞᛗᚫᛝᚻᛁᚳᛟᛁ
-ᛠᛖᛗᚳ•ᚦᚫᛡᚪ•ᛇᚪᛡᚣ
-ᛁᛉᛋᛁᚪᛖᛁᛗᛞᛁ•ᚦᚫᛡᚪ•ᚳᚠᚣ
-ᚳᚫ•ᛗᚫᛇ•ᛁᚳᛖᛇ•ᚫᚪ•ᛞᛚᚱᚹᛁ•ᚣᛖᛈ•ᛄᚫᚫᛞ
-ᚫᚪ•ᚣᛁ•ᚾᛁᛈᛈᚱᛟᛁ•ᛞᚫᛗᛇᚱᛖᛗᛁᚳ•ᛝᛖᚣᛖᛗ
-ᛁᛖᚣᛁᚪ•ᚣᛁ•ᛝᚫᚪᚳᛈ•ᚫᚪ•ᚣᛁᛖᚪ•ᛗᛡᚾᛄᛁᚪᛈ
-ᛠᚫᚪ•ᚱᚻᚻ•ᛖᛈ•ᛈᚱᛞᚪᛁᚳ
-
-Using Gematria Primus 2013, the runes become:
-
-R NGRAMW JIHEIIAI MAEYW EAAAEN YEP JAEAED
-IXDISEO NGLREO THAEIA DMAENG EOAE JI EOAIAI
-EOIPEO YI DMAENGHICOEI EAEMC THAEIAA EOAIAY
-IXSIAEIMDI THAEIAA CFY CAE MAEEO ICEEO AE
-ADLRWI YEP JAEAED AEA YI NICCROEI
-DAEMEOREMIC NGEYEM IEYIA YI NGAEACC AEA
-YIEA MIANJIAC EAAEA RHH EC CRDAIC
-
-Applying Gematria Primus 2014 to each letter/rune yields:</pre>
-<div class="warning-text">
-<p>A WARNING</p>
-<p>BELIEVE NOTHING FROM THIS BOOK</p>
-<p>EXCEPT WHAT YOU KNOW TO BE TRUE</p>
-<p>TEST THE KNOWLEDGE</p>
-<p>FIND YOUR TRUTH</p>
-<p>EXPERIENCE YOUR DEATH</p>
-<p>DO NOT EDIT OR CHANGE THIS BOOK</p>
-<p>OR THE MESSAGE CONTAINED WITHIN</p>
-<p>EITHER THE WORDS OR THEIR NUMBERS</p>
-<p>FOR ALL IS SACRED</p>
-</div>
+<div class="table-wrap"><table class="rune-table"><caption class="caption">Gematria Primus: руна, латински запис и просто число.</caption><tr><td><span class="r">ᚠ</span><br>F<br>2</td><td><span class="r">ᚢ</span><br>U<br>3</td><td><span class="r">ᚦ</span><br>TH<br>5</td><td><span class="r">ᚩ</span><br>O<br>7</td><td><span class="r">ᚱ</span><br>R<br>11</td><td><span class="r">ᚳ</span><br>C<br>13</td><td><span class="r">ᚷ</span><br>G<br>17</td><td><span class="r">ᚹ</span><br>W<br>19</td><td><span class="r">ᚻ</span><br>H<br>23</td><td><span class="r">ᚾ</span><br>N<br>29</td></tr><tr><td><span class="r">ᛁ</span><br>I<br>31</td><td><span class="r">ᛄ</span><br>J<br>37</td><td><span class="r">ᛇ</span><br>EO<br>41</td><td><span class="r">ᛈ</span><br>P<br>43</td><td><span class="r">ᛉ</span><br>X<br>47</td><td><span class="r">ᛋ</span><br>S<br>53</td><td><span class="r">ᛏ</span><br>T<br>59</td><td><span class="r">ᛒ</span><br>B<br>61</td><td><span class="r">ᛖ</span><br>E<br>67</td><td><span class="r">ᛗ</span><br>M<br>71</td></tr><tr><td><span class="r">ᛚ</span><br>L<br>73</td><td><span class="r">ᛝ</span><br>NG<br>79</td><td><span class="r">ᛟ</span><br>OE<br>83</td><td><span class="r">ᛞ</span><br>D<br>89</td><td><span class="r">ᚪ</span><br>A<br>97</td><td><span class="r">ᚫ</span><br>AE<br>101</td><td><span class="r">ᚣ</span><br>Y<br>103</td><td><span class="r">ᛡ</span><br>IA<br>107</td><td><span class="r">ᛠ</span><br>EA<br>109</td></tr></table></div>
+<p>Първата страница на книгата се казва A WARNING, предупреждение. Тя е шифрована точно с Atbash: всяка руна е заменена с огледалната си в таблицата от 29 руни. Самата страница стои сама <a href="https://359haskelljunkie.github.io/na-grupi-i-monadi/warning.html">преди предговора</a>.</p>
+<figure style="margin:1.2rem auto;text-align:center"><img src="assets/liber-primus-warning.jpg" alt="Страницата A WARNING от Liber Primus" style="max-width:min(92vw,520px);height:auto;background:#fff"><figcaption style="color:#999;font-size:.8rem;margin-top:.4rem">Страницата A WARNING от Liber Primus (Cicada 3301, 2014). Транскрипцията на руните по-долу следва общностната транскрипция на страницата.</figcaption></figure>
+<h3>Ето как се разчита, стъпка по стъпка</h3>
+<ol class="steps">
+<li>Преписвате руните ред по ред. Точката • разделя думите.</li>
+<li>Номерирате руните в таблицата Gematria Primus от 0 до 28: F е 0, U е 1 и така до EA, което е 28.</li>
+<li>Всяка руна с номер <code>i</code> заменяте с руната с номер <code>28 - i</code>. Това е огледалото Atbash.</li>
+<li>Четете получените букви. Някои руни носят двойка букви, а руната NG в края на дума се чете като ING, затова буквалното WARNNG се чете WARNING. U и V споделят руна, C и K също, затова буквалното BELIEUE, CNOW и BOOC се четат BELIEVE, KNOW и BOOK.</li>
+<li>За числата заменяте всяка разчетена руна с нейното просто число от таблицата и събирате реда.</li>
+</ol>
+<div class="table-wrap"><table class="decode-table"><caption class="caption" style="color:#999;text-align:left;margin-bottom:.5rem">Ред по ред: шифрованите руни, разчетеният текст и сумата от простите числа на разчетените руни.</caption>
+<thead><tr><th>Ред</th><th>Руни</th><th>Разчетен текст</th><th style="text-align:right">Сума</th></tr></thead>
+<tbody>
+<tr><td>1</td><td class="runes">ᚱ•ᛝᚱᚪᛗᚹ</td><td>A WARNING</td><td class="sum">332</td></tr>
+<tr><td>2</td><td class="runes">ᛄᛁᚻᛖᛁᛡᛁ•ᛗᚫᚣᚹ•ᛠᚪᚫᚾ•ᚣᛖᛈ•ᛄᚫᚫᛞ</td><td>BELIEVE NOTHING FROM THIS BOOK</td><td class="sum">757</td></tr>
+<tr><td>3</td><td class="runes">ᛁᛉᛞᛁᛋᛇ•ᛝᛚᚱᛇ•ᚦᚫᛡ•ᛞᛗᚫᛝ•ᛇᚫ•ᛄᛁ•ᛇᚪᛡᛁ</td><td>EXCEPT WHAT YOU KNOW TO BE TRUE</td><td class="sum">1009</td></tr>
+<tr><td>4</td><td class="runes">ᛇᛁᛈᛇ•ᚣᛁ•ᛞᛗᚫᛝᚻᛁᚳᛟᛁ</td><td>TEST THE KNOWLEDGE</td><td class="sum">691</td></tr>
+<tr><td>5</td><td class="runes">ᛠᛖᛗᚳ•ᚦᚫᛡᚪ•ᛇᚪᛡᚣ</td><td>FIND YOUR TRUTH</td><td class="sum">353</td></tr>
+<tr><td>6</td><td class="runes">ᛁᛉᛋᛁᚪᛖᛁᛗᛞᛁ•ᚦᚫᛡᚪ•ᚳᚠᚣ</td><td>EXPERIENCE YOUR DEATH</td><td class="sum">769</td></tr>
+<tr><td>7</td><td class="runes">ᚳᚫ•ᛗᚫᛇ•ᛁᚳᛖᛇ•ᚫᚪ•ᛞᛚᚱᚹᛁ•ᚣᛖᛈ•ᛄᚫᚫᛞ</td><td>DO NOT EDIT OR CHANGE THIS BOOK</td><td class="sum">911</td></tr>
+<tr><td>8</td><td class="runes">ᚫᚪ•ᚣᛁ•ᚾᛁᛈᛈᚱᛟᛁ•ᛞᚫᛗᛇᚱᛖᛗᛁᚳ•ᛝᛖᚣᛖᛗ</td><td>OR THE MESSAGE CONTAINED WITHIN</td><td class="sum">1051</td></tr>
+<tr><td>9</td><td class="runes">ᛁᛖᚣᛁᚪ•ᚣᛁ•ᛝᚫᚪᚳᛈ•ᚫᚪ•ᚣᛁᛖᚪ•ᛗᛡᚾᛄᛁᚪᛈ</td><td>EITHER THE WORDS OR THEIR NUMBERS</td><td class="sum">859</td></tr>
+<tr><td>10</td><td class="runes">ᛠᚫᚪ•ᚱᚻᚻ•ᛖᛈ•ᛈᚱᛞᚪᛁᚳ</td><td>FOR ALL IS SACRED</td><td class="sum">677</td></tr>
+</tbody></table></div>
 <p>На български: не вярвайте на нищо от тази книга, освен на това, което знаете, че е вярно. Проверете знанието. Намерете своята истина. Това е добър съвет и за тази книга тук.</p>
-<p>Има и числа, както обещава последният ред. Ако всяка руна се замени с нейното просто число от таблицата, сумата на всеки ред е просто число: 757, 1009, 691, 353, 769, 911, 1051, 859 и 677. Някои от тях, прочетени наобратно, пак са прости. Огледалото е навсякъде.</p>
+<p>Има и числа, както обещава последният ред. Сумата на всеки ред от текста, без заглавието, е просто число: 757, 1009, 691, 353, 769, 911, 1051, 859 и 677. Самото заглавие A WARNING дава 332, което не е просто. Някои от сумите, прочетени наобратно, пак са прости: 757, 1009, 353 и 769. Огледалото е навсякъде.</p>
 <h2>Пробвайте сами</h2>
 <p>Тук можете да превеждате между латински букви и руни. Пишете в едното поле и другото се обновява. Ако включите Atbash, преводът минава през огледалото, както на страницата по-горе. Опитайте да напишете A WARNING с включен Atbash и после да върнете руните обратно.</p>
 <div class="rune-tool">
@@ -141,7 +134,7 @@ Applying Gematria Primus 2014 to each letter/rune yields:</pre>
 <label style="margin:0"><input type="checkbox" id="rune-atbash" checked> Atbash (огледало)</label>
 <button type="button" id="rune-copy">Копирай руните</button>
 </div>
-<p class="tool-note">Двойките TH, EO, NG, OE, AE, IA и EA са по една руна. V се пише с руната на U, K с руната на C, Z с руната на S.</p>
+<p class="tool-note">Двойките TH, EO, NG, OE, AE, IA и EA са по една руна, а ING се пише с една руна NG, както в Liber Primus. V се пише с руната на U, K с руната на C, Z с руната на S.</p>
 </div>
 <div class="summary-box"><h3>Обобщение</h3><p>Шифърът на Цезар е местене, Atbash е огледало. И при двата разшифроването е обратната стрелка на шифроването. В Haskell цялата работа се събира в една функция за една буква и един <code>map</code> за целия текст.</p></div>
 <h2>Упражнения</h2>
@@ -156,7 +149,7 @@ Applying Gematria Primus 2014 to each letter/rune yields:</pre>
 (function () {
   "use strict";
   var TOKENS = ["F","U","TH","O","R","C","G","W","H","N","I","J","EO","P","X","S","T","B","E","M","L","NG","OE","D","A","AE","Y","IA","EA"];
-  var RUNES = ["\u16A0","\u16A2","\u16A6","\u16A9","\u16B1","\u16B3","\u16B7","\u16B9","\u16BA","\u16BE","\u16C1","\u16C4","\u16C7","\u16C8","\u16C9","\u16CB","\u16CF","\u16D2","\u16D6","\u16D7","\u16DA","\u16DD","\u16DF","\u16DE","\u16AA","\u16AB","\u16A3","\u16E1","\u16E0"];
+  var RUNES = ["\u16A0","\u16A2","\u16A6","\u16A9","\u16B1","\u16B3","\u16B7","\u16B9","\u16BB","\u16BE","\u16C1","\u16C4","\u16C7","\u16C8","\u16C9","\u16CB","\u16CF","\u16D2","\u16D6","\u16D7","\u16DA","\u16DD","\u16DF","\u16DE","\u16AA","\u16AB","\u16A3","\u16E1","\u16E0"];
   var ALIAS = { "V": "U", "K": "C", "Z": "S" };
   var DIGRAPHS = ["TH","EO","NG","OE","AE","IA","EA"];
   var latinEl = document.getElementById("rune-latin");
@@ -168,7 +161,8 @@ Applying Gematria Primus 2014 to each letter/rune yields:</pre>
     var up = text.toUpperCase(), out = "", i = 0;
     while (i < up.length) {
       var two = up.substr(i, 2), tok = null;
-      if (DIGRAPHS.indexOf(two) !== -1) { tok = two; i += 2; }
+      if (up.substr(i, 3) === "ING") { tok = "NG"; i += 3; }
+      else if (DIGRAPHS.indexOf(two) !== -1) { tok = two; i += 2; }
       else if (/[A-Z]/.test(up[i])) { tok = ALIAS[up[i]] || up[i]; i += 1; }
       else { out += up[i]; i += 1; continue; }
       var idx = idxOfToken(tok);
@@ -181,7 +175,7 @@ Applying Gematria Primus 2014 to each letter/rune yields:</pre>
   function runesToLatin(text) {
     var out = "";
     for (var i = 0; i < text.length; i++) {
-      var ch = text[i]; if (ch === "\u16BB") { ch = "\u16BA"; } if (ch === "\u16DC") { ch = "\u16DD"; }
+      var ch = text[i]; if (ch === "\u16BA") { ch = "\u16BB"; } if (ch === "\u16DC") { ch = "\u16DD"; }
       var idx = RUNES.indexOf(ch);
       if (idx === -1) { out += text[i]; continue; }
       if (atbashEl && atbashEl.checked) { idx = 28 - idx; }
