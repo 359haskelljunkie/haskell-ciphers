@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Глава 17. Рекурсия, списъци и сгъване | Черната книга на Haskell</title>
+<title>Глава 17. Рекурсия, списъци и сгъване | Intus - черната книга на Haskell</title>
 <style>
 body{margin:0;background:#000;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);color:#f2f2f2;font-family:"Courier New",Courier,monospace;font-size:14px;line-height:1.7;letter-spacing:.02em;text-shadow:0 0 6px rgba(255,255,255,.18)}
 main{max-width:760px;margin:0 auto;padding:2.2rem 1.2rem 1rem}
@@ -57,9 +57,46 @@ th,td{border-bottom:1px solid #2a2a2a;padding:.4rem .35rem;text-align:left;verti
 pre{white-space:pre-wrap;overflow-wrap:anywhere}
 .math,.display-math{overflow-x:auto}
 .part2-list li{margin:.5rem 0}
-.pager{display:flex;justify-content:space-between;gap:1rem;margin:2rem 0}.lesson-link{border:1px solid #333;padding:.8rem 1rem;margin:1rem 0}figure{margin:1rem 0}figcaption{color:#999;font-size:.8rem}svg{max-width:100%;height:auto;background:#fff}img{max-width:100%}table{border-collapse:collapse}td,th{border-bottom:1px solid #2a2a2a;padding:.35rem}footer{text-align:center;color:#666;font-size:.75rem;padding:1rem}</style>
+.pager{display:flex;justify-content:space-between;gap:1rem;margin:2rem 0}.lesson-link{border:1px solid #333;padding:.8rem 1rem;margin:1rem 0}figure{margin:1rem 0}figcaption{color:#999;font-size:.8rem}svg{max-width:100%;height:auto;background:#fff}img{max-width:100%}table{border-collapse:collapse}td,th{border-bottom:1px solid #2a2a2a;padding:.35rem}footer{text-align:center;color:#666;font-size:.75rem;padding:1rem}
+/* Intus light theme: white book design */
+.theme-toggle{margin-left:auto;background:transparent;color:#999;border:1px solid #444;padding:.25rem .7rem;font-family:inherit;font-size:.78rem;cursor:pointer}
+.theme-toggle:hover{color:#fff;border-color:#888}
+html.light body{background:#fff;background-image:none;color:#241f2e;font-family:Georgia,"Times New Roman",serif;font-size:17px;letter-spacing:0;text-shadow:none}
+html.light h1,html.light h2,html.light h3,html.light h4{font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:#3f1d6e}
+html.light a{color:#5e2b97;border-bottom-color:rgba(214,51,132,.45)}
+html.light a:hover{color:#d63384;border-bottom-color:#d63384}
+html.light .welcome{color:#3f1d6e}
+html.light .chapter-kicker{color:#d63384}
+html.light .goal-box,html.light .summary-box,html.light .exercise,html.light .warning-text,html.light .rune-tool,html.light .note,html.light .lesson-link{border-color:#e7def2;background:#f3edfb}
+html.light code{color:#3f1d6e}
+html.light .codeblock{border-color:#ddd3ec;background:#fff}
+html.light .codeblock figcaption{border-bottom-color:#ddd3ec;color:#665d75;background:#f7f3fc}
+html.light .code-label{color:#5e2b97}
+html.light .decode-steps{border-color:#e7def2;background:#fff}
+html.light .decode-table th,html.light .decode-table td,html.light th,html.light td{border-bottom-color:#e7def2}
+html.light .decode-table th{color:#665d75}
+html.light .decode-table .runes{color:#3f1d6e}
+html.light .rune-table caption{color:#665d75}
+html.light .rune-table td{border-bottom-color:#e7def2;color:#241f2e}
+html.light .rune-table .r{color:#5e2b97}
+html.light .rune-tool label{color:#241f2e}
+html.light .rune-tool textarea{background:#fff;color:#241f2e;border-color:#ddd3ec}
+html.light button{background:#5e2b97;color:#fff;border-color:#5e2b97}
+html.light button:hover{background:#d63384;border-color:#d63384}
+html.light .tool-note{color:#665d75}
+html.light details summary{color:#5e2b97}
+html.light .pager small{color:#665d75}
+html.light footer{color:#665d75}
+html.light .topnav a{color:#665d75}
+html.light .topnav a:hover{color:#d63384}
+html.light figcaption{color:#665d75}
+html.light .theme-toggle{background:#fff;color:#5e2b97;border-color:#5e2b97}
+html.light .theme-toggle:hover{background:#fdeef6;color:#d63384;border-color:#d63384}
+</style>
+<script>try{if(localStorage.getItem("intus-theme")==="light")document.documentElement.classList.add("light")}catch(e){}</script>
 </head>
 <body>
+<nav class="topnav" aria-label="Основна навигация"><a href="index.html">Съдържание</a><a href="https://359haskelljunkie.github.io/na-grupi-i-monadi/">На групи и монади</a><button class="theme-toggle" type="button" aria-pressed="false">Светла тема</button></nav>
 <main class="wrap"><article class="reading">
 <p class="chapter-kicker">Глава 17</p><h1>Рекурсия, списъци и сгъване</h1>
 
@@ -270,6 +307,7 @@ foldMap (\word -&gt; word ++ " ") ["добър", "ден"]
 <div class="lesson-link"><span>Haskell пътечка към тази глава: </span><span><a href="https://359haskelljunkie.github.io/na-grupi-i-monadi/h07.html">H7. Списъци: map, filter и рекурсия</a> <a href="https://359haskelljunkie.github.io/na-grupi-i-monadi/h08.html">H8. Сгъване: foldr, foldl и foldMap</a></span></div>
 <nav class="pager" aria-label="Навигация между страници"><a href="chapter-16.html"><small>Предишна</small>Групи: когато всяка стъпка може да се върне назад</a><a class="next" href="chapter-18.html"><small>Следваща</small>Ефекти: когато функцията прави и нещо друго</a></nav>
 </article></main>
-<footer>Черната книга на Haskell - Author: HASKELL JUNKIE</footer>
+<footer>Intus - черната книга на Haskell - Author: HASKELL JUNKIE</footer>
+<script>(function(){var b=document.querySelector('.theme-toggle');function sync(){var l=document.documentElement.classList.contains('light');b.textContent=l?'Черна тема':'Светла тема';b.setAttribute('aria-pressed',l?'true':'false')}b.addEventListener('click',function(){var l=document.documentElement.classList.toggle('light');try{localStorage.setItem('intus-theme',l?'light':'dark')}catch(e){}sync()});sync()})();</script>
 </body>
 </html>
