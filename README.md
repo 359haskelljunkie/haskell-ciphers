@@ -5,4 +5,4 @@
 Жив адрес: https://359haskelljunkie.github.io/haskell-ciphers/
 Бялата книга: https://359haskelljunkie.github.io/na-grupi-i-monadi/
 
-Author: HASKELL JUNKIE
+haskell junkie
