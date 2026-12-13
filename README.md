@@ -1,15 +1,8 @@
-# Шифри в Haskell
+# Черната книга на Haskell
 
-Малък черен сайт за шифри, руни и загадки: шифърът на Цезар в Haskell, Atbash, Gematria Primus, разчитането на страницата A WARNING от Liber Primus и преводач Latin <-> руни.
+Огледалната черна книга до „На групи и монади“: Глава 1 е за шифрите и руните, после идват Глави 11-20 и Част II.
 
 Жив адрес: https://359haskelljunkie.github.io/haskell-ciphers/
+Бялата книга: https://359haskelljunkie.github.io/na-grupi-i-monadi/
 
-Свързан с книгата „На групи и монади“: https://359haskelljunkie.github.io/na-grupi-i-monadi/
-Страницата с руните преди предговора води насам.
-
-## Структура
-
-- `index.html` - урокът и тулчето, един файл, без зависимости
-- `assets/` - изображения
-
-Проектът е направен да расте: нови загадки могат да се добавят като отделни страници до `index.html`.
+Author: HASKELL JUNKIE
