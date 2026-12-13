@@ -6,12 +6,13 @@
 <title>H15. Шифри в Haskell | На групи и монади</title>
 <meta name="description" content="Шифърът на Цезар в Haskell, Atbash, Gematria Primus и разчитането на страницата A WARNING от Liber Primus.">
 <style>
-body{margin:0;background:#000;color:#f2f2f2;font-family:"Courier New",Courier,monospace;font-size:15px;line-height:1.65}
+body{margin:0;background:#000;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);color:#f2f2f2;font-family:"Courier New",Courier,monospace;font-size:14px;line-height:1.7;letter-spacing:.02em;text-shadow:0 0 6px rgba(255,255,255,.18)}
 main{max-width:760px;margin:0 auto;padding:2.2rem 1.2rem 1rem}
 h1,h2,h3,h4{font-family:"Courier New",Courier,monospace;color:#fff;line-height:1.3}
-h1{font-size:1.55rem} h2{font-size:1.15rem;margin-top:2.2rem} h3{font-size:1rem}
+h1{font-size:1.35rem;letter-spacing:.08em} h2{font-size:1.15rem;margin-top:2.2rem} h3{font-size:1rem}
 a{color:#fff;text-decoration:none;border-bottom:1px dotted #888}
 a:hover{border-bottom-color:#fff}
+.welcome{font-size:1.35rem;letter-spacing:.14em;color:#fff;margin:0 0 1.8rem;text-transform:none}
 .chapter-kicker{color:#999;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase}
 .goal-box,.summary-box,.exercise,.warning-text,.rune-tool{border:1px solid #333;padding:.9rem 1rem;margin:1.1rem 0;background:#050505}
 code{color:#fff}
@@ -47,7 +48,7 @@ footer{text-align:center;color:#777;font-size:.75rem;padding:1rem 1rem 2rem}
 <nav class="topnav" aria-label="Основна навигация"><a href="https://359haskelljunkie.github.io/na-grupi-i-monadi/#contents">Съдържание</a><a href="https://359haskelljunkie.github.io/na-grupi-i-monadi/warning.html">Предупреждение</a><a href="https://359haskelljunkie.github.io/na-grupi-i-monadi/preface.html">Предговор</a></nav>
 <main><article class="reading ciphers-black">
 
-<p class="chapter-kicker">Haskell урок H15</p><h1>Шифри в Haskell</h1>
+<p class="welcome">Welcome, Pilgrim</p><p class="chapter-kicker">Haskell урок H15</p><h1>Шифри в Haskell</h1>
 <div class="goal-box"><strong>Цел:</strong> Да напишете малък шифър в Haskell, да видите защо обратната стъпка го разшифрова и после да разчетете една истинска страница с руни.</div>
 <p>Този малък сайт обяснява страницата с руните преди <a href="https://359haskelljunkie.github.io/na-grupi-i-monadi/preface.html">предговора</a>. Ще напишем един от най-старите шифри и ще го обърнем наопаки.</p>
 <h2>Шифърът на Цезар</h2>
