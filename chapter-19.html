@@ -100,148 +100,224 @@ html.light .theme-toggle:hover{background:#fdeef6;color:#d63384;border-color:#d6
 <main class="wrap"><article class="reading">
 <p class="chapter-kicker">Глава 19</p><h1>Апликативни функтори: независими стъпки заедно</h1>
 
-<p>В предишната глава научихме да обявяваме ефектите в типа. Функцията вече не крие, че може да се провали, да върне много възможности или да общува с външния свят. Резултатът идва в контекст: <code>Maybe b</code>, <code>Either String b</code>, <code>[b]</code>, <code>IO b</code> и така нататък.</p>
-<p>Сега идва практичният въпрос: как се работи с такива резултати, без всеки път да отваряме опаковката ръчно?</p>
-<p>От функторите вече знаем една операция. <code>fmap</code> прилага обикновена функция към стойността вътре в контекста:</p>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
-fmap (+1) (Just 41)
--- Just 42
+<p>Глава 18 завърши с липсваща машина: ефектите имат типове - <code>Maybe</code>, <code>Writer w</code>, <code>Reader e</code>, <code>State s</code>, списък, <code>IO</code>, <code>Cont r</code> - но две ефектни стойности все още се сливат на ръка. Тази глава строи първата от двете машини: сливането на независими стъпки. Втората, за зависими стъпки, е Глава 20.</p>
+<p>Ключовата дума е „независими“: всяка стъпка е известна предварително и никоя не чака резултата на другата, за да бъде избрана. Тогава резултатите се събират с обикновена функция, а ефектите се сливат по един общ договор - апликативният функтор.</p>
 
-fmap (+1) Nothing
--- Nothing</code></pre></figure>
-<p>Това работи, когато имаме една опакована стойност и една обикновена функция. Но какво става, когато имаме две опаковани стойности и искаме да ги съберем? Например две числа, всяко от които може да липсва:</p>
-<figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Само за четене
-Just 20
-Just 22
--- искаме: Just 42</code></pre></figure>
-<p>Можем да напишем ръчна проверка с <code>case</code>, но това бързо става досадно. Ако едното липсва, резултатът липсва. Ако и двете ги има, събираме ги. Тази форма се повтаря толкова често, че заслужава собствено име.</p>
-<p>Това име е апликативен функтор.</p>
-<h2><strong>Независими стъпки</strong></h2>
-<p>Представете си, че попълвате формуляр с две полета: име и фамилия. Двете полета са независими. Не е нужно да знаете името, за да попитате за фамилията, нито обратното. Накрая събирате двете в един поздрав.</p>
-<p>Или си представете рецепта, за която трябват брашно и мляко. Можете да проверите и двете, преди да започнете. Ако едното липсва, рецептата не може да продължи. Ако и двете са налице, комбинирате ги.</p>
-<p>Това е сърцето на апликативните функтори: няколко независими изчисления с ефект се комбинират в едно изчисление, а резултатите им се подават на обикновена функция.</p>
-<p>Думата „независими“ е важна. Всяка стъпка е известна предварително. Никоя не чака резултата от предишната, за да реши какво да прави. Когато това условие е изпълнено, апликативният функтор е точно инструментът, който ни трябва.</p>
-<h2><strong>Двете операции: pure и &lt;*&gt;</strong></h2>
-<p>Апликативният функтор добавя две операции към функтора. В Haskell класът изглежда приблизително така:</p>
-<figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Само за четене: класът вече съществува в Haskell
+<h2><strong>Паралелна срещу последователна композиция</strong></h2>
+<p>Обикновената композиция <code>g . f</code> е последователна: <code>g</code> чака резултата на <code>f</code>. При ефектни стрелки <code>a -&gt; f b</code> и <code>b -&gt; f c</code> втората стъпка може дори да бъде избрана според стойността <code>b</code>.</p>
+<p>Паралелната композиция е другата възможност: две изчисления стоят рамо до рамо и резултатите им се съчетават в двойка. В моноидална категория от Глава 12 това е тензорното произведение на стрелки <code>x × y -&gt; a × b</code>; за чисти функции в Haskell то е <code>\(x, y) -&gt; (f x, g y)</code>.</p>
+<p>Трудността е в ефектите: от <code>f a</code> и <code>f b</code> искате <code>f (a, b)</code>, една опаковка с двата резултата и слети ефекти. Две частични стойности дават двойка само ако и двете са успели, два дневника се слепват, две четения споделят среда, два списъка дават всички комбинации. Формата е една; нея записваме като клас.</p>
+<figure><svg viewBox="0 0 620 260" width="620" height="260" style="background:transparent;max-width:100%" font-family="Georgia,'Times New Roman',serif" font-style="italic"><defs><marker id="a19b1" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#6ea8ff"/></marker><marker id="a19r1" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#ff7a6e"/></marker></defs><rect x="60" y="30" width="90" height="44" fill="none" stroke="#6ea8ff" stroke-width="1.1"/><text x="105" y="58" font-size="19" fill="currentColor" text-anchor="middle">f a</text><rect x="60" y="96" width="90" height="44" fill="none" stroke="#6ea8ff" stroke-width="1.1"/><text x="105" y="124" font-size="19" fill="currentColor" text-anchor="middle">f b</text><rect x="330" y="63" width="130" height="44" fill="none" stroke="#6ea8ff" stroke-width="1.1"/><text x="395" y="91" font-size="19" fill="currentColor" text-anchor="middle">f (a, b)</text><line x1="150" y1="52" x2="318" y2="78" stroke="#6ea8ff" stroke-width="1.1" marker-end="url(#a19b1)"/><line x1="150" y1="118" x2="318" y2="92" stroke="#6ea8ff" stroke-width="1.1" marker-end="url(#a19b1)"/><text x="520" y="91" font-size="16" fill="#6ea8ff">паралелно</text><circle cx="80" cy="205" r="4" fill="currentColor"/><text x="80" y="235" font-size="19" fill="currentColor" text-anchor="middle">a</text><rect x="200" y="183" width="90" height="44" fill="none" stroke="#ff7a6e" stroke-width="1.1"/><text x="245" y="211" font-size="19" fill="currentColor" text-anchor="middle">f b</text><rect x="420" y="183" width="90" height="44" fill="none" stroke="#ff7a6e" stroke-width="1.1"/><text x="465" y="211" font-size="19" fill="currentColor" text-anchor="middle">f c</text><line x1="92" y1="205" x2="188" y2="205" stroke="#ff7a6e" stroke-width="1.1" marker-end="url(#a19r1)"/><line x1="290" y1="205" x2="408" y2="205" stroke="#ff7a6e" stroke-width="1.1" marker-end="url(#a19r1)"/><text x="349" y="190" font-size="15" fill="#ff7a6e" text-anchor="middle">b избира</text><text x="545" y="211" font-size="16" fill="#ff7a6e">последователно</text></svg><figcaption>Горе: две независими ефектни стойности се сливат в една, без никоя да чака другата. Долу: следващата стъпка се избира според резултата b на предишната - това вече не е паралелна композиция.</figcaption></figure>
+<p>„Паралелно“ описва структурата, не часовника: стъпките са известни предварително, но изпълнението може да е последователно - при <code>IO</code> действията се сериализират, при <code>State</code> състоянието се подава нататък, при парсер входът се изяжда подред. Договорът гарантира независимост на избора, не едновременност.</p>
+
+<h2><strong>Моноидални функтори: двойката и единицата</strong></h2>
+<p>Първият запис на договора е направо върху двойката. Функтор <code>f</code> е моноидален, ако знае да слива две опаковки в опаковка от двойка и да произвежда празния, „не ме забелязвай“ ефект върху единицата:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>class Functor f =&gt; Monoidal f where
+  unit  :: f ()
+  (&gt;*&lt;) :: f a -&gt; f b -&gt; f (a, b)</code></pre></figure>
+<p>Този клас не е в стандартната библиотека; записваме го, за да се вижда формата. За <code>Maybe</code> сливането е точно ръчната проверка от Глава 18:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>instance Monoidal Maybe where
+  unit = Just ()
+  Just a &gt;*&lt; Just b = Just (a, b)
+  _      &gt;*&lt; _      = Nothing</code></pre></figure>
+<p>Единицата не може да бъде <code>Nothing</code>: тя трябва да е неутрална при сливане, а <code>Nothing</code> проваля всичко. Неутралният частичен ефект е <code>Just ()</code>. При всеки ефект <code>pure</code> по-долу е ефектът, който не прави нищо, а не този, който проваля всичко.</p>
+<p>Законите на моноидалния функтор казват, че сливането с единицата не променя нищо и че групирането на три сливания няма значение, с точност до изоморфизмите на двойките от Глава 12:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>fmap snd (unit &gt;*&lt; v) = v
+fmap fst (v &gt;*&lt; unit) = v
+fmap assoc ((u &gt;*&lt; v) &gt;*&lt; w) = u &gt;*&lt; (v &gt;*&lt; w)
+  where assoc ((a, b), c) = (a, (b, c))</code></pre></figure>
+<p>Това са законите на моноида от Глава 16 върху опаковките: единица и асоциативност, с точност до изоморфизмите на двойките, защото <code>((), a)</code> и <code>a</code> са изоморфни, не еднакви типове.</p>
+<figure><svg viewBox="0 0 620 220" width="620" height="220" style="background:transparent;max-width:100%" font-family="Georgia,'Times New Roman',serif" font-style="italic"><defs><marker id="a19b2" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#6ea8ff"/></marker><marker id="a19r2" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#ff7a6e"/></marker></defs><rect x="40" y="40" width="170" height="48" fill="none" stroke="currentColor" stroke-width="1.1"/><text x="125" y="71" font-size="19" fill="currentColor" text-anchor="middle">f a × f b</text><rect x="400" y="40" width="170" height="48" fill="none" stroke="#6ea8ff" stroke-width="1.1"/><text x="485" y="71" font-size="19" fill="currentColor" text-anchor="middle">f (a × b)</text><line x1="222" y1="64" x2="388" y2="64" stroke="#6ea8ff" stroke-width="1.1" marker-end="url(#a19b2)"/><text x="305" y="48" font-size="19" fill="#6ea8ff" text-anchor="middle">φ</text><circle cx="125" cy="160" r="4" fill="currentColor"/><text x="125" y="192" font-size="19" fill="currentColor" text-anchor="middle">1</text><rect x="400" y="136" width="170" height="48" fill="none" stroke="#ff7a6e" stroke-width="1.1"/><text x="485" y="167" font-size="19" fill="currentColor" text-anchor="middle">f 1</text><line x1="140" y1="160" x2="388" y2="160" stroke="#ff7a6e" stroke-width="1.1" marker-end="url(#a19r2)"/><text x="265" y="144" font-size="19" fill="#ff7a6e" text-anchor="middle">φ₀</text></svg><figcaption>Моноидалната структура като две стрелки: φ слива две опаковки в опаковка от двойка, а φ₀ вкарва единицата в опаковка без ефект. В Haskell това са (&gt;*&lt;) и unit, с × за двойка и 1 за ().</figcaption></figure>
+
+<h2><strong>От двойка към функция: liftA2, pure и &lt;*&gt;</strong></h2>
+<p>Двойката рядко е крайната цел: обикновено подавате двата резултата на функция. <code>fmap</code> вдига функция на един аргумент върху опаковка; обобщението за два аргумента е <code>liftA2 :: (a -&gt; b -&gt; c) -&gt; f a -&gt; f b -&gt; f c</code>.</p>
+<p>Но тогава трябват и <code>liftA3</code>, <code>liftA4</code>, без край. Карирането от Глава 15 ги премахва наведнъж: <code>a -&gt; b -&gt; c</code> е функция на един аргумент, която връща функция, така че <code>fmap</code> върху първата опаковка дава опакована функция <code>f (b -&gt; c)</code>. Остава една нова операция - прилагане на опакована функция към опакован аргумент, <code>&lt;*&gt;</code> - плюс <code>pure</code>, която вкарва готова стойност без ефект:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>-- класът вече съществува в Haskell, не го дефинирайте отново
 class Functor f =&gt; Applicative f where
-  pure :: a -&gt; f a
+  pure  :: a -&gt; f a
   (&lt;*&gt;) :: f (a -&gt; b) -&gt; f a -&gt; f b</code></pre></figure>
-<p>Не се плашете от подписа. Той казва две прости неща.</p>
-<p>Първо, <code>pure</code> взема обикновена стойност и я слага в контекст без допълнителен ефект. За <code>Maybe</code> това означава да я опаковаме с <code>Just</code>. За списък означава списък с един елемент. За <code>IO</code> означава действие, което не прави нищо във външния свят и просто дава стойността.</p>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
-pure 42 :: Maybe Int
--- Just 42
+<p>Двата записа са еквивалентни: <code>pure a = fmap (const a) unit</code>, <code>fs &lt;*&gt; xs = fmap (uncurry ($)) (fs &gt;*&lt; xs)</code>, и обратно <code>unit = pure ()</code>, <code>u &gt;*&lt; v = (,) &lt;$&gt; u &lt;*&gt; v</code>, където <code>&lt;$&gt;</code> е <code>fmap</code> като оператор. А <code>liftA2 g u v</code> е <code>g &lt;$&gt; u &lt;*&gt; v</code>. Апликативната форма се разтяга за произволен брой аргументи и се чете почти като обикновено прилагане, само че всеки аргумент носи ефект.</p>
+<figure><svg viewBox="0 0 620 240" width="620" height="240" style="background:transparent;max-width:100%" font-family="Georgia,'Times New Roman',serif" font-style="italic"><defs><marker id="a19b3" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#6ea8ff"/></marker><marker id="a19r3" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#ff7a6e"/></marker></defs><text x="70" y="45" font-size="18" fill="currentColor">g : a -&gt; b -&gt; c</text><rect x="40" y="80" width="90" height="44" fill="none" stroke="currentColor" stroke-width="1.1"/><text x="85" y="108" font-size="19" fill="currentColor" text-anchor="middle">f a</text><rect x="40" y="160" width="90" height="44" fill="none" stroke="currentColor" stroke-width="1.1"/><text x="85" y="188" font-size="19" fill="currentColor" text-anchor="middle">f b</text><rect x="265" y="80" width="130" height="44" fill="none" stroke="#6ea8ff" stroke-width="1.1"/><text x="330" y="108" font-size="18" fill="currentColor" text-anchor="middle">f (b -&gt; c)</text><rect x="480" y="120" width="90" height="44" fill="none" stroke="#ff7a6e" stroke-width="1.1"/><text x="525" y="148" font-size="19" fill="currentColor" text-anchor="middle">f c</text><line x1="130" y1="102" x2="253" y2="102" stroke="#6ea8ff" stroke-width="1.1" marker-end="url(#a19b3)"/><text x="192" y="88" font-size="17" fill="#6ea8ff" text-anchor="middle">g &lt;$&gt;</text><line x1="395" y1="110" x2="468" y2="132" stroke="#ff7a6e" stroke-width="1.1" marker-end="url(#a19r3)"/><line x1="130" y1="182" x2="468" y2="152" stroke="#ff7a6e" stroke-width="1.1" marker-end="url(#a19r3)"/><text x="440" y="105" font-size="17" fill="#ff7a6e" text-anchor="middle">&lt;*&gt;</text></svg><figcaption>liftA2 разгънат: g &lt;$&gt; върху първата опаковка дава опакована функция, която чака втория аргумент, а &lt;*&gt; я прилага към втората опаковка и слива ефектите.</figcaption></figure>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ import Control.Applicative (liftA2)
+λ liftA2 (+) (Just 20) (Just 22)
+Just 42
+λ (+) &lt;$&gt; Just 20 &lt;*&gt; Just 22
+Just 42
+λ (+) &lt;$&gt; Just 20 &lt;*&gt; Nothing
+Nothing
+λ (\x y z -&gt; x + y + z) &lt;$&gt; Just 10 &lt;*&gt; Just 20 &lt;*&gt; Just 12
+Just 42
+λ pure 42 :: Maybe Int
+Just 42</code></pre></figure>
+<p>Операторите <code>u *&gt; v</code> и <code>u &lt;* v</code> изпълняват и двете стъпки, но пазят само резултата съответно на <code>v</code> и на <code>u</code> - за разделители при парсери и подкани при <code>IO</code>.</p>
 
-pure 42 :: [Int]
--- [42]</code></pre></figure>
-<p>Второ, операторът <code>&lt;*&gt;</code> прилага опакована функция към опакована стойност. Ако функцията е в контекст и аргументът е в контекст, резултатът също е в контекст.</p>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
-Just (+1) &lt;*&gt; Just 41
--- Just 42
+<h2><strong>Законите на Applicative</strong></h2>
+<p>Типът на операциите не стига: абсурдно сливане също се типизира. Законите избират смисленото - четири, плюс съгласуване с <code>fmap</code>:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>pure id &lt;*&gt; v = v                              -- идентичност
+pure (.) &lt;*&gt; u &lt;*&gt; v &lt;*&gt; w = u &lt;*&gt; (v &lt;*&gt; w)    -- композиция
+pure f &lt;*&gt; pure x = pure (f x)                 -- хомоморфизъм
+u &lt;*&gt; pure y = pure ($ y) &lt;*&gt; u                -- размяна
+fmap f v = pure f &lt;*&gt; v                        -- съгласуване с Functor</code></pre></figure>
+<p>Идентичността и хомоморфизмът казват, че <code>pure</code> не добавя ефект: опакованата идентичност не променя нищо, а две готови стойности се комбинират като чисти. Размяната позволява готовата стойност отдясно да мине отляво като функция <code>($ y)</code>. Композицията е асоциативността на сливането, преведена без двойки. Заедно: <code>pure</code> е неутралният ефект и сливането е асоциативно - моноидалните закони в апликативен запис, затова изразите се пренареждат с равенства.</p>
 
-Just (+1) &lt;*&gt; Nothing
--- Nothing
 
-Nothing &lt;*&gt; Just 41
--- Nothing</code></pre></figure>
-<p>Тук <code>Just (+1)</code> е функция, която може да липсва. <code>Just 41</code> е число, което може да липсва. Резултатът е число, което може да липсва. Контекстът се запазва и се пренася през операцията.</p>
-<p>Има и удобен оператор <code>&lt;$&gt;</code>, който е просто <code>fmap</code>, записан като оператор:</p>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
-(+1) &lt;$&gt; Just 41
--- Just 42</code></pre></figure>
-<p>Това позволява да пишем комбинирането на няколко стойности в един ред, който се чете почти като обикновено прилагане на функция.</p>
-<h2><strong>Събиране на две числа, които може да липсват</strong></h2>
-<p>Сега можем да съберем две числа в <code>Maybe</code>, без ръчно да отваряме опаковките:</p>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
-(+) &lt;$&gt; Just 20 &lt;*&gt; Just 22
--- Just 42
+<h2><strong>Инстанциите: ефектите от Глава 18</strong></h2>
+<p>Сега всеки ефект от Глава 18 получава своето сливане. <code>Maybe</code>, <code>Either e</code>, списъкът и <code>IO</code> вече имат <code>Applicative</code> инстанции в библиотеката и втора ще бъде отхвърлена. <code>Writer</code>, <code>Reader</code>, <code>State</code> и <code>Cont</code> тук са вашите типове от Глава 18, затова инстанциите пишете вие; за библиотечните типове от <code>transformers</code> и <code>mtl</code> те също вече съществуват. Примерите по-долу предполагат, че инстанциите от записите са въведени в сесията.</p>
+<p><strong>Частичност.</strong> При <code>Maybe</code> резултат има само ако и функцията, и аргументът ги има. При <code>Either e</code> първата грешка отляво спира всичко и останалите не се разглеждат:</p>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ (+) &lt;$&gt; Right 20 &lt;*&gt; Right 22 :: Either String Int
+Right 42
+λ (+) &lt;$&gt; Left "first" &lt;*&gt; Left "second" :: Either String Int
+Left "first"</code></pre></figure>
+<p>За формуляр това е неудобно: потребителят поправя една грешка и открива следващата. Щом стъпките са независими, всички грешки могат да се съберат наведнъж - но това е друго сливане и затова друг тип, прието наричан <code>Validation</code>; в <code>base</code> го няма, дефинираме го с моноидни грешки:</p>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ data Validation e a = Failure e | Success a deriving (Show)
+λ :{
+λ instance Functor (Validation e) where
+λ   fmap _ (Failure e) = Failure e
+λ   fmap g (Success x) = Success (g x)
+λ instance Monoid e =&gt; Applicative (Validation e) where
+λ   pure = Success
+λ   Failure e1 &lt;*&gt; Failure e2 = Failure (e1 &lt;&gt; e2)
+λ   Failure e  &lt;*&gt; _          = Failure e
+λ   _          &lt;*&gt; Failure e  = Failure e
+λ   Success g  &lt;*&gt; Success x  = Success (g x)
+λ :}
+λ (+) &lt;$&gt; Failure ["name"] &lt;*&gt; Failure ["year"]
+Failure ["name","year"]</code></pre></figure>
+<p>Същата форма на типа като <code>Either</code>, друго сливане: поведението живее в инстанцията, затова типовете са отделни. И цената се вижда: <code>Validation</code> не става монада със същото поведение, защото при зависима стъпка и провал на първата няма втора проверка, чиято грешка да се събере. Събирането на всички грешки е привилегия на независимостта.</p>
+<p><strong>Дневник.</strong> При <code>Writer w</code> резултатите се комбинират с функцията, а дневниците се слепват с моноида, в ред на стъпките. Неутралният ефект е празният дневник <code>mempty</code>:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>instance Functor (Writer w) where
+  fmap g (Writer (x, w)) = Writer (g x, w)
 
-(+) &lt;$&gt; Just 20 &lt;*&gt; Nothing
--- Nothing
+instance Monoid w =&gt; Applicative (Writer w) where
+  pure x = Writer (x, mempty)
+  Writer (g, w1) &lt;*&gt; Writer (x, w2) = Writer (g x, w1 &lt;&gt; w2)</code></pre></figure>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ runWriter ((+) &lt;$&gt; Writer (20, ["left"]) &lt;*&gt; Writer (22, ["right"]))
+(42,["left","right"])</code></pre></figure>
+<p><strong>Среда.</strong> При <code>Reader e</code> двете стъпки получават една и съща среда: средата не се изяжда и не се променя, затова може да се сподели. Неутралният ефект я игнорира:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>instance Functor (Reader e) where
+  fmap g (Reader h) = Reader (g . h)
 
-(+) &lt;$&gt; Nothing &lt;*&gt; Just 22
--- Nothing</code></pre></figure>
-<p>Как работи това? Функцията <code>(+)</code> приема две числа. Първо <code>&lt;$&gt;</code> я прилага към първото опаковано число. Получаваме опакована функция, която чака второто число. После <code>&lt;*&gt;</code> прилага тази опакована функция към второто опаковано число.</p>
-<p>Тук ни помага карирането от Глава 15. Функция на два аргумента може да се разглежда като функция, която приема първия аргумент и връща функция за втория. Апликативният функтор използва точно това: подаваме аргументите един по един, но всеки от тях е в контекст.</p>
-<p>Същото работи и за функция на три аргумента:</p>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
-(\x y z -&gt; x + y + z) &lt;$&gt; Just 10 &lt;*&gt; Just 20 &lt;*&gt; Just 12
--- Just 42</code></pre></figure>
-<p>Ако някой от аргументите липсва, целият резултат липсва. Така се държи <code>Maybe</code>: едно липсващо парче прави цялото изчисление невъзможно.</p>
-<h2><strong>Either: първата грешка спира всичко</strong></h2>
-<p>При <code>Either</code> контекстът носи грешка. Апликативното комбиниране работи по същия начин, но ако се появи <code>Left</code>, резултатът е тази грешка.</p>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
-(+) &lt;$&gt; Right 20 &lt;*&gt; Right 22
--- Right 42
+instance Applicative (Reader e) where
+  pure x = Reader (const x)
+  Reader hg &lt;*&gt; Reader hx = Reader (\e -&gt; hg e (hx e))</code></pre></figure>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ runReader ((+) &lt;$&gt; Reader taxPercent &lt;*&gt; Reader discountPercent) (Config 20 5)
+25</code></pre></figure>
 
-(+) &lt;$&gt; Left "липсва първото число" &lt;*&gt; Right 22
--- Left "липсва първото число"
+<p><strong>Състояние.</strong> При <code>State s</code> картината е по-интересна: стъпките са известни предварително, но изпълнението им е последователно, защото новото състояние на първата е старото на втората. Инстанцията нижи състоянието през двете стъпки в ред:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>instance Functor (State s) where
+  fmap g (State h) = State (\s -&gt; let (x, s') = h s in (g x, s'))
 
-(+) &lt;$&gt; Right 20 &lt;*&gt; Left "липсва второто число"
--- Left "липсва второто число"</code></pre></figure>
-<p>Ако и двете страни са грешки, <code>Either</code> запазва първата срещната грешка и не събира останалите. Това е подходящо, когато искаме да спрем при първия проблем.</p>
-<p>Понякога обаче искаме обратното: да проверим всички полета на формуляра и да покажем всички грешки наведнъж. За това често се използва тип, наречен <code>Validation</code>. Той прилича на <code>Either</code>, но при комбиниране събира грешките, вместо да запази само първата.</p>
-<p>В базовия пакет <code>base</code> няма готов <code>Validation</code> - нито в Prelude, нито другаде в него; такъв тип се взима от външни библиотеки. Затова тук го показваме само като идея:</p>
-<figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Само за четене: опростена форма на идеята
-data Validation e a = Failure e | Success a</code></pre></figure>
-<p>Ако грешките са списък от съобщения, две неуспешни проверки могат да дадат списък с две съобщения. Това е много удобно за формуляри: потребителят вижда всички проблеми наведнъж, вместо да поправя един, да изпрати отново и да открие следващия.</p>
-<p>За тази глава не е нужно да пишете собствен <code>Validation</code>. Важно е да видите, че един и същ апликативен модел може да има различно поведение при грешки: <code>Either</code> спира при първата, а <code>Validation</code> ги събира.</p>
-<h2><strong>Списъци: всички комбинации</strong></h2>
-<p>При списъците контекстът означава много възможности. Апликативното комбиниране тогава дава всички комбинации.</p>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
-(+) &lt;$&gt; [1, 2] &lt;*&gt; [10, 20]
--- [11, 21, 12, 22]</code></pre></figure>
-<p>Тук първото число може да бъде 1 или 2, а второто може да бъде 10 или 20. Резултатът съдържа всички суми: 1 + 10, 1 + 20, 2 + 10 и 2 + 20. Редът е този, който Haskell произвежда; важно е, че никоя комбинация не е загубена.</p>
-<p>Същото става с избор на цвят и размер:</p>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
-(,) &lt;$&gt; ["червен", "син"] &lt;*&gt; ["S", "M"]
--- [("червен","S"),("червен","M"),("син","S"),("син","M")]</code></pre></figure>
-<p>Това е много полезно, когато генерираме варианти: всички комбинации от няколко независими избора. Не е нужно да пишем вложени цикли или ръчни рекурсии. Формата на изчислението сама казва: вземи всеки цвят и всеки размер и направи двойка.</p>
-<h2><strong>IO: две независими действия</strong></h2>
-<p>Апликативният модел работи и с <code>IO</code>. Ако искаме да прочетем име и фамилия и да направим поздрав, двете четения са независими като стойности: поздравът чака и двете, но никое четене не зависи от резултата на другото.</p>
-<figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Само за четене
+instance Applicative (State s) where
+  pure x = State (\s -&gt; (x, s))
+  State hg &lt;*&gt; State hx = State (\s -&gt;
+    let (g, s')  = hg s
+        (x, s'') = hx s'
+    in (g x, s''))</code></pre></figure>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ runState ((,) &lt;$&gt; tick &lt;*&gt; tick) 7
+((7,8),9)</code></pre></figure>
+<p>С <code>tick</code> от Глава 18 първият връща 7 и оставя 8, вторият връща 8 и оставя 9. При <code>Reader</code> двете стъпки видяха една среда, тук втората видя променено състояние: формата е една, сливането в инстанцията е различно.</p>
+<p><strong>Недетерминизъм.</strong> Списъкът има две разумни сливания и затова две инстанции, разделени с обвивка. Библиотечната инстанция за самия списък прилага всяка функция към всеки аргумент - всички комбинации на независимите избори. Втората, за <code>ZipList</code> от <code>Control.Applicative</code>, прилага по позиции, като цип:</p>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ (,) &lt;$&gt; [1, 2] &lt;*&gt; [10, 20]
+[(1,10),(1,20),(2,10),(2,20)]
+λ import Control.Applicative (ZipList (..))
+λ getZipList ((+) &lt;$&gt; ZipList [1, 2, 3] &lt;*&gt; ZipList [10, 20])
+[11,22]
+λ take 3 (getZipList (pure 7 :: ZipList Int))
+[7,7,7]</code></pre></figure>
+<p><code>pure</code> при <code>ZipList</code> е безкрайният списък от повторения: едноелементен щеше да отреже другия списък до един елемент и да счупи закона за идентичността. „Не променяй нищо“ при сливане по позиции означава безкрайно много копия. <code>ZipList</code> е и стандартният апликативен функтор без монада с това поведение.</p>
+<p><strong>Продължения и IO.</strong> При <code>Cont r</code> инстанцията извлича първо функцията, после аргумента, като подава на всяко продължение обработчик, който продължава към следващото извличане:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>instance Applicative (Cont r) where
+  pure x = Cont (\k -&gt; k x)
+  Cont hg &lt;*&gt; Cont hx =
+    Cont (\k -&gt; hg (\g -&gt; hx (\x -&gt; k (g x))))</code></pre></figure>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ runCont ((+) &lt;$&gt; (pure 20 :: Cont Int Int) &lt;*&gt; pure 22) id
+42</code></pre></figure>
+<p>При <code>IO</code> инстанцията вече съществува и сливането сериализира действията в ред отляво надясно, макар структурата да е известна предварително:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>prompt :: String -&gt; IO String
+prompt text = putStrLn text *&gt; getLine
+
 greeting :: IO String
-greeting = (\firstName lastName -&gt; "Здравейте, " ++ firstName ++ " " ++ lastName ++ "!") &lt;$&gt; getLine &lt;*&gt; getLine</code></pre></figure>
-<p>Тук <code>getLine</code> се среща два пъти. Когато действието се изпълни, първо ще се прочете един ред, после втори, и накрая ще се направи текстът. Редът на действията във външния свят е важен и Haskell го пази. Но като структура изчислението е известно предварително: прочети две неща и ги комбинирай.</p>
-<p>Това е разликата между „независими“ и „едновременни“. Апликативният функтор не обещава, че действията ще се случат в един и същи миг. Той обещава, че формата на изчислението не зависи от междинните резултати. При <code>IO</code> действията пак се изпълняват в ред, но този ред е определен от програмата, а не от това, което потребителят е написал.</p>
-<h2><strong>Как да четем апликативен израз</strong></h2>
-<p>В началото записът с <code>&lt;$&gt;</code> и <code>&lt;*&gt;</code> може да изглежда като редица от странни знаци. Има прост начин да се чете. Първо погледнете обикновената функция в началото. После погледнете всеки аргумент след нея и се запитайте в какъв контекст се намира той.</p>
-<p>Например:</p>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
-(\name age -&gt; name ++ " е на " ++ show age ++ " години") &lt;$&gt; Just "Мария" &lt;*&gt; Just 37
--- Just "Мария е на 37 години"</code></pre></figure>
-<p>Обикновената функция приема име и възраст и прави изречение. Името обаче е в <code>Maybe</code>, защото може да липсва. Възрастта също е в <code>Maybe</code>, защото може да липсва. Апликативният запис казва: ако и двете ги има, направете изречението; ако нещо липсва, целият резултат липсва.</p>
-<p>Същият прочит работи и при други контексти. При <code>Either</code> аргументите могат да бъдат грешки. При списък всеки аргумент има няколко възможности. При <code>IO</code> всеки аргумент идва от действие. Функцията в началото остава обикновена и чиста. Контекстът около аргументите решава как ще се комбинират ефектите.</p>
-<p>Това разделяне е много ценно. Чистата част на програмата казва какво искаме да направим с данните. Апликативната част казва откъде идват данните и какво се случва, ако някое парче липсва, има няколко възможности или трябва да бъде получено от външния свят. Когато тези две неща не са смесени, кодът се чете по-лесно и се тества по-лесно.</p>
-<p>Затова, когато видите апликативен израз, не се опитвайте да го разшифровате знак по знак. Прочетете го като изречение: „приложи тази функция към тези независими изчисления и запази контекста им“.</p>
-<h2><strong>Малко закони, без да се давим в тях</strong></h2>
-<p>Както функторите имат закони, така и апликативните функтори имат правила, които пазят поведението им разумно. За начинаещия са достатъчни две интуиции.</p>
-<p>Първо, <code>pure</code> не трябва да добавя излишен ефект. Ако сложим стойност в контекст с <code>pure</code> и после я комбинираме, не трябва да се появява провал, допълнителна възможност или действие във външния свят.</p>
-<p>Второ, комбинирането на чисти стойности трябва да се държи като обикновено прилагане на функция:</p>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
-pure (+) &lt;*&gt; pure 20 &lt;*&gt; pure 22 :: Maybe Int
--- Just 42</code></pre></figure>
-<p>Това е същото като <code>pure 42</code>, само че минава през апликативната машина. Ако това не беше вярно, <code>pure</code> нямаше да означава „без ефект“.</p>
-<p>Не е нужно да запомняте всички закони сега. Достатъчно е да знаете, че апликативният функтор не е произволен трик, а дисциплинирана форма: контекстът се комбинира предвидимо, а обикновената функция остава обикновена.</p>
-<h2><strong>Границата: когато следващата стъпка зависи от резултата</strong></h2>
-<p>Апликативният функтор е силен, но има ясна граница. Той комбинира стъпки, които са известни предварително. Не може да избере следващата стъпка въз основа на резултата от предишната.</p>
-<p>Представете си, че първо питате потребителя за номер на поръчка. После, според този номер, търсите поръчката в база данни. Второто действие зависи от първото: не знаете какво да търсите, докато не получите номера.</p>
-<p>Или представете си, че четете число. Ако то е положително, искате да прочетете още едно число. Ако е нула, спирате. Следващото действие зависи от резултата.</p>
-<p>Апликативният функтор не може да изрази това, защото структурата на изчислението трябва да бъде известна, преди резултатите да пристигнат. Той може да каже: „вземи тези две неща и ги комбинирай“. Не може да каже: „вземи първото нещо, погледни го и после реши какво да вземеш“.</p>
-<p>Това не е слабост, която трябва да се крие. Това е полезна граница. Когато стъпките са независими, апликативният стил прави това ясно. Читателят вижда веднага, че никоя стъпка не чака друга, за да бъде избрана. При проверка на формуляр това означава, че можем да съберем всички грешки. При списъци означава всички комбинации. При действия може да означава, че те по принцип биха могли да се изпълнят паралелно, ако контекстът позволява това.</p>
-<p>Но когато следващата стъпка зависи от предишния резултат, ни трябва по-силен инструмент. Трябва ни начин да свържем изчисление с функция, която получава резултата и връща следващо изчисление. Това е работата на монадите, към които отиваме в следващата глава.</p>
-<h2><strong>Мост към монадите</strong></h2>
-<p>Сега вече имаме три нива на работа с контекст.</p>
-<p>Функторът променя стойността вътре в контекста. Апликативният функтор комбинира няколко независими стойности в контекст. Монадата ще позволи следващото изчисление да зависи от предишния резултат.</p>
-<p>Това е като стълба. Всяко следващо стъпало дава повече сила, но и по-малко предварителна яснота за формата на изчислението. Затова добрият програмист не използва най-силния инструмент навсякъде. Ако стига <code>fmap</code>, използва <code>fmap</code>. Ако стъпките са независими, апликативният стил казва това. Ако следващата стъпка зависи от резултата, тогава идва монадата.</p>
-<p>В следващата глава ще видим как се свързват зависими стъпки и защо заглавието на книгата най-сетне стига до монадите.</p>
+greeting = (\first last -&gt; "Hi " ++ first ++ " " ++ last)
+             &lt;$&gt; prompt "First name:"
+             &lt;*&gt; prompt "Last name:"</code></pre></figure>
+<p><code>*&gt;</code> пази реда на ефектите и изхвърля резултата <code>()</code> на печатането. Двете четения са независими като избор, но светът ги приема едно след друго.</p>
+
+<h2><strong>Парсери: апликативният пример</strong></h2>
+<p>При парсерите апликативният стил се вижда най-ясно: граматиката е парчета, подредени едно след друго. Парсер на <code>a</code> е функция от вход към възможна двойка от стойност и неизяден остатък - частичност и състояние в един тип:</p>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ import Data.Char (isDigit, digitToInt)
+λ newtype Parser a = Parser { parse :: String -&gt; Maybe (a, String) }
+λ :{
+λ instance Functor Parser where
+λ   fmap g (Parser p) = Parser (fmap (\(x, s') -&gt; (g x, s')) . p)
+λ instance Applicative Parser where
+λ   pure x = Parser (\s -&gt; Just (x, s))
+λ   Parser pf &lt;*&gt; Parser px = Parser (\s -&gt; case pf s of
+λ     Nothing       -&gt; Nothing
+λ     Just (g, s')  -&gt; case px s' of
+λ       Nothing        -&gt; Nothing
+λ       Just (x, s'')  -&gt; Just (g x, s''))
+λ :}
+λ :{
+λ digit :: Parser Char
+λ digit = Parser (\s -&gt; case s of
+λ   c : cs | isDigit c -&gt; Just (c, cs)
+λ   _                  -&gt; Nothing)
+λ twoDigits :: Parser Int
+λ twoDigits = (\a b -&gt; digitToInt a * 10 + digitToInt b)
+λ               &lt;$&gt; digit &lt;*&gt; digit
+λ :}
+λ parse twoDigits "42x"
+Just (42,"x")
+λ parse twoDigits "4x"
+Nothing</code></pre></figure>
+<p>Инстанцията нижи остатъка през стъпките, както <code>State</code> нижи състоянието, и проваля всичко при първия неуспех, както <code>Maybe</code>. А <code>twoDigits</code> се чете като изречение: цифра, още една цифра, комбинирай в число. Цифрите не зависят от стойностите си една на друга, а от позицията във входа, която носи инстанцията.</p>
+<p>Алтернативите - цифра или буква, идентификатор или число - са подкласът <code>Alternative</code> от <code>Control.Applicative</code>, с винаги провалящ се <code>empty</code> и избор <code>&lt;|&gt;</code>:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>instance Alternative Parser where
+  empty = Parser (\_ -&gt; Nothing)
+  Parser p &lt;|&gt; Parser q = Parser (\s -&gt; case p s of
+    Just result -&gt; Just result
+    Nothing     -&gt; q s)</code></pre></figure>
+<p>Вторият парсер получава оригиналния вход, не остатъка от неуспешния опит - истинско връщане назад. От <code>Alternative</code> библиотеката дава <code>many</code> и <code>some</code> за повторения, дефинирани само чрез <code>&lt;$&gt;</code>, <code>&lt;*&gt;</code> и <code>&lt;|&gt;</code>. Голяма част от граматиките се побира в този фрагмент и структурата им е известна, преди входът да е видян.</p>
+
+<h2><strong>do нотация, композиция и категоричната картина</strong></h2>
+<p>Апликативният израз понякога се чете по-лесно, ако междинните резултати имат имена. Разширението <code>ApplicativeDo</code> позволява <code>do</code> блок, в който редовете не зависят един от друг, да се преведе апликативно вместо монадично:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>{-# LANGUAGE ApplicativeDo #-}
+total :: Maybe Int
+total = do
+  x &lt;- Just 20
+  y &lt;- Just 22
+  pure (x + y)</code></pre></figure>
+<p><code>y</code> не зависи от <code>x</code>, затова блокът се превежда до <code>(+) &lt;$&gt; Just 20 &lt;*&gt; Just 22</code>. Ако ред зависеше от предишен резултат, преводът щеше да мине към монадичната машина от Глава 20: нотацията е една, зависимостта решава коя машина работи.</p>
+<p>Апликативните функтори се композират: ако <code>f</code> и <code>g</code> са апликативни, композицията им <code>Compose g f</code> от Глава 13 също е апликативна. Външният ефект слива опаковките, вътрешният слива съдържанието им:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>-- за вашия Compose от Глава 13; библиотечният от
+-- Data.Functor.Compose вече има тази инстанция
+instance (Applicative g, Applicative f) =&gt;
+    Applicative (Compose g f) where
+  pure x = Compose (pure (pure x))
+  Compose hg &lt;*&gt; Compose hx =
+    Compose ((&lt;*&gt;) &lt;$&gt; hg &lt;*&gt; hx)</code></pre></figure>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ getCompose ((+) &lt;$&gt; Compose (Just [1, 2]) &lt;*&gt; Compose (Just [10, 20]))
+Just [11,21,12,22]</code></pre></figure>
+<p>Външният <code>Maybe</code> казва „и двете страни успяха“, вътрешният списък дава всички комбинации. При монадите композицията по принцип не е монада; при апликативните е безплатна, защото паралелните сливания на двете нива не си пречат.</p>
+<p>Категорично това е <strong>lax моноидален функтор</strong> върху картезианската моноидална категория на типовете: стрелки <code>φ : f a × f b -&gt; f (a × b)</code> и <code>φ₀ : 1 -&gt; f 1</code>, естествени и съгласувани с единицата и асоциатора. „Lax“, защото не са задължително изоморфизми: при <code>Maybe</code> и <code>(Nothing, Just 1)</code>, и <code>(Just 1, Nothing)</code> се сливат в <code>Nothing</code> и обратна стрелка няма. Полезната посока е сливането.</p>
+<p>Втората гледна точка: <code>&lt;*&gt; :: f (a -&gt; b) -&gt; (f a -&gt; f b)</code> пренася функционални типове в <code>f</code> - lax затворен функтор, затворената версия на същата структура, еквивалентна на моноидалната в картезиански затворена категория.</p>
+<p>Накрая, <strong>силата</strong> на функтора е стрелка <code>σ : a × f b -&gt; f (a × b)</code>, която вкарва външна стойност под опаковката. В Haskell всеки функтор е силен - <code>strength (x, v) = fmap (x,) v</code> винаги се пише, защото затварянето хваща стойност от средата. В обща моноидална категория силата е допълнителна структура. Апликативният функтор е по-силен: вкарва под опаковката цяла втора опаковка.</p>
+
+<h2><strong>Границата: независимост срещу зависимост</strong></h2>
+<p>Всичко почива на едно условие: стъпките са известни, преди резултатите да пристигнат. Апликативният израз е план, начертан предварително, затова може да се разгледа, прегрупира, изпълни паралелно или да събере всички грешки.</p>
+<p>Границата идва, щом следващата стъпка зависи от предишния резултат: прочитате номер на поръчка и едва тогава знаете коя да търсите; парсвате дължина и после точно толкова символа. Втората стъпка се ражда от стойността на първата, а <code>&lt;*&gt;</code> прилага само готови опаковки и не позволява резултатът да избере следващата.</p>
+<p>Това е информация, която типът пази: апликативният запис казва на читателя, че стъпките са независими. Когато независимостта свърши, трябва операция, която подава резултата на функция, връщаща следващото изчисление - монадата от Глава 20. Стълбата е: <code>fmap</code> преобразува една опаковка, <code>&lt;*&gt;</code> слива независими опаковки, монадата свързва зависими стъпки. Избирайте най-ниското стъпало, което стига.</p>
+
 <h2><strong>Упражнения</strong></h2>
-<div class="exercise"><p><strong>Упражнение 19.1.</strong> Пресметнете в GHCi: <code>(*) &lt;$&gt; Just 6 &lt;*&gt; Just 7</code> и <code>(*) &lt;$&gt; Just 6 &lt;*&gt; Nothing</code>. Обяснете с едно изречение защо вторият резултат е такъв.</p></div>
-<div class="exercise"><p><strong>Упражнение 19.2.</strong> Напишете израз, който събира три числа в <code>Either String Int</code>, като използвате <code>&lt;$&gt;</code> и <code>&lt;*&gt;</code>. Пробвайте го с три <code>Right</code> стойности и с една <code>Left</code> стойност.</p></div>
-<div class="exercise"><p><strong>Упражнение 19.3.</strong> Използвайте апликативен стил, за да направите всички двойки от плодове <code>["ябълка", "круша"]</code> и цветове <code>["червен", "зелен"]</code>. Какъв е резултатът?</p></div>
-<div class="exercise"><p><strong>Упражнение 19.4.</strong> Обяснете разликата между <code>Either</code> и <code>Validation</code> при проверка на формуляр с две грешни полета. Кое поведение е по-удобно за потребителя и защо?</p></div>
-<div class="exercise"><p><strong>Упражнение 19.5.</strong> Дайте пример за две стъпки, които не могат да се комбинират само апликативно, защото втората зависи от резултата на първата. Обяснете къде точно е зависимостта.</p></div>
+<div class="exercise"><p><strong>Упражнение 1.</strong> Пресметнете <code>liftA2 (*) (Just 6) (Just 7)</code> и варианта с <code>Nothing</code> вместо втория аргумент, после ги запишете с <code>&lt;$&gt;</code> и <code>&lt;*&gt;</code>. Запишете и израз, който събира три числа в <code>Maybe</code>, и го проверете с 10, 20 и 12.</p></div>
+<div class="exercise"><p><strong>Упражнение 2.</strong> Проверете законите за хомоморфизъм и размяна върху конкретни стойности: сравнете <code>pure (+ 1) &lt;*&gt; pure 41 :: Maybe Int</code> с <code>pure ((+ 1) 41)</code> и <code>Just (* 2) &lt;*&gt; pure 21</code> с <code>pure ($ 21) &lt;*&gt; Just (* 2)</code>. После обяснете с по едно изречение какво казва всеки от двата закона за ефекта на <code>pure</code>.</p></div>
+<div class="exercise"><p><strong>Упражнение 3.</strong> С <code>Validation</code> от главата постройте проверка на запис с две полета: име, което не бива да е празно, и година, която трябва да е положителна. Грешките да са списък от низове. Проверете с двете полета грешни, с едно грешно и с двете верни. Защо същата проверка с <code>Either</code> не може да покаже двете грешки?</p></div>
+<div class="exercise"><p><strong>Упражнение 4.</strong> С <code>Writer</code> от главата комбинирайте апликативно <code>Writer (20, ["left"])</code> и <code>Writer (22, ["right"])</code> с <code>(+)</code> и кажете реда на дневника. После комбинирайте <code>pure 20</code> със същия втори аргумент и обяснете защо дневникът не се променя, като се позовете на закона за идентичността.</p></div>
+<div class="exercise"><p><strong>Упражнение 5.</strong> Предскажете резултатите, преди да ги проверите: <code>runReader ((,) &lt;$&gt; Reader taxPercent &lt;*&gt; Reader discountPercent) (Config 20 5)</code> и <code>runState ((,) &lt;$&gt; tick &lt;*&gt; tick) 7</code>. Обяснете защо при първия двете стъпки виждат една и съща среда, а при втория втората стъпка вижда променено състояние, макар апликативната форма да е една и съща.</p></div>
+<div class="exercise"><p><strong>Упражнение 6.</strong> Сравнете списъка и <code>ZipList</code> върху едни и същи входове: пресметнете <code>(+) &lt;$&gt; [1, 2, 3] &lt;*&gt; [10, 20]</code> и <code>getZipList ((+) &lt;$&gt; ZipList [1, 2, 3] &lt;*&gt; ZipList [10, 20])</code>. Защо <code>pure</code> при <code>ZipList</code> не може да бъде едноелементен списък? Кой закон би паднал и върху кой пример?</p></div>
+<div class="exercise"><p><strong>Упражнение 7.</strong> С парсера от главата напишете <code>threeDigits :: Parser Int</code> за точно три цифри и го проверете върху <code>"407x"</code> и върху <code>"40x"</code>. После, с инстанцията на <code>Alternative</code> от главата, напишете парсер, който приема цифра или връща <code>'?'</code>, без да изяжда вход, и го проверете върху <code>"5x"</code> и върху <code>"x"</code>.</p></div>
+<div class="exercise"><p><strong>Упражнение 8.</strong> За всяка двойка стъпки кажете дали се комбинира апликативно, или втората зависи от резултата на първата: (а) две проверки на две полета на формуляр; (б) четене на име на файл и после четене на файла с това име; (в) две четения на ред от клавиатурата за име и фамилия; (г) парсване на число <code>n</code> и после парсване на точно <code>n</code> символа. За зависимите посочете точно коя стойност избира втората стъпка.</p></div>
+
 <div class="lesson-link"><span>Haskell пътечка към тази глава: </span><span><a href="https://359haskelljunkie.github.io/na-grupi-i-monadi/h12.html">H12. Applicative на практика</a></span></div>
 <nav class="pager" aria-label="Навигация между страници"><a href="chapter-18.html"><small>Предишна</small>Ефекти: когато функцията прави и нещо друго</a><a class="next" href="chapter-20.html"><small>Следваща</small>Монади: стъпки, които зависят една от друга</a></nav>
 </article></main>
