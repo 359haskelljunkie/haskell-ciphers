@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Глава 26. Обогатени категории (Enrichment) | Intus - черната книга на Haskell</title>
+<style>
+body{margin:0;background:#000;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);color:#f2f2f2;font-family:"Courier New",Courier,monospace;font-size:14px;line-height:1.7;letter-spacing:.02em;text-shadow:0 0 6px rgba(255,255,255,.18)}
+main{max-width:760px;margin:0 auto;padding:2.2rem 1.2rem 1rem}
+h1,h2,h3,h4{font-family:"Courier New",Courier,monospace;color:#fff;line-height:1.3}
+h1{font-size:1.35rem;letter-spacing:.08em} h2{font-size:1.15rem;margin-top:2.2rem} h3{font-size:1rem}
+a{color:#fff;text-decoration:none;border-bottom:1px dotted #888}
+a:hover{border-bottom-color:#fff}
+.welcome{font-size:1.35rem;letter-spacing:.14em;color:#fff;margin:0 0 1.8rem;text-transform:none}
+.chapter-kicker{color:#999;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase}
+.goal-box,.summary-box,.exercise,.warning-text,.rune-tool{border:1px solid #333;padding:.9rem 1rem;margin:1.1rem 0;background:#050505}
+code{color:#fff}
+.codeblock{border:1px solid #333;margin:1.1rem 0;background:#050505}
+.codeblock figcaption{border-bottom:1px solid #333;padding:.35rem .7rem;color:#999;font-size:.78rem}
+.code-label{margin-right:.8rem;color:#ddd}
+.codeblock pre,.decode-steps{margin:0;padding:.8rem .9rem;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.86rem;line-height:1.55}
+.decode-steps{border:1px solid #333;background:#050505;margin:1.1rem 0}
+.decode-table{width:100%;border-collapse:collapse;font-size:.82rem;margin:1.1rem 0}
+.decode-table th,.decode-table td{border-bottom:1px solid #2a2a2a;padding:.4rem .35rem;text-align:left;vertical-align:top}
+.decode-table th{color:#999;font-weight:normal}
+.decode-table .runes{font-size:1.05rem;color:#fff;white-space:nowrap}
+.decode-table .sum{text-align:right;white-space:nowrap}
+.steps li{margin:.35rem 0}
+.warning-text p{margin:.25rem 0}
+.table-wrap{overflow-x:auto}
+.rune-table{width:100%;border-collapse:collapse;font-size:.82rem}
+.rune-table caption{color:#999;text-align:left;margin-bottom:.5rem}
+.rune-table td{border-bottom:1px solid #2a2a2a;padding:.35rem .2rem;text-align:center;color:#eee}
+.rune-table .r{font-size:1.25rem;color:#fff}
+.rune-tool label{display:block;margin:.7rem 0 .3rem;color:#ddd}
+.rune-tool textarea{width:100%;box-sizing:border-box;background:#000;color:#fff;border:1px solid #444;padding:.6rem;font-family:"Courier New",Courier,monospace;font-size:1rem}
+.rune-tool .rune-out{font-size:1.3rem}
+.tool-row{display:flex;gap:.8rem;flex-wrap:wrap;align-items:center;margin-top:.8rem}
+.tool-row label{margin:0}
+button{background:#000;color:#fff;border:1px solid #888;padding:.4rem .9rem;font-family:inherit;cursor:pointer}
+button:hover{background:#222}
+.tool-note{color:#999;font-size:.85rem}
+details summary{cursor:pointer;color:#ccc}
+.pager{display:flex;justify-content:space-between;gap:1rem;margin-top:2.5rem;font-size:.85rem}
+.pager small{display:block;color:#888}
+.pager .next{text-align:right}
+footer{text-align:center;color:#777;font-size:.75rem;padding:1rem 1rem 2rem}
+.topnav{max-width:760px;margin:0 auto;padding:1rem 1.2rem 0;display:flex;gap:1rem;flex-wrap:wrap;font-size:.78rem}
+.topnav a{color:#999;border:none} .topnav a:hover{color:#fff}
+
+.note,.goal-box,.summary-box{border:1px solid #333;padding:.9rem 1rem;margin:1.1rem 0;background:#050505}
+img{max-width:100%;background:#fff;padding:.4rem;box-sizing:border-box}
+figure{margin:1.1rem 0} figcaption{color:#999;font-size:.8rem}
+table{width:100%;border-collapse:collapse;font-size:.85rem;margin:1.1rem 0}
+th,td{border-bottom:1px solid #2a2a2a;padding:.4rem .35rem;text-align:left;vertical-align:top}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.math,.display-math{overflow-x:auto}
+.part2-list li{margin:.5rem 0}
+.pager{display:flex;justify-content:space-between;gap:1rem;margin:2rem 0}.lesson-link{border:1px solid #333;padding:.8rem 1rem;margin:1rem 0}figure{margin:1rem 0}figcaption{color:#999;font-size:.8rem}svg{max-width:100%;height:auto;background:#fff}img{max-width:100%}table{border-collapse:collapse}td,th{border-bottom:1px solid #2a2a2a;padding:.35rem}footer{text-align:center;color:#666;font-size:.75rem;padding:1rem}
+/* Intus light theme: white book design */
+.theme-toggle{margin-left:auto;background:transparent;color:#999;border:1px solid #444;padding:.25rem .7rem;font-family:inherit;font-size:.78rem;cursor:pointer}
+.theme-toggle:hover{color:#fff;border-color:#888}
+html.light body{background:#fff;background-image:none;color:#241f2e;font-family:Georgia,"Times New Roman",serif;font-size:17px;letter-spacing:0;text-shadow:none}
+html.light h1,html.light h2,html.light h3,html.light h4{font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:#3f1d6e}
+html.light a{color:#5e2b97;border-bottom-color:rgba(214,51,132,.45)}
+html.light a:hover{color:#d63384;border-bottom-color:#d63384}
+html.light .welcome{color:#3f1d6e}
+html.light .chapter-kicker{color:#d63384}
+html.light .goal-box,html.light .summary-box,html.light .exercise,html.light .warning-text,html.light .rune-tool,html.light .note,html.light .lesson-link{border-color:#e7def2;background:#f3edfb}
+html.light code{color:#3f1d6e}
+html.light .codeblock{border-color:#ddd3ec;background:#fff}
+html.light .codeblock figcaption{border-bottom-color:#ddd3ec;color:#665d75;background:#f7f3fc}
+html.light .code-label{color:#5e2b97}
+html.light .decode-steps{border-color:#e7def2;background:#fff}
+html.light .decode-table th,html.light .decode-table td,html.light th,html.light td{border-bottom-color:#e7def2}
+html.light .decode-table th{color:#665d75}
+html.light .decode-table .runes{color:#3f1d6e}
+html.light .rune-table caption{color:#665d75}
+html.light .rune-table td{border-bottom-color:#e7def2;color:#241f2e}
+html.light .rune-table .r{color:#5e2b97}
+html.light .rune-tool label{color:#241f2e}
+html.light .rune-tool textarea{background:#fff;color:#241f2e;border-color:#ddd3ec}
+html.light button{background:#5e2b97;color:#fff;border-color:#5e2b97}
+html.light button:hover{background:#d63384;border-color:#d63384}
+html.light .tool-note{color:#665d75}
+html.light details summary{color:#5e2b97}
+html.light .pager small{color:#665d75}
+html.light footer{color:#665d75}
+html.light .topnav a{color:#665d75}
+html.light .topnav a:hover{color:#d63384}
+html.light figcaption{color:#665d75}
+html.light .theme-toggle{background:#fff;color:#5e2b97;border-color:#5e2b97}
+html.light .theme-toggle:hover{background:#fdeef6;color:#d63384;border-color:#d63384}
+</style>
+<script>try{if(localStorage.getItem("intus-theme")==="light")document.documentElement.classList.add("light")}catch(e){}</script>
+</head>
+<body>
+<nav class="topnav" aria-label="Основна навигация"><a href="index.html">Съдържание</a><a href="https://359haskelljunkie.github.io/na-grupi-i-monadi/">На групи и монади</a><button class="theme-toggle" type="button" aria-pressed="false">Светла тема</button></nav>
+<main class="wrap"><article class="reading">
+<p class="chapter-kicker">Глава 26</p><h1>Обогатени категории (Enrichment)</h1>
+
+<p>Глава 25 завърши с обещание: хом-множествата сами да получат структура. Досега между два обекта <code>a</code> и <code>b</code> стоеше множеството <code>C(a, b)</code> от стрелките. Това изглежда невинно, но в него вече има скрит избор - стрелките образуват множество, без вътрешна структура, и единственото, което можете да правите с тях, е да ги броите и да проверявате равенство. Ами ако между <code>a</code> и <code>b</code> не стои множество, а разстояние? Или стойност на истинност: има ли път от <code>a</code> до <code>b</code>, или няма? Или цяла категория, чиито обекти са стрелките, а стрелките ѝ са трансформации между тях?</p>
+<p>Обогатената категория прави точно тази замяна: хом-множеството става хом-обект от моноидална категория <code>V</code>, а композицията и идентичността - стрелки в <code>V</code>. Обикновените категории, частичните наредби, метричните пространства и 2-категориите се оказват една структура при различен избор на <code>V</code>: не четири теории, а една дефиниция с четири прочита.</p>
+
+<h2>От хом-множество към хом-обект</h2>
+<p>Първо трябва да запишем обикновената категория без да говорим за отделни стрелки. Композицията в <code>C</code> може да се види наведнъж, като една функция между хом-множества, а идентичността при <code>a</code> - като функция от едноелементното множество <code>1</code>, която избира елемента <code>id a</code>:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>∘  : C(b, c) × C(a, b) -&gt; C(a, c)
+j_a : 1 -&gt; C(a, a)</code></pre></figure>
+<p>В този запис елементите изчезват. Остават обекти <code>C(a, b)</code> на категорията <code>Set</code>, произведение <code>×</code>, единица <code>1</code> и стрелки между тях. Сега замяната е очевидна: вземете произволна моноидална категория <code>V</code> с тензор <code>⊗</code> и единица <code>I</code> и позволете хом-обектите да живеят в нея. Произведението се заменя с тензора, едноелементното множество - с единицата.</p>
+<p><strong>Определение.</strong> Категория <code>C</code>, обогатена над <code>V</code> (или <code>V</code>-категория), се състои от обекти и за всяка двойка обекти <code>a</code>, <code>b</code> - хом-обект <code>C(a, b)</code> в <code>V</code>, заедно със стрелки в <code>V</code> за композиция и идентичност:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>∘  : C(b, c) ⊗ C(a, b) -&gt; C(a, c)
+j_a : I -&gt; C(a, a)</code></pre></figure>
+<figure><svg viewBox="0 0 640 280" width="640" height="280" style="background:transparent;max-width:100%" font-family="Georgia,'Times New Roman',serif" font-style="italic"><defs><marker id="a26b1" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#6ea8ff"/></marker><marker id="a26r1" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#ff7a6e"/></marker><marker id="a26k1" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="currentColor"/></marker></defs><text x="170" y="70" font-size="20" fill="currentColor" text-anchor="middle">C(b, c) ⊗ C(a, b)</text><text x="510" y="70" font-size="20" fill="currentColor" text-anchor="middle">C(a, c)</text><line x1="310" y1="62" x2="445" y2="62" stroke="#6ea8ff" stroke-width="1.1" marker-end="url(#a26b1)"/><text x="378" y="48" font-size="17" fill="#6ea8ff" text-anchor="middle">∘</text><text x="170" y="200" font-size="20" fill="currentColor" text-anchor="middle">I</text><text x="510" y="200" font-size="20" fill="currentColor" text-anchor="middle">C(a, a)</text><line x1="200" y1="192" x2="445" y2="192" stroke="#ff7a6e" stroke-width="1.1" marker-end="url(#a26r1)"/><text x="322" y="178" font-size="17" fill="#ff7a6e" text-anchor="middle">j_a</text><text x="320" y="255" font-size="15" fill="currentColor" text-anchor="middle">композицията и идентичността са стрелки в V</text></svg><figcaption>Данните на V-категорията: синята стрелка е композицията, червената е идентичността при a. И двете живеят в обогатяващата категория V, не в самата C.</figcaption></figure>
+<p>Законите са същите, но като комутиращи диаграми в <code>V</code>: асоциативността сравнява двата пътя от <code>(C(c, d) ⊗ C(b, c)) ⊗ C(a, b)</code> до <code>C(a, d)</code>, с асоциатора на <code>V</code> между тях, а единичните закони казват, че композицията с <code>j_b</code> и с <code>j_a</code>, след униторите, е идентичността на хом-обекта. В <code>C</code> вече няма отделни стрелки - само хом-обекти и стрелки между тях в <code>V</code>.</p>
+<p>Ако все пак искате стрелки в <code>C</code>, най-близкото до отделна стрелка от <code>a</code> до <code>b</code> е стрелка <code>f : I -&gt; C(a, b)</code> в <code>V</code> - глобален елемент на хом-обекта. Такива елементи образуват обикновена категория <code>C_0</code> със същите обекти: композицията на <code>g : I -&gt; C(b, c)</code> и <code>f : I -&gt; C(a, b)</code> е <code>I ≅ I ⊗ I -&gt; C(b, c) ⊗ C(a, b) -&gt; C(a, c)</code>, а идентичността е <code>j_a</code>. Но <code>C_0</code> вижда само част от структурата: тя помни кои глобални елементи съществуват и забравя всичко останало, което хом-обектът носи. Примерите по-долу показват колко много може да се загуби.</p>
+<p>Когато <code>V</code> е симетрична моноидална - оттук нататък приемаме това - можете да образувате противоположната категория <code>C^op</code> с <code>C^op(a, b) = C(b, a)</code> и тензорно произведение на <code>V</code>-категории; симетрията е нужна за размяната на множителите в средата при композиция.</p>
+
+<h2>Четири примера, една дефиниция</h2>
+<h3>Обогатяване над Set: обикновените категории</h3>
+<p>При <code>V = (Set, ×, 1)</code> хом-обектът е множество, композицията е функция от произведението на две хом-множества, а <code>j_a</code> избира идентичността: точно обикновената локално малка категория от Глава 13 насам, частният случай без вътрешна структура на хом-обектите.</p>
+<h3>Обогатяване над Bool: предредби и частични наредби</h3>
+<p>Сега свийте <code>V</code> вместо да я разширявате. Нека <code>V</code> е категорията с два обекта <code>false</code> и <code>true</code> и една неидентична стрелка <code>false -&gt; true</code>. Тензорът е логическото „и“: <code>true ⊗ true = true</code>, а всяка друга комбинация дава <code>false</code>. Единицата е <code>true</code>. Хом-обектът <code>C(a, b)</code> е или <code>true</code>, или <code>false</code>; прочетете <code>true</code> като „<code>a ≤ b</code>“.</p>
+<p>Какво казват законите? Композицията е стрелка <code>C(b, c) ⊗ C(a, b) -&gt; C(a, c)</code> в <code>V</code>. Ако <code>a ≤ b</code> и <code>b ≤ c</code>, лявата страна е <code>true ⊗ true = true</code>, а стрелка <code>true -&gt; false</code> в <code>V</code> няма. Значи дясната страна също е <code>true</code>: наредбата е транзитивна. Идентичността <code>j_a : true -&gt; C(a, a)</code> съществува само ако <code>C(a, a) = true</code>: наредбата е рефлексивна. Обратно, всяка рефлексивна и транзитивна релация дава такава категория. Това е предредбата (preorder) - тънка категория, в която между два обекта има най-много една стрелка.</p>
+<figure class="codeblock"><figcaption><span class="code-label">Пробвайте в GHCi</span><span>Haskell</span></figcaption><pre><code>λ let le a b = b `mod` a == 0
+λ let checkPre xs = and [ le a a | a &lt;- xs ]
+λ       &amp;&amp; and [ le a c | a &lt;- xs, b &lt;- xs, c &lt;- xs, le a b, le b c ]
+λ checkPre [1, 2, 3, 6]
+True
+λ (le 2 6, le 6 2)
+(True, False)</code></pre></figure>
+<p>Ако добавите антисиметричност - от <code>a ≤ b</code> и <code>b ≤ a</code> да следва <code>a = b</code> - получавате частична наредба. Тя не идва от обогатяването, а е допълнително условие: предредбата допуска цикли <code>a ≤ b ≤ a</code> при <code>a ≠ b</code>, както обикновената категория допуска изоморфни, но различни обекти.</p>
+<h3>Обогатяване над [0, ∞]: метрични пространства на Lawvere</h3>
+<p>Следващият пример е на Lawvere и е най-красивият в главата. Нека <code>V</code> е множеството <code>[0, ∞]</code> от неотрицателните числа с безкрайността, разглеждано като категория, в която стрелка <code>x -&gt; y</code> съществува точно когато <code>x ≥ y</code>. Тензорът е събирането, единицата е <code>0</code>. Хом-обектът <code>C(a, b)</code> е число - прочетете го като разстояние <code>d(a, b)</code>.</p>
+<p>Композицията е стрелка <code>d(b, c) + d(a, b) -&gt; d(a, c)</code>, а такава стрелка съществува точно когато <code>d(b, c) + d(a, b) ≥ d(a, c)</code>. Това е неравенството на триъгълника. Идентичността <code>j_a : 0 -&gt; d(a, a)</code> съществува точно когато <code>0 ≥ d(a, a)</code>, тоест <code>d(a, a) = 0</code>. Асоциативността и единичните закони не добавят нищо ново: между две числа има най-много една стрелка, така че всяка диаграма комутира автоматично, щом стрелките в нея съществуват. Цялата структура на метричното пространство се свежда до съществуването на две стрелки.</p>
+<figure><svg viewBox="0 0 640 300" width="640" height="300" style="background:transparent;max-width:100%" font-family="Georgia,'Times New Roman',serif" font-style="italic"><defs><marker id="a26b2" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#6ea8ff"/></marker><marker id="a26r2" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#ff7a6e"/></marker></defs><circle cx="110" cy="235" r="4" fill="none" stroke="currentColor" stroke-width="1.1"/><circle cx="320" cy="70" r="4" fill="none" stroke="currentColor" stroke-width="1.1"/><circle cx="530" cy="235" r="4" fill="none" stroke="currentColor" stroke-width="1.1"/><text x="110" y="265" font-size="20" fill="currentColor" text-anchor="middle">a</text><text x="320" y="48" font-size="20" fill="currentColor" text-anchor="middle">b</text><text x="530" y="265" font-size="20" fill="currentColor" text-anchor="middle">c</text><line x1="128" y1="222" x2="300" y2="86" stroke="#6ea8ff" stroke-width="1.1" marker-end="url(#a26b2)"/><text x="185" y="140" font-size="16" fill="#6ea8ff" text-anchor="middle">d(a, b) = 2</text><line x1="340" y1="86" x2="512" y2="222" stroke="#6ea8ff" stroke-width="1.1" marker-end="url(#a26b2)"/><text x="455" y="140" font-size="16" fill="#6ea8ff" text-anchor="middle">d(b, c) = 2</text><line x1="128" y1="235" x2="512" y2="235" stroke="#ff7a6e" stroke-width="1.1" marker-end="url(#a26r2)"/><text x="320" y="225" font-size="16" fill="#ff7a6e" text-anchor="middle">d(a, c) = 4</text><text x="320" y="292" font-size="15" fill="currentColor" text-anchor="middle">композицията съществува, защото 2 + 2 ≥ 4</text></svg><figcaption>Метричният пример: синият път през b има дължина 2 + 2, червеното пряко разстояние е 4. Неравенството на триъгълника е точно условието стрелката на композицията да съществува в [0, ∞].</figcaption></figure>
+<figure class="codeblock"><figcaption><span class="code-label">Пробвайте в GHCi</span><span>Haskell</span></figcaption><pre><code>λ let dist a b = [[0,2,4],[3,0,2],[6,4,0]] !! a !! b
+λ and [ dist a c &lt;= dist a b + dist b c
+λ     | a &lt;- [0,1,2], b &lt;- [0,1,2], c &lt;- [0,1,2] ]
+True
+λ (dist 0 1, dist 1 0)
+(2, 3)</code></pre></figure>
+<p>Не се изискват симетрия и разделяне: тук <code>d(0, 1) = 2</code>, но <code>d(1, 0) = 3</code>, допускат се <code>d(a, b) = ∞</code> и <code>d(a, b) = 0</code> при <code>a ≠ b</code>. Това е обобщеното метрично пространство на Lawvere; обикновеното се получава с допълнителни условия извън обогатяването, както антисиметричността при наредбите. А <code>C_0</code> тук помни само двойките с <code>d(a, b) = 0</code> - почти цялата информация се губи.</p>
+<h3>Обогатяване над Cat: 2-категории</h3>
+<p>При <code>V = (Cat, ×, 1)</code> хом-обектът <code>C(a, b)</code> е категория. Нейните обекти са стрелките от <code>a</code> до <code>b</code> - наричат се 1-клетки, а нейните стрелки са трансформации между тях - 2-клетки. Композицията е функтор <code>C(b, c) × C(a, b) -&gt; C(a, c)</code>: тя композира 1-клетки и хоризонтално композира 2-клетки, а функториалността ѝ е точно законът за размяна (interchange) между хоризонтална и вертикална композиция. Идентичността <code>j_a</code> избира идентичната 1-клетка. Това е строгата 2-категория. Примерът, който вече познавате: самата <code>Cat</code> е обогатена над себе си, защото хом-обектът между две категории е функторната категория от Глава 14, с функторите за обекти и естествените трансформации за стрелки.</p>
+<p>Ако <code>V</code> е моноидална затворена, с вътрешен хом <code>[a, b]</code> и спрягане <code>V(a ⊗ b, c) ≅ V(a, [b, c])</code>, тя е обогатена над себе си с хом-обекти <code>[a, b]</code>: композицията <code>[b, c] ⊗ [a, b] -&gt; [a, c]</code> идва от оценяването <code>[a, b] ⊗ a -&gt; b</code>, приложено два пъти. В Haskell вътрешният хом е функционалният тип <code>a -&gt; b</code> от Глава 15.</p>
+<table><thead><tr><th>V</th><th>тензор и единица</th><th>хом-обект C(a, b)</th><th>композицията казва</th></tr></thead><tbody>
+<tr><td><code>Set</code></td><td><code>×</code>, <code>1</code></td><td>множество от стрелки</td><td>стрелките се композират</td></tr>
+<tr><td><code>Bool</code></td><td>„и“, <code>true</code></td><td>истинност на <code>a ≤ b</code></td><td>транзитивност</td></tr>
+<tr><td><code>[0, ∞]</code></td><td><code>+</code>, <code>0</code></td><td>разстояние <code>d(a, b)</code></td><td>неравенство на триъгълника</td></tr>
+<tr><td><code>Cat</code></td><td><code>×</code>, <code>1</code></td><td>категория от 1- и 2-клетки</td><td>хоризонтална композиция</td></tr>
+</tbody></table>
+
+<h2>Обогатени функтори и естествени трансформации</h2>
+<p>Функтор между две <code>V</code>-категории трябва да пренася хом-обекти в хом-обекти. Обогатеният функтор <code>F : C -&gt; D</code> изпраща обект в обект и за всяка двойка дава стрелка в <code>V</code>:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>F_ab : C(a, b) -&gt; D(F a, F b)</code></pre></figure>
+<p>Законите отново са диаграми в <code>V</code>: действието върху хом-обектите запазва композицията - пътят през <code>F_bc ⊗ F_ab</code> и после композиция в <code>D</code> съвпада с композиция в <code>C</code> и после <code>F_ac</code> - и запазва идентичността: <code>F_aa ∘ j_a = j_(F a)</code>. Прочетете това в примерите. При <code>Bool</code> функторът е монотонно изображение: от <code>a ≤ b</code> следва <code>F a ≤ F b</code>, защото стрелка <code>true -&gt; false</code> няма. При <code>[0, ∞]</code> функторът е неразтягащо изображение: стрелката <code>d_C(a, b) -&gt; d_D(F a, F b)</code> съществува точно когато <code>d_C(a, b) ≥ d_D(F a, F b)</code>, тоест разстоянията не растат - това е 1-Липшицовото условие. При <code>Cat</code> получавате 2-функтор: той пренася 1-клетки и 2-клетки и запазва двете композиции.</p>
+<p>А в Haskell? Типът на <code>fmap</code> е <code>(a -&gt; b) -&gt; (f a -&gt; f b)</code>. Ако хом-обектът в самообогатената категория на типовете е <code>[a, b] = a -&gt; b</code>, то <code>fmap</code> е точно стрелката <code>F_ab : [a, b] -&gt; [f a, f b]</code>, а законите на функтора от Глава 13 са законите за запазване на композицията и идентичността. Всеки Haskell <code>Functor</code> е обогатен функтор. Свързана е и силата (strength) от Глава 24: за ендофунктор в моноидална затворена категория силата <code>σ : a ⊗ F b -&gt; F (a ⊗ b)</code> и обогатеността се влекат взаимно, а в Haskell силата е просто:</p>
+<figure class="codeblock"><figcaption><span class="code-label">Пробвайте в GHCi</span><span>Haskell</span></figcaption><pre><code>λ let strength (a, bs) = fmap (a, ) bs
+λ strength ("ctx", [1, 2, 3])
+[("ctx",1),("ctx",2),("ctx",3)]</code></pre></figure>
+<p>Естествената трансформация между обогатени функтори <code>F, G : C -&gt; D</code> се определя по същия образец. Компонентата при <code>a</code> не може да бъде стрелка в <code>D</code>, защото такива няма - тя е глобален елемент <code>ν_a : I -&gt; D(F a, G a)</code>. Естествеността е равенство на две стрелки <code>C(a, b) -&gt; D(F a, G b)</code> в <code>V</code>: едната минава през <code>F_ab</code> и после композира с <code>ν_b</code>, другата - през <code>G_ab</code> и композира с <code>ν_a</code> от другата страна.</p>
+<figure><svg viewBox="0 0 640 300" width="640" height="300" style="background:transparent;max-width:100%" font-family="Georgia,'Times New Roman',serif" font-style="italic"><defs><marker id="a26b3" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#6ea8ff"/></marker><marker id="a26r3" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#ff7a6e"/></marker><marker id="a26k3" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="currentColor"/></marker></defs><text x="110" y="160" font-size="19" fill="currentColor" text-anchor="middle">C(a, b)</text><text x="320" y="60" font-size="19" fill="currentColor" text-anchor="middle">D(F a, F b)</text><text x="320" y="265" font-size="19" fill="currentColor" text-anchor="middle">D(G a, G b)</text><text x="535" y="160" font-size="19" fill="currentColor" text-anchor="middle">D(F a, G b)</text><line x1="165" y1="140" x2="245" y2="78" stroke="#6ea8ff" stroke-width="1.1" marker-end="url(#a26b3)"/><text x="175" y="95" font-size="16" fill="#6ea8ff" text-anchor="middle">F_ab</text><line x1="395" y1="72" x2="468" y2="132" stroke="#6ea8ff" stroke-width="1.1" marker-end="url(#a26b3)"/><text x="465" y="95" font-size="16" fill="#6ea8ff" text-anchor="middle">∘ ν_b</text><line x1="165" y1="178" x2="245" y2="245" stroke="#ff7a6e" stroke-width="1.1" marker-end="url(#a26r3)"/><text x="175" y="232" font-size="16" fill="#ff7a6e" text-anchor="middle">G_ab</text><line x1="395" y1="250" x2="468" y2="188" stroke="#ff7a6e" stroke-width="1.1" marker-end="url(#a26r3)"/><text x="465" y="232" font-size="16" fill="#ff7a6e" text-anchor="middle">ν_a ∘</text><text x="320" y="165" font-size="15" fill="currentColor" text-anchor="middle">синият и червеният път съвпадат</text></svg><figcaption>Естественост в обогатения смисъл: двата пътя от C(a, b) до D(F a, G b) в категорията V дават една и съща стрелка. Компонентите ν_a и ν_b влизат чрез композицията в D.</figcaption></figure>
+<p>При <code>Bool</code> компонентата означава <code>F a ≤ G a</code> за всяко <code>a</code> и естествеността е автоматична; при метричните пространства - <code>d(F a, G a) = 0</code>. Когато <code>V</code> е затворена, трансформациите сами образуват обект на <code>V</code>, край от Глава 23: <code>[C, D](F, G) = ∫_a [F a, G a]</code>. Така <code>V</code>-категориите образуват на свой ред обогатена категория.</p>
+
+<h2>Тензор и котензор: обекти, умножени по скалар</h2>
+<p>В обикновената категория можете да вземете произведение на обект с множество - толкова копия на обекта. В обогатената категория ролята на множеството играе обект <code>v</code> на <code>V</code>, а „копията“ се определя чрез хом-обектите. Тензорът (копотенцията) <code>v ⊗ a</code> в <code>C</code>, ако съществува, се характеризира с изоморфизъм в <code>V</code>:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>C(v ⊗ a, b) ≅ [v, C(a, b)]      -- тензор, или копотенция
+C(b, a^v) ≅ [v, C(b, a)]        -- котензор, или степен</code></pre></figure>
+<p>Тук <code>[v, -]</code> е вътрешният хом на <code>V</code>, така че <code>V</code> трябва да е затворена. Мислете за <code>v</code> като за скалар, а за <code>v ⊗ a</code> - като за обекта <code>a</code>, умножен по този скалар. При <code>V = Set</code> получавате познатото: <code>v ⊗ a = v × a</code> е обединение на <code>v</code> копия на <code>a</code>, а котензорът <code>a^v</code> е функционалният обект. При <code>V = Bool</code> скаларите са само два: <code>true ⊗ a = a</code>, а <code>false ⊗ a</code>, ако съществува, е най-малкият елемент <code>⊥</code>, защото <code>C(false ⊗ a, b) = [false, C(a, b)] = true</code> за всяко <code>b</code> - тоест <code>false ⊗ a ≤ b</code> винаги. Двойствено, <code>a^false</code> е най-големият елемент <code>⊤</code>. При метричните пространства вътрешният хом е <code>[r, s] = max(s - r, 0)</code>, така че тензорът <code>r ⊗ a</code> би бил точка, която е с <code>r</code> по-близо до всяка друга точка: <code>d(r ⊗ a, b) = max(d(a, b) - r, 0)</code>. Такава точка обикновено не съществува в даденото пространство - тензорът е формална точка, която попълването на пространството добавя.</p>
+<p>Тензорът и котензорът са най-простите претеглени колимити и лимити. При претегления лимит теглото е обогатен функтор <code>W : J -&gt; V</code>, а <code>Lim^W D</code> се определя от <code>[J, V](W, C(x, D-)) ≅ C(x, Lim^W D)</code> в <code>V</code>. Обикновеният лимит е теглото, константно <code>I</code> - но константният функтор не е безплатен, защото <code>I</code> не е длъжна да е терминален обект. Теглото заменя върха на конуса, когато стрелките станат обекти с дебелина.</p>
+
+<h2>Обогатената лема на Yoneda</h2>
+<p>Лемата на Yoneda от Глава 14 оцелява при обогатяването, и то в по-силна форма. Нека <code>V</code> е моноидална затворена и <code>F : C -&gt; V</code> е обогатен функтор - обогатен копредсноп. Представимият функтор <code>C(c, -)</code> също е такъв. Слабата форма казва, че естествените трансформации от представимия към <code>F</code> съответстват на глобалните елементи на <code>F c</code>:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>V-nat(C(c, -), F) ≅ V(I, F c)          -- слаба форма: множество
+∫_x [C(c, x), F x] ≅ F c                -- силна форма: обект на V</code></pre></figure>
+<p>Силната форма е съществената: изоморфизмът е между обекти на <code>V</code>, с край и вътрешен хом отляво. Доказателството е оценяване при идентичността: компонентата при <code>c</code>, приложена към <code>j_c : I -&gt; C(c, c)</code>, дава елемент на <code>F c</code>, а естествеността определя останалите компоненти от него. При <code>F = C(d, -)</code> получавате <code>∫_x [C(c, x), C(d, x)] ≅ C(d, c)</code>: влагането на Yoneda запазва целия хом-обект. В Haskell слабата форма е <code>(forall x. (c -&gt; x) -&gt; f x) ≅ f c</code>.</p>
+
+<h2>Връзка с Tambara и Kan</h2>
+<p>Сега двете предишни глави се четат наново. Профункторът от Глава 24 в обогатения език е обогатен функтор <code>P : C^op ⊗ D -&gt; V</code>: той изпраща двойка обекти в обект на <code>V</code> и действа върху хом-обекти, вместо върху отделни стрелки. Хом-функторът <code>C(-, -)</code> е частният случай, а оптиките на Tambara са били първоначално определени за категория, обогатена над векторните пространства - там действието на контекста и обогатяването са две страни на една структура. Силата, която в Глава 24 носеше контекста през профунктора, е същата сила, която по-горе се оказа еквивалентна на обогатеността на функтора.</p>
+<p>А формулите от Глава 25 вече съдържат обогатяването: <code>(Ran_P F) b ≅ ∫_e [B(b, P e), F e]</code> е край с вътрешен хом, <code>(Lan_P F) b ≅ ∫^e B(P e, b) ⊗ F e</code> е кокрай с тензор. При <code>V = Set</code> се получават формулите от Глава 25; в общия случай Kan разширението е претеглен лимит или колимит с тегло хом-функторът. Девизът на Мак Лейн се пренаписва: всички понятия са претеглени лимити и колимити, а обогатяването е езикът на този девиз.</p>
+<p>Следващата стъпка сменя посоката. Досега хом-обектът зависеше от два обекта; в Глава 27 самите типове ще зависят от стойности. Зависимите типове са мястото, където тази зависимост влиза в езика на програмирането - и където Haskell започва да се съпротивлява.</p>
+
+<h2>Упражнения</h2>
+<div class="exercise"><p><strong>Упражнение 1.</strong> Постройте подлежащата обикновена категория <code>C_0</code> на <code>V</code>-категорията докрай: дефинирайте композицията на глобални елементи <code>f : I -&gt; C(a, b)</code> и <code>g : I -&gt; C(b, c)</code> и докажете асоциативността и единичните закони от диаграмите в <code>V</code>. Къде точно използвате изоморфизма <code>I ≅ I ⊗ I</code>?</p></div>
+<div class="exercise"><p><strong>Упражнение 2.</strong> Покажете, че обогатен функтор между предредби е точно монотонното изображение, а обогатена естествена трансформация между два такива функтора <code>F, G</code> е точно условието <code>F a ≤ G a</code> за всяко <code>a</code>. Дайте пример за предредба с цикъл <code>a ≤ b ≤ a</code> при <code>a ≠ b</code> и обяснете защо тя не е частична наредба, но е напълно законна <code>Bool</code>-категория.</p></div>
+<div class="exercise"><p><strong>Упражнение 3.</strong> Проверете, че таблицата с разстояния от главата удовлетворява неравенството на триъгълника за всички тройки, и намерете тройка, в която неравенството е равенство. После покажете, че изображение <code>F</code> между метрични пространства е обогатен функтор точно когато е неразтягащо, и обяснете какво трябва да се промени в <code>V</code>, за да станат <code>k</code>-Липшицовите изображения обогатени функтори.</p></div>
+<div class="exercise"><p><strong>Упражнение 4.</strong> За <code>V = Cat</code> разпишете законите на обогатената категория на езика на 1- и 2-клетките: кое е вертикална композиция, кое е хоризонтална и кой закон на <code>V</code>-категорията е законът за размяна? Проверете, че <code>Cat</code> със функторните категории като хом-обекти удовлетворява тези закони.</p></div>
+<div class="exercise"><p><strong>Упражнение 5.</strong> Покажете, че компонентата на обогатена естествена трансформация между неразтягащи изображения <code>F, G</code> на метрични пространства принуждава <code>d(F a, G a) = 0</code>, и че естествеността тогава е автоматична. Какво означава това за категорията на метричните пространства и неразтягащите изображения като <code>[0, ∞]</code>-категория?</p></div>
+<div class="exercise"><p><strong>Упражнение 6.</strong> Изчислете тензора и котензора при <code>V = Set</code> и при <code>V = Bool</code> направо от определящите изоморфизми: покажете <code>v ⊗ a ≅ v × a</code>, <code>a^v</code> е функционалният обект, <code>false ⊗ a = ⊥</code> и <code>a^false = ⊤</code>. После проверете формулата <code>[r, s] = max(s - r, 0)</code> за вътрешния хом на <code>[0, ∞]</code> чрез спрягането <code>x + r ≥ s</code> точно когато <code>x ≥ max(s - r, 0)</code>.</p></div>
+<div class="exercise"><p><strong>Упражнение 7.</strong> Изведете слабата форма на обогатената лема на Yoneda от силната, като приложите функтора <code>V(I, -)</code> към изоморфизма <code>∫_x [C(c, x), F x] ≅ F c</code>. После начертайте доказателството на силната форма: къде влиза <code>j_c</code> и коя естественост принуждава компонентата при <code>x</code> да се определя от стойността при <code>c</code>?</p></div>
+<div class="exercise"><p><strong>Упражнение 8.</strong> Пренапишете формулите за <code>Ran_P F</code> и <code>Lan_P F</code> от Глава 25 като претеглени лимит и колимит: посочете диаграмата и теглото във всеки случай и покажете, че при <code>V = Set</code> се получават формулите с край и кокрай. Кое тегло дава обикновения лимит и защо константният функтор не е на разположение в общия обогатен случай?</p></div>
+
+<nav class="pager" aria-label="Навигация между страници"><a href="chapter-25.html"><small>Предишна</small>Глава 25. Kan разширения</a><a class="next" href="chapter-27.html"><small>Следваща</small>Глава 27. Зависими типове</a></nav>
+</article></main>
+<footer>Intus - черната книга на Haskell - <span style="font-size:.85em">haskell junkie</span></footer>
+<script>(function(){var b=document.querySelector('.theme-toggle');function sync(){var l=document.documentElement.classList.contains('light');b.textContent=l?'Черна тема':'Светла тема';b.setAttribute('aria-pressed',l?'true':'false')}b.addEventListener('click',function(){var l=document.documentElement.classList.toggle('light');try{localStorage.setItem('intus-theme',l?'light':'dark')}catch(e){}sync()});sync()})();</script>
+</body>
+</html>
