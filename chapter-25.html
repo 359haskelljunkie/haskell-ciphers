@@ -119,7 +119,7 @@ html.light .theme-toggle:hover{background:#fdeef6;color:#d63384;border-color:#d6
 
 
 
-<p>Съществуването иска достатъчно лимити в <code>C</code> и малка <code>E</code>; в <code>Set</code> разширението винаги съществува, а в Haskell типът винаги съществува, защото полиморфизмът поема края.</p>
+<p>Съществуването иска достатъчно лимити в <code>C</code> и малка <code>E</code>; в <code>Set</code> разширението винаги съществува, а в Haskell типът винаги съществува, защото полиморфизмът поема края. Една уговорка: в Haskell ⊥ и <code>seq</code> нарушават параметричността, затова универсалното свойство на записания тип важи за тотални стойности и до параметричност, не като теорема за всяка стойност.</p>
 
 <h2>Формула чрез край и запис в Haskell</h2>
 <p>Точковата формула за дясното разширение е лимит по категорията на запетаята <code>b ↓ P</code>: обектите ѝ са двойки <code>⟨e, h : b -&gt; P e⟩</code>, а морфизмите са стрелки в <code>E</code>, които правят съответния триъгълник комутативен. Стойността <code>(Ran_P F) b</code> е лимитът на диаграмата, която изпраща <code>⟨e, h⟩</code> във <code>F e</code>. С думи: елемент на продължението в <code>b</code> е семейство от елементи на всички <code>F e</code>, за които има стрелка <code>b -&gt; P e</code>, съвместимо с всички стрелки между такива двойки. Това е точно „всички съвместими семейства“ от интуицията по-горе.</p>
@@ -133,14 +133,14 @@ html.light .theme-toggle:hover{background:#fdeef6;color:#d63384;border-color:#d6
 <figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ :set -XRankNTypes
 λ import Data.Maybe (catMaybes)
 λ :{
-λ newtype Ran p f a = Ran { runRan :: forall e. (a -&gt; p e) -&gt; f e }
-λ instance Functor (Ran p f) where
-λ   fmap g (Ran h) = Ran (\k -&gt; h (k . g))
-λ counitRan :: Ran p f (p e) -&gt; f e
-λ counitRan (Ran h) = h id
-λ toRan :: Functor g =&gt; (forall e. g (p e) -&gt; f e) -&gt; g a -&gt; Ran p f a
-λ toRan alpha ga = Ran (\k -&gt; alpha (fmap k ga))
-λ :}
+newtype Ran p f a = Ran { runRan :: forall e. (a -&gt; p e) -&gt; f e }
+instance Functor (Ran p f) where
+  fmap g (Ran h) = Ran (\k -&gt; h (k . g))
+counitRan :: Ran p f (p e) -&gt; f e
+counitRan (Ran h) = h id
+toRan :: Functor g =&gt; (forall e. g (p e) -&gt; f e) -&gt; g a -&gt; Ran p f a
+toRan alpha ga = Ran (\k -&gt; alpha (fmap k ga))
+:}
 λ runRan (toRan catMaybes [1, 2]) (\x -&gt; if x &gt; 1 then Just (x * 10) else Nothing)
 [20]
 λ counitRan (toRan catMaybes [Just 3, Nothing, Just 4])
@@ -153,25 +153,25 @@ html.light .theme-toggle:hover{background:#fdeef6;color:#d63384;border-color:#d6
 <p>Точковата формула е колимит по категорията на запетаята <code>P ↓ b</code>, чиито обекти са двойки <code>⟨e, h : P e -&gt; b⟩</code>. Стойността <code>(Lan_P F) b</code> слепва всички <code>F e</code>, за които образът <code>P e</code> сочи към <code>b</code>, като отъждествява данните, свързани със стрелки в <code>E</code>. В <code>Set</code> колимитът е кокрай от Глава 23, дуалната на формулата за <code>Ran</code>:</p>
 <figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>(Lan_P F) b  ≅  ∫^e  B(P e, b) × F e
 -- при P = Id това е ко-Yoneda:  F b ≅ ∫^e B(e, b) × F e
--- за обща цел C произведението се заменя с копродукт-степен:
+-- за обща цел C произведението се заменя с тензор със скалар:
 -- (Lan_P F) b  ≅  ∫^e  B(P e, b) · F e</code></pre></figure>
 <p>Кокраят в Haskell е екзистенциален тип, както при екзистенциалната леща в Глава 23: съществува тип <code>e</code>, стрелка <code>p e -&gt; b</code> и стойност <code>f e</code>, а типът <code>e</code> е скрит отвън. Единицата избира <code>e</code> да е самият изходен тип и стрелката да е идентичността. Универсалното свойство е функцията <code>fromLan</code>: от кандидат <code>g</code> с трансформация <code>α : forall e. f e -&gt; g (p e)</code> тя строи сравнението от разширението, като прилага <code>α</code> към скритата стойност и вдига стрелката с <code>fmap</code>. Забележете симетрията с <code>toRan</code>: там стрелката се вдигаше преди <code>α</code>, тук се вдига след нея.</p>
 <figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ :set -XGADTs
 λ :{
-λ data Lan p f a where
-λ   Lan :: (p e -&gt; a) -&gt; f e -&gt; Lan p f a
-λ instance Functor (Lan p f) where
-λ   fmap g (Lan h fe) = Lan (g . h) fe
-λ unitLan :: f e -&gt; Lan p f (p e)
-λ unitLan fe = Lan id fe
-λ fromLan :: Functor g =&gt; (forall e. f e -&gt; g (p e)) -&gt; Lan p f a -&gt; g a
-λ fromLan alpha (Lan h fe) = fmap h (alpha fe)
-λ :}
+data Lan p f a where
+  Lan :: (p e -&gt; a) -&gt; f e -&gt; Lan p f a
+instance Functor (Lan p f) where
+  fmap g (Lan h fe) = Lan (g . h) fe
+unitLan :: f e -&gt; Lan p f (p e)
+unitLan fe = Lan id fe
+fromLan :: Functor g =&gt; (forall e. f e -&gt; g (p e)) -&gt; Lan p f a -&gt; g a
+fromLan alpha (Lan h fe) = fmap h (alpha fe)
+:}
 λ fromLan (map Just) (Lan (maybe 0 (+ 1)) [10, 20] :: Lan Maybe [] Int)
 [11,21]
 λ fromLan (map Just) (fmap (maybe 0 (* 2)) (unitLan [3, 4] :: Lan Maybe [] (Maybe Int)))
 [6,8]</code></pre></figure>
-<p>Тук стойността на <code>Lan Maybe [] Int</code> пази скрит тип, в случая <code>Int</code>, списък от стойности на този тип и стрелка от <code>Maybe Int</code> към <code>Int</code>. Отвън не можете да разберете скрития тип и точно това е коклинът: две представяния, свързани със стрелка в скритата променлива, дават една и съща стойност за всеки допустим въпрос <code>fromLan alpha</code>. Ако <code>P</code> има десен спряган <code>R</code>, кокраят се свива до <code>Lan_P F ≅ F ∘ R</code> - отново дробта се изчислява чрез спрягания.</p>
+<p>Тук стойността на <code>Lan Maybe [] Int</code> пази скрит тип, в случая <code>Int</code>, списък от стойности на този тип и стрелка от <code>Maybe Int</code> към <code>Int</code>. Отвън не можете да разберете скрития тип и точно това е коклинът: две представяния, свързани със стрелка в скритата променлива, дават една и съща стойност за всеки допустим въпрос <code>fromLan alpha</code> - при тотални стойности; ⊥ отново може да различи това, което коклинът отъждествява. Ако <code>P</code> има десен спряган <code>R</code>, кокраят се свива до <code>Lan_P F ≅ F ∘ R</code> - отново дробта се изчислява чрез спрягания.</p>
 
 <h2>Лимити и колимити като Kan разширения</h2>
 <p>Сега първата проверка на твърдението на Мак Лейн. Нека <code>D : J -&gt; C</code> е диаграма с форма <code>J</code>, а <code>! : J -&gt; 1</code> е единственият функтор към терминалната категория с един обект. Функтор от <code>1</code> към <code>C</code> избира един обект на <code>C</code> - върха на конус. Трансформация от константния функтор с този връх към <code>D</code> е точно конус върху диаграмата. Универсалният такъв конус е лимитът, а по определение универсалният конус е и дясното Kan разширение на <code>D</code> по <code>!</code>:</p>
@@ -196,7 +196,7 @@ html.light .theme-toggle:hover{background:#fdeef6;color:#d63384;border-color:#d6
 <p>Същата сметка дава и конволюцията на Дей от Глава 24 като ляво разширение по тензора: <code>F ⋆ G ≅ Lan_⊗ (F ⊗̄ G)</code>.</p>
 
 <h2>Плътност: кога продължението не губи нищо</h2>
-<p>Разширете функтор по самия него. Лявото разширение <code>Lan_F F</code> е ендофунктор върху целта на <code>F</code>, снабден с единица <code>η : F -&gt; (Lan_F F) ∘ F</code>. Ако тази единица е изоморфизъм и <code>Lan_F F ≅ Id</code>, функторът <code>F</code> се казва плътен: всеки обект на целта се възстановява като колимит от образи на <code>F</code>, които сочат към него. Точковата формула казва същото с кокрай: <code>(Lan_F F) d ≅ ∫^e C(F e, d) × F e</code> събира всички стрелки от образа на <code>F</code> към <code>d</code> и ако образът е достатъчно гъст, тези стрелки определят <code>d</code> до изоморфизъм. В общия случай <code>Lan_F F</code> не е идентичността, а комонада, наречена комонада на плътността: единицата на разширението дава коединицата ѝ, а универсалността дава коумножението.</p>
+<p>Разширете функтор по самия него. Лявото разширение <code>Lan_F F</code> е ендофунктор върху целта на <code>F</code>, снабден с единица <code>η : F -&gt; (Lan_F F) ∘ F</code>. Ако тази единица е изоморфизъм и <code>Lan_F F ≅ Id</code>, функторът <code>F</code> се казва плътен: всеки обект на целта се възстановява като колимит от образи на <code>F</code>, които сочат към него. Точковата формула казва същото с кокрай: <code>(Lan_F F) d ≅ ∫^e C(F e, d) · F e</code>, където <code>·</code> е тензорът със скалар - толкова копия на <code>F e</code>, колкото са стрелките <code>F e -&gt; d</code>, - събира всички стрелки от образа на <code>F</code> към <code>d</code> и ако образът е достатъчно гъст, тези стрелки определят <code>d</code> до изоморфизъм. В общия случай <code>Lan_F F</code> не е идентичността, а комонада, наречена комонада на плътността: единицата на разширението дава коединицата ѝ, а универсалността дава коумножението.</p>
 
 <p>Влагането на Yoneda е плътно, защото всеки предсноп е колимит от представими; влагането на крайните множества в множествата също е плътно, защото всяко множество е обединение на крайните си подмножества.</p>
 <p>Дуалното понятие е кодлътност: <code>F</code> е кодлътен, ако <code>Ran_F F ≅ Id</code>. Тук всеки обект се възстановява като лимит от образи, към които сочи. В общия случай <code>Ran_F F</code> е монада, Codensity монадата, и тя заслужава собствен раздел, защото в Haskell тя е работещ инструмент, а не само теория.</p>
@@ -204,22 +204,22 @@ html.light .theme-toggle:hover{background:#fdeef6;color:#d63384;border-color:#d6
 <h2>Codensity монадата</h2>
 <p>Нека <code>F : E -&gt; C</code> е произволен функтор и разгледайте дясното му разширение по самия него, <code>T_F = Ran_F F : C -&gt; C</code>. Твърдението е, че <code>T_F</code> винаги е монада в смисъла на Глава 20, дори когато <code>F</code> няма ляв спряган. Единицата на монадата се получава от универсалността с кандидат <code>G = Id</code> и трансформация <code>α = id : Id ∘ F -&gt; F</code>: единственото сравнение е <code>η : Id -&gt; T_F</code>. Умножението се получава с кандидат <code>G = T_F ∘ T_F</code> и трансформация <code>α = ε ∘ (T_F ∘ ε) : T_F ∘ T_F ∘ F -&gt; F</code>, построена от коединицата на разширението, приложена два пъти. Законите на монадата следват от единствеността във факторизациите: две сравнения с една и съща факторизация са равни.</p>
 <p>Ако <code>F</code> все пак има ляв спряган <code>L</code>, Codensity монадата е познатата монада на спрягането: <code>T_F ≅ F ∘ L</code>. Това се вижда от формулата за свиване на края при наличие на спряган, или пряко от универсалността. И тъй като всяка монада идва от някое спрягане, всяка монада е Codensity монада на някой функтор. Дробната интуиция тук казва, че <code>T_F</code> е дробта <code>F / F</code>: ако тя е идентичността, <code>F</code> е кодлътен и нищо не се губи; ако не е, монадата измерва точно загубата.</p>
-<p>В Haskell формулата за края дава типа директно. Codensity на функтор <code>f</code> е стойност, която чака продължение <code>a -&gt; f d</code> за произволно <code>d</code> и дава <code>f d</code>. Това е същата форма като продължаващата монада от Глава 18, и при <code>f = Identity</code> двете съвпадат. Инстанциите се пишат като при продълженията: връзката <code>&gt;&gt;=</code> влага продълженията едно в друго, вместо да строи междинна структура.</p>
+<p>В Haskell формулата за края дава типа директно. Codensity на функтор <code>f</code> е стойност, която чака продължение <code>a -&gt; f d</code> за произволно <code>d</code> и дава <code>f d</code>. Това е същата форма като продължаващата монада от Глава 18, но отговорът <code>f d</code> тук се мени заедно с <code>d</code>, вместо да е фиксиран; при <code>f = Identity</code> типът се свива по Yoneda до самата <code>Identity</code>. Инстанциите се пишат като при продълженията: връзката <code>&gt;&gt;=</code> влага продълженията едно в друго, вместо да строи междинна структура.</p>
 <figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ :set -XRankNTypes
 λ :{
-λ newtype Codensity f a = Codensity { runCodensity :: forall d. (a -&gt; f d) -&gt; f d }
-λ instance Functor (Codensity f) where
-λ   fmap g m = Codensity (\k -&gt; runCodensity m (k . g))
-λ instance Applicative (Codensity f) where
-λ   pure x = Codensity (\k -&gt; k x)
-λ   mf &lt;*&gt; mx = Codensity (\k -&gt; runCodensity mf (\g -&gt; runCodensity mx (k . g)))
-λ instance Monad (Codensity f) where
-λ   m &gt;&gt;= h = Codensity (\k -&gt; runCodensity m (\a -&gt; runCodensity (h a) k))
-λ liftCodensity :: Monad f =&gt; f a -&gt; Codensity f a
-λ liftCodensity m = Codensity (\k -&gt; m &gt;&gt;= k)
-λ lowerCodensity :: Applicative f =&gt; Codensity f a -&gt; f a
-λ lowerCodensity m = runCodensity m pure
-λ :}
+newtype Codensity f a = Codensity { runCodensity :: forall d. (a -&gt; f d) -&gt; f d }
+instance Functor (Codensity f) where
+  fmap g m = Codensity (\k -&gt; runCodensity m (k . g))
+instance Applicative (Codensity f) where
+  pure x = Codensity (\k -&gt; k x)
+  mf &lt;*&gt; mx = Codensity (\k -&gt; runCodensity mf (\g -&gt; runCodensity mx (k . g)))
+instance Monad (Codensity f) where
+  m &gt;&gt;= h = Codensity (\k -&gt; runCodensity m (\a -&gt; runCodensity (h a) k))
+liftCodensity :: Monad f =&gt; f a -&gt; Codensity f a
+liftCodensity m = Codensity (\k -&gt; m &gt;&gt;= k)
+lowerCodensity :: Applicative f =&gt; Codensity f a -&gt; f a
+lowerCodensity m = runCodensity m pure
+:}
 λ lowerCodensity (liftCodensity [1, 2] &gt;&gt;= \x -&gt; liftCodensity [x, x * 10])
 [1,10,2,20]
 λ lowerCodensity (liftCodensity (Just 3) &gt;&gt;= \x -&gt; pure (x + 1))
@@ -232,11 +232,11 @@ Just 4</code></pre></figure>
 <h2>Упражнения</h2>
 <div class="exercise"><p><strong>Упражнение 1.</strong> Проверете законите на функтора за инстанциите на <code>Ran p f</code> и <code>Lan p f</code> от главата. После покажете сметката за факторизацията в двата случая: <code>counitRan (toRan alpha ga) = alpha ga</code> и <code>fromLan alpha (unitLan fe) = alpha fe</code>, и кажете коя универсална факторизация изразява всяка от двете сметки.</p></div>
 <div class="exercise"><p><strong>Упражнение 2.</strong> Покажете, че <code>Ran_Id F ≅ F</code> и <code>Lan_Id F ≅ F</code>: дайте единицата и коединицата и докажете универсалността направо от определението. После изведете същите изоморфизми от формулите с край и кокрай, като разпознаете лемата на Yoneda и ко-Yoneda от Глава 23.</p></div>
-<div class="exercise"><p><strong>Упражнение 3.</strong> Нека <code>E</code> е категорията с един обект <code>a</code>, <code>B</code> е категорията с обекти <code>a</code> и <code>b</code> и една неидентична стрелка <code>a -&gt; b</code>, <code>P</code> е влагането, а <code>F a</code> е множеството с два елемента. Изчислете <code>(Lan_P F) b</code> и <code>(Ran_P F) b</code> чрез точковите формули с категории на запетаята и обяснете с думи защо едното продължение пази двата елемента, а другото не пази нищо. Какви са компонентите на единицата и коединицата при <code>a</code>?</p></div>
+<div class="exercise"><p><strong>Упражнение 3.</strong> Нека <code>E</code> е категорията с един обект <code>a</code>, <code>B</code> е категорията с обекти <code>a</code> и <code>b</code> и една неидентична стрелка <code>a -&gt; b</code>, <code>P</code> е влагането, а <code>F a</code> е множеството с два елемента. Изчислете <code>(Lan_P F) b</code> и <code>(Ran_P F) b</code> чрез точковите формули с категории на запетаята и обяснете с думи защо едното продължение пази двата елемента, а другото се свива до едноелементно множество. Какви са компонентите на единицата и коединицата при <code>a</code>?</p></div>
 <div class="exercise"><p><strong>Упражнение 4.</strong> Изразете произведението и сумата на два обекта като Kan разширения: посочете формата <code>J</code>, диаграмата <code>D</code> и функтора <code>!</code>, и преведете универсалното свойство на произведението на езика на факторизацията <code>γ = ε ∘ (σ ∘ !)</code>. Направете същото за изравнителя на две успоредни стрелки.</p></div>
 <div class="exercise"><p><strong>Упражнение 5.</strong> За спрягане <code>L ⊣ R</code> докажете, че <code>L ≅ Ran_R Id</code>: построете сравнението <code>σ = (α ∘ L) ∘ (G ∘ η)</code> и проверете факторизацията с триъгълното тъждество. После обяснете защо обратното твърдение иска условието за запазване <code>R ∘ Ran_R Id ≅ Ran_R R</code> и какво представлява <code>Ran_R Id</code>, когато условието не е изпълнено.</p></div>
 <div class="exercise"><p><strong>Упражнение 6.</strong> Проверете, че <code>lowerCodensity (liftCodensity m) = m</code> за монада <code>f</code>, и изчислете <code>lowerCodensity</code> върху верига от три вдигнати списъка по ваш избор. Обяснете защо Codensity представянето поправя квадратичната цена при интерпретация на свободна монада и къде в сметката се използва влагането на продълженията.</p></div>
-<div class="exercise"><p><strong>Упражнение 7.</strong> Покажете, че влагането на Yoneda е плътно, като свържете формулата <code>(Lan_F F) d ≅ ∫^e C(F e, d) × F e</code> с ко-Yoneda за предснопове. После дайте пример за плътен функтор, който не е влагане на Yoneda, и пример за функтор, който не е плътен, като за втория посочите обект, който не се възстановява от образа.</p></div>
+<div class="exercise"><p><strong>Упражнение 7.</strong> Покажете, че влагането на Yoneda <code>y : C -&gt; [C^op, Set]</code> е плътно, като свържете формулата <code>(Lan_y y) P ≅ ∫^c P c · y c</code> с ко-Yoneda за предснопове. После дайте пример за плътен функтор, който не е влагане на Yoneda, и пример за функтор, който не е плътен, като за втория посочите обект, който не се възстановява от образа.</p></div>
 <div class="exercise"><p><strong>Упражнение 8.</strong> Съберете твърдението на Мак Лейн в таблица: за лимит, колимит, ляв спряган, десен спряган, свободен функтор и монада посочете какви са <code>P</code> и <code>F</code>, ляво или дясно е разширението и коя трансформация играе ролята на единица или коединица. Къде в таблицата се появява условието за запазване и защо то не е нужно за лимитите?</p></div>
 
 <nav class="pager" aria-label="Навигация между страници"><a href="chapter-24.html"><small>Предишна</small>Глава 24. Tambara модули</a><a class="next" href="chapter-26.html"><small>Следваща</small>Глава 26. Обогатени категории (Enrichment)</a></nav>
