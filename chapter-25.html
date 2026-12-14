@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Глава 25. Kan разширения | Intus - черната книга на Haskell</title>
+<style>
+body{margin:0;background:#000;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);color:#f2f2f2;font-family:"Courier New",Courier,monospace;font-size:14px;line-height:1.7;letter-spacing:.02em;text-shadow:0 0 6px rgba(255,255,255,.18)}
+main{max-width:760px;margin:0 auto;padding:2.2rem 1.2rem 1rem}
+h1,h2,h3,h4{font-family:"Courier New",Courier,monospace;color:#fff;line-height:1.3}
+h1{font-size:1.35rem;letter-spacing:.08em} h2{font-size:1.15rem;margin-top:2.2rem} h3{font-size:1rem}
+a{color:#fff;text-decoration:none;border-bottom:1px dotted #888}
+a:hover{border-bottom-color:#fff}
+.welcome{font-size:1.35rem;letter-spacing:.14em;color:#fff;margin:0 0 1.8rem;text-transform:none}
+.chapter-kicker{color:#999;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase}
+.goal-box,.summary-box,.exercise,.warning-text,.rune-tool{border:1px solid #333;padding:.9rem 1rem;margin:1.1rem 0;background:#050505}
+code{color:#fff}
+.codeblock{border:1px solid #333;margin:1.1rem 0;background:#050505}
+.codeblock figcaption{border-bottom:1px solid #333;padding:.35rem .7rem;color:#999;font-size:.78rem}
+.code-label{margin-right:.8rem;color:#ddd}
+.codeblock pre,.decode-steps{margin:0;padding:.8rem .9rem;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.86rem;line-height:1.55}
+.decode-steps{border:1px solid #333;background:#050505;margin:1.1rem 0}
+.decode-table{width:100%;border-collapse:collapse;font-size:.82rem;margin:1.1rem 0}
+.decode-table th,.decode-table td{border-bottom:1px solid #2a2a2a;padding:.4rem .35rem;text-align:left;vertical-align:top}
+.decode-table th{color:#999;font-weight:normal}
+.decode-table .runes{font-size:1.05rem;color:#fff;white-space:nowrap}
+.decode-table .sum{text-align:right;white-space:nowrap}
+.steps li{margin:.35rem 0}
+.warning-text p{margin:.25rem 0}
+.table-wrap{overflow-x:auto}
+.rune-table{width:100%;border-collapse:collapse;font-size:.82rem}
+.rune-table caption{color:#999;text-align:left;margin-bottom:.5rem}
+.rune-table td{border-bottom:1px solid #2a2a2a;padding:.35rem .2rem;text-align:center;color:#eee}
+.rune-table .r{font-size:1.25rem;color:#fff}
+.rune-tool label{display:block;margin:.7rem 0 .3rem;color:#ddd}
+.rune-tool textarea{width:100%;box-sizing:border-box;background:#000;color:#fff;border:1px solid #444;padding:.6rem;font-family:"Courier New",Courier,monospace;font-size:1rem}
+.rune-tool .rune-out{font-size:1.3rem}
+.tool-row{display:flex;gap:.8rem;flex-wrap:wrap;align-items:center;margin-top:.8rem}
+.tool-row label{margin:0}
+button{background:#000;color:#fff;border:1px solid #888;padding:.4rem .9rem;font-family:inherit;cursor:pointer}
+button:hover{background:#222}
+.tool-note{color:#999;font-size:.85rem}
+details summary{cursor:pointer;color:#ccc}
+.pager{display:flex;justify-content:space-between;gap:1rem;margin-top:2.5rem;font-size:.85rem}
+.pager small{display:block;color:#888}
+.pager .next{text-align:right}
+footer{text-align:center;color:#777;font-size:.75rem;padding:1rem 1rem 2rem}
+.topnav{max-width:760px;margin:0 auto;padding:1rem 1.2rem 0;display:flex;gap:1rem;flex-wrap:wrap;font-size:.78rem}
+.topnav a{color:#999;border:none} .topnav a:hover{color:#fff}
+
+.note,.goal-box,.summary-box{border:1px solid #333;padding:.9rem 1rem;margin:1.1rem 0;background:#050505}
+img{max-width:100%;background:#fff;padding:.4rem;box-sizing:border-box}
+figure{margin:1.1rem 0} figcaption{color:#999;font-size:.8rem}
+table{width:100%;border-collapse:collapse;font-size:.85rem;margin:1.1rem 0}
+th,td{border-bottom:1px solid #2a2a2a;padding:.4rem .35rem;text-align:left;vertical-align:top}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.math,.display-math{overflow-x:auto}
+.part2-list li{margin:.5rem 0}
+.pager{display:flex;justify-content:space-between;gap:1rem;margin:2rem 0}.lesson-link{border:1px solid #333;padding:.8rem 1rem;margin:1rem 0}figure{margin:1rem 0}figcaption{color:#999;font-size:.8rem}svg{max-width:100%;height:auto;background:#fff}img{max-width:100%}table{border-collapse:collapse}td,th{border-bottom:1px solid #2a2a2a;padding:.35rem}footer{text-align:center;color:#666;font-size:.75rem;padding:1rem}
+/* Intus light theme: white book design */
+.theme-toggle{margin-left:auto;background:transparent;color:#999;border:1px solid #444;padding:.25rem .7rem;font-family:inherit;font-size:.78rem;cursor:pointer}
+.theme-toggle:hover{color:#fff;border-color:#888}
+html.light body{background:#fff;background-image:none;color:#241f2e;font-family:Georgia,"Times New Roman",serif;font-size:17px;letter-spacing:0;text-shadow:none}
+html.light h1,html.light h2,html.light h3,html.light h4{font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:#3f1d6e}
+html.light a{color:#5e2b97;border-bottom-color:rgba(214,51,132,.45)}
+html.light a:hover{color:#d63384;border-bottom-color:#d63384}
+html.light .welcome{color:#3f1d6e}
+html.light .chapter-kicker{color:#d63384}
+html.light .goal-box,html.light .summary-box,html.light .exercise,html.light .warning-text,html.light .rune-tool,html.light .note,html.light .lesson-link{border-color:#e7def2;background:#f3edfb}
+html.light code{color:#3f1d6e}
+html.light .codeblock{border-color:#ddd3ec;background:#fff}
+html.light .codeblock figcaption{border-bottom-color:#ddd3ec;color:#665d75;background:#f7f3fc}
+html.light .code-label{color:#5e2b97}
+html.light .decode-steps{border-color:#e7def2;background:#fff}
+html.light .decode-table th,html.light .decode-table td,html.light th,html.light td{border-bottom-color:#e7def2}
+html.light .decode-table th{color:#665d75}
+html.light .decode-table .runes{color:#3f1d6e}
+html.light .rune-table caption{color:#665d75}
+html.light .rune-table td{border-bottom-color:#e7def2;color:#241f2e}
+html.light .rune-table .r{color:#5e2b97}
+html.light .rune-tool label{color:#241f2e}
+html.light .rune-tool textarea{background:#fff;color:#241f2e;border-color:#ddd3ec}
+html.light button{background:#5e2b97;color:#fff;border-color:#5e2b97}
+html.light button:hover{background:#d63384;border-color:#d63384}
+html.light .tool-note{color:#665d75}
+html.light details summary{color:#5e2b97}
+html.light .pager small{color:#665d75}
+html.light footer{color:#665d75}
+html.light .topnav a{color:#665d75}
+html.light .topnav a:hover{color:#d63384}
+html.light figcaption{color:#665d75}
+html.light .theme-toggle{background:#fff;color:#5e2b97;border-color:#5e2b97}
+html.light .theme-toggle:hover{background:#fdeef6;color:#d63384;border-color:#d63384}
+</style>
+<script>try{if(localStorage.getItem("intus-theme")==="light")document.documentElement.classList.add("light")}catch(e){}</script>
+</head>
+<body>
+<nav class="topnav" aria-label="Основна навигация"><a href="index.html">Съдържание</a><a href="https://359haskelljunkie.github.io/na-grupi-i-monadi/">На групи и монади</a><button class="theme-toggle" type="button" aria-pressed="false">Светла тема</button></nav>
+<main class="wrap"><article class="reading">
+<p class="chapter-kicker">Глава 25</p><h1>Kan разширения</h1>
+
+<p>В Глава 24 оптиката се оказа функция върху всички Tambara модули, а краят от Глава 23 обясни защо този запис не губи информация. Сега ще зададем по-общ въпрос. Нека функторът <code>F : E -&gt; C</code> от Глава 13 е определен върху малка категория <code>E</code>, а функторът <code>P : E -&gt; B</code> влага или свива тази категория в по-голямата <code>B</code>. Можете ли да продължите <code>F</code> до функтор върху цялата <code>B</code>? Ако <code>P</code> беше обратим, отговорът щеше да е лесен: върнете се по обратния функтор и после приложете <code>F</code>. Но <code>P</code> обикновено не е обратим. Той може да слива обекти, да забравя стрелки и да пропуска цели части от <code>B</code>. Тогава точно продължение няма и трябва да изберете най-доброто приближение.</p>
+<p>Kan разширението е точно този избор, направен с универсално свойство, а не по вкус. Има две приближения, ляво и дясно, според посоката на естествената трансформация от Глава 14, която свързва продължението със стария функтор. Мак Лейн е казал, че всички понятия са Kan разширения. Това е преувеличение с полезно ядро: лимитите, колимитите, спряганията от Глава 21, свободните функтори и монадите от Глава 20 се получават от една и съща конструкция при различни избори на <code>P</code> и <code>F</code>. В тази глава ще видите конструкцията, формулите ѝ чрез край и кокрай, записа ѝ в Haskell и двете ѝ най-важни приложения: плътността и Codensity монадата.</p>
+
+<h2>Задачата: продължаване по функтор</h2>
+<p>Фиксирайте три категории и два функтора с общ източник: <code>P : E -&gt; B</code> и <code>F : E -&gt; C</code>. Търсите функтор <code>K : B -&gt; C</code>, който върху образа на <code>P</code> се държи като <code>F</code>. В идеалния свят триъгълникът би комутирал: <code>K ∘ P = F</code>. Но равенство на функтори е твърде силно искане, както вече знаете от спряганията: там композицията на двата функтора не е идентичността, а е свързана с нея чрез единица и коединица. Тук правим същата отстъпка. Вместо равенство искаме естествена трансформация между <code>K ∘ P</code> и <code>F</code>, и искаме <code>K</code> да бъде универсален сред всички функтори с такава трансформация.</p>
+<p>Посоката на трансформацията дава двете разширения. Ако трансформацията сочи от продължението към стария функтор, <code>ε : K ∘ P -&gt; F</code>, и <code>K</code> е най-големият такъв функтор, получавате дясното Kan разширение <code>Ran_P F</code>. Ако трансформацията сочи обратно, <code>η : F -&gt; K ∘ P</code>, и <code>K</code> е най-малкият такъв функтор, получавате лявото Kan разширение <code>Lan_P F</code>. Думите „най-голям“ и „най-малък“ ще станат точни след малко: те означават, че всеки друг кандидат се факторизира еднозначно през разширението.</p>
+<p>Полезна е и дробната интуиция. Ако спряганите функтори се държат като обратни, Kan разширението се държи като дроб <code>F / P</code>: първо „обръщате“ <code>P</code>, после прилагате <code>F</code>. Обръщането е непълно и единицата или коединицата измерва точно колко е непълно. Колкото повече информация губи <code>F</code>, толкова по-лесно е продължението: <code>P</code> се обръща само „по модул <code>F</code>“.</p>
+
+
+<h2>Дясно Kan разширение</h2>
+<p>Определение. Дясното Kan разширение на <code>F</code> по <code>P</code> е функтор <code>Ran_P F : B -&gt; C</code> заедно с естествена трансформация <code>ε : (Ran_P F) ∘ P -&gt; F</code>, наречена коединица на разширението, така че двойката е универсална: за всеки функтор <code>G : B -&gt; C</code> и всяка трансформация <code>α : G ∘ P -&gt; F</code> съществува единствена трансформация <code>σ : G -&gt; Ran_P F</code>, за която <code>α = ε ∘ (σ ∘ P)</code>. Тук <code>σ ∘ P</code> е whiskering-ът от Глава 14: трансформацията <code>σ</code>, ограничена върху образа на <code>P</code>. Универсалността казва, че <code>Ran_P F</code> е крайният, най-големият кандидат: всеки друг кандидат <code>G</code> се сравнява с него по единствен начин и сравнението възстановява дадената <code>α</code>.</p>
+<figure><svg viewBox="0 0 640 300" width="640" height="300" style="background:transparent;max-width:100%" font-family="Georgia,'Times New Roman',serif" font-style="italic"><defs><marker id="a25b1" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#6ea8ff"/></marker><marker id="a25r1" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#ff7a6e"/></marker><marker id="a25k1" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="currentColor"/></marker></defs><text x="110" y="70" font-size="22" fill="currentColor" text-anchor="middle">E</text><text x="530" y="70" font-size="22" fill="currentColor" text-anchor="middle">C</text><text x="110" y="250" font-size="22" fill="currentColor" text-anchor="middle">B</text><line x1="140" y1="62" x2="498" y2="62" stroke="#6ea8ff" stroke-width="1.1" marker-end="url(#a25b1)"/><text x="320" y="48" font-size="17" fill="#6ea8ff" text-anchor="middle">F</text><line x1="110" y1="88" x2="110" y2="222" stroke="currentColor" stroke-width="1.1" marker-end="url(#a25k1)"/><text x="88" y="160" font-size="17" fill="currentColor" text-anchor="middle">P</text><line x1="140" y1="242" x2="498" y2="82" stroke="#ff7a6e" stroke-width="1.1" marker-end="url(#a25r1)"/><text x="350" y="190" font-size="17" fill="#ff7a6e" text-anchor="middle">Ran_P F</text><text x="300" y="118" font-size="17" fill="currentColor" text-anchor="middle">ε : (Ran_P F) ∘ P ⇒ F</text></svg><figcaption>Дясното Kan разширение: синьото F е даденият функтор, червеното Ran_P F е продължението му върху B, а коединицата ε сравнява продължението, ограничено по P, със самото F.</figcaption></figure>
+<p>Ако разширението съществува за всеки <code>F</code>, универсалното свойство се събира в спрягане между функторни категории. Предкомпозицията с <code>P</code> изпраща <code>G : B -&gt; C</code> в <code>G ∘ P : E -&gt; C</code>, а дясното разширение по <code>P</code> е нейният десен спряган:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>[E, C](G ∘ P, F)  ≅  [B, C](G, Ran_P F)
+-- тоест:  (- ∘ P)  ⊣  Ran_P
+-- коединицата ε е компонентата на коединицата на това спрягане при F</code></pre></figure>
+
+
+
+<p>Съществуването иска достатъчно лимити в <code>C</code> и малка <code>E</code>; в <code>Set</code> разширението винаги съществува, а в Haskell типът винаги съществува, защото полиморфизмът поема края.</p>
+
+<h2>Формула чрез край и запис в Haskell</h2>
+<p>Точковата формула за дясното разширение е лимит по категорията на запетаята <code>b ↓ P</code>: обектите ѝ са двойки <code>⟨e, h : b -&gt; P e⟩</code>, а морфизмите са стрелки в <code>E</code>, които правят съответния триъгълник комутативен. Стойността <code>(Ran_P F) b</code> е лимитът на диаграмата, която изпраща <code>⟨e, h⟩</code> във <code>F e</code>. С думи: елемент на продължението в <code>b</code> е семейство от елементи на всички <code>F e</code>, за които има стрелка <code>b -&gt; P e</code>, съвместимо с всички стрелки между такива двойки. Това е точно „всички съвместими семейства“ от интуицията по-горе.</p>
+<p>Когато целта е <code>Set</code>, лимитът се записва като край от Глава 23. Ако <code>F</code> е копредсноп, тоест функтор към <code>Set</code>, формулата е обобщената лема на Yoneda с <code>P</code> вътре:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>(Ran_P F) b  ≅  ∫_e  Set(B(b, P e), F e)
+-- при P = Id това е ninja Yoneda:  F b ≅ ∫_e Set(B(b, e), F e)
+-- за обща цел C хом-множеството се заменя със степен:
+-- (Ran_P F) b  ≅  ∫_e  B(b, P e) ⋔ F e</code></pre></figure>
+<p>Крайът избира точно съвместимите семейства: клинът от Глава 23 е условието семейството да уважава стрелките в <code>E</code>. Доказателството, че тази формула дава универсалното свойство, е сметка с краища: естествените трансформации от <code>G</code> към формулата се пренаписват с непрекъснатостта на хом-функтора и лемата на Yoneda до трансформации <code>G ∘ P -&gt; F</code>. Ако <code>P</code> има ляв спряган <code>L</code>, краят се свива и получавате <code>Ran_P F ≅ F ∘ L</code>: разширението наистина обръща <code>P</code> чрез спрягания му и после прилага <code>F</code>, както обеща дробната интуиция.</p>
+<p>В Haskell краят над всички типове е полиморфизъм с <code>forall</code>, както при Tambara модулите в Глава 24. Типът <code>Ran p f a</code> е стойност, която за всеки тип <code>e</code> и всяка стрелка <code>a -&gt; p e</code> дава стойност на <code>f e</code>. Коединицата се получава, като подадете идентичността. Универсалното свойство е функцията <code>toRan</code>: от кандидат <code>g</code> с трансформация <code>α : forall e. g (p e) -&gt; f e</code> тя строи единственото сравнение към разширението, като вдига стрелката <code>a -&gt; p e</code> с <code>fmap</code> и после прилага <code>α</code>.</p>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ :set -XRankNTypes
+λ import Data.Maybe (catMaybes)
+λ :{
+λ newtype Ran p f a = Ran { runRan :: forall e. (a -&gt; p e) -&gt; f e }
+λ instance Functor (Ran p f) where
+λ   fmap g (Ran h) = Ran (\k -&gt; h (k . g))
+λ counitRan :: Ran p f (p e) -&gt; f e
+λ counitRan (Ran h) = h id
+λ toRan :: Functor g =&gt; (forall e. g (p e) -&gt; f e) -&gt; g a -&gt; Ran p f a
+λ toRan alpha ga = Ran (\k -&gt; alpha (fmap k ga))
+λ :}
+λ runRan (toRan catMaybes [1, 2]) (\x -&gt; if x &gt; 1 then Just (x * 10) else Nothing)
+[20]
+λ counitRan (toRan catMaybes [Just 3, Nothing, Just 4])
+[3,4]</code></pre></figure>
+<p>В примера кандидатът е <code>g = []</code>, функторът <code>p</code> е <code>Maybe</code>, а трансформацията <code>α</code> е <code>catMaybes</code>. Разширението <code>Ran Maybe [] Int</code> не е списък от числа: то е функция, която чака стрелка към <code>Maybe e</code> за произволно <code>e</code>. Едва когато подадете стрелката, получавате списък. Това е цената на края в Haskell и същевременно силата му: стойността е готова за всеки бъдещ въпрос, защото универсалното свойство я е построило за всички наведнъж. Факторизацията <code>α = ε ∘ (σ ∘ P)</code> тук се проверява с една сметка: <code>counitRan (toRan alpha ga)</code> при <code>ga :: g (p e)</code> е <code>alpha (fmap id ga)</code>, тоест <code>alpha ga</code>.</p>
+
+<h2>Ляво Kan разширение</h2>
+<p>Лявото разширение е дуалната конструкция. Определение: <code>Lan_P F : B -&gt; C</code> заедно с единица <code>η : F -&gt; (Lan_P F) ∘ P</code>, така че за всеки <code>G : B -&gt; C</code> и всяка <code>α : F -&gt; G ∘ P</code> съществува единствена <code>σ : Lan_P F -&gt; G</code> с <code>α = (σ ∘ P) ∘ η</code>. Сега разширението е най-малкият кандидат: от него се излиза към всеки друг, а не се влиза в него. Събрано за всички <code>F</code>, това е лявото спрягане на предкомпозицията: <code>Lan_P ⊣ (- ∘ P)</code>. Заедно с предишния раздел получавате тройката <code>Lan_P ⊣ (- ∘ P) ⊣ Ran_P</code>, същата форма като <code>(+) ⊣ Δ ⊣ (×)</code> за сумата, диагонала и произведението.</p>
+<figure><svg viewBox="0 0 640 300" width="640" height="300" style="background:transparent;max-width:100%" font-family="Georgia,'Times New Roman',serif" font-style="italic"><defs><marker id="a25b2" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#6ea8ff"/></marker><marker id="a25r2" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#ff7a6e"/></marker><marker id="a25k2" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="currentColor"/></marker></defs><text x="110" y="70" font-size="22" fill="currentColor" text-anchor="middle">E</text><text x="530" y="70" font-size="22" fill="currentColor" text-anchor="middle">C</text><text x="110" y="250" font-size="22" fill="currentColor" text-anchor="middle">B</text><line x1="140" y1="62" x2="498" y2="62" stroke="#6ea8ff" stroke-width="1.1" marker-end="url(#a25b2)"/><text x="320" y="48" font-size="17" fill="#6ea8ff" text-anchor="middle">F</text><line x1="110" y1="88" x2="110" y2="222" stroke="currentColor" stroke-width="1.1" marker-end="url(#a25k2)"/><text x="88" y="160" font-size="17" fill="currentColor" text-anchor="middle">P</text><line x1="140" y1="242" x2="498" y2="82" stroke="#ff7a6e" stroke-width="1.1" marker-end="url(#a25r2)"/><text x="350" y="190" font-size="17" fill="#ff7a6e" text-anchor="middle">Lan_P F</text><text x="300" y="118" font-size="17" fill="currentColor" text-anchor="middle">η : F ⇒ (Lan_P F) ∘ P</text></figure><figcaption>Лявото Kan разширение: триъгълникът е същият, но единицата η сочи от F към продължението. Посоката на 2-клетката е цялата разлика между ляво и дясно.</figcaption></figure>
+<p>Точковата формула е колимит по категорията на запетаята <code>P ↓ b</code>, чиито обекти са двойки <code>⟨e, h : P e -&gt; b⟩</code>. Стойността <code>(Lan_P F) b</code> слепва всички <code>F e</code>, за които образът <code>P e</code> сочи към <code>b</code>, като отъждествява данните, свързани със стрелки в <code>E</code>. В <code>Set</code> колимитът е кокрай от Глава 23, дуалната на формулата за <code>Ran</code>:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>(Lan_P F) b  ≅  ∫^e  B(P e, b) × F e
+-- при P = Id това е ко-Yoneda:  F b ≅ ∫^e B(e, b) × F e
+-- за обща цел C произведението се заменя с копродукт-степен:
+-- (Lan_P F) b  ≅  ∫^e  B(P e, b) · F e</code></pre></figure>
+<p>Кокраят в Haskell е екзистенциален тип, както при екзистенциалната леща в Глава 23: съществува тип <code>e</code>, стрелка <code>p e -&gt; b</code> и стойност <code>f e</code>, а типът <code>e</code> е скрит отвън. Единицата избира <code>e</code> да е самият изходен тип и стрелката да е идентичността. Универсалното свойство е функцията <code>fromLan</code>: от кандидат <code>g</code> с трансформация <code>α : forall e. f e -&gt; g (p e)</code> тя строи сравнението от разширението, като прилага <code>α</code> към скритата стойност и вдига стрелката с <code>fmap</code>. Забележете симетрията с <code>toRan</code>: там стрелката се вдигаше преди <code>α</code>, тук се вдига след нея.</p>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ :set -XGADTs
+λ :{
+λ data Lan p f a where
+λ   Lan :: (p e -&gt; a) -&gt; f e -&gt; Lan p f a
+λ instance Functor (Lan p f) where
+λ   fmap g (Lan h fe) = Lan (g . h) fe
+λ unitLan :: f e -&gt; Lan p f (p e)
+λ unitLan fe = Lan id fe
+λ fromLan :: Functor g =&gt; (forall e. f e -&gt; g (p e)) -&gt; Lan p f a -&gt; g a
+λ fromLan alpha (Lan h fe) = fmap h (alpha fe)
+λ :}
+λ fromLan (map Just) (Lan (maybe 0 (+ 1)) [10, 20] :: Lan Maybe [] Int)
+[11,21]
+λ fromLan (map Just) (fmap (maybe 0 (* 2)) (unitLan [3, 4] :: Lan Maybe [] (Maybe Int)))
+[6,8]</code></pre></figure>
+<p>Тук стойността на <code>Lan Maybe [] Int</code> пази скрит тип, в случая <code>Int</code>, списък от стойности на този тип и стрелка от <code>Maybe Int</code> към <code>Int</code>. Отвън не можете да разберете скрития тип и точно това е коклинът: две представяния, свързани със стрелка в скритата променлива, дават една и съща стойност за всеки допустим въпрос <code>fromLan alpha</code>. Ако <code>P</code> има десен спряган <code>R</code>, кокраят се свива до <code>Lan_P F ≅ F ∘ R</code> - отново дробта се изчислява чрез спрягания.</p>
+
+<h2>Лимити и колимити като Kan разширения</h2>
+<p>Сега първата проверка на твърдението на Мак Лейн. Нека <code>D : J -&gt; C</code> е диаграма с форма <code>J</code>, а <code>! : J -&gt; 1</code> е единственият функтор към терминалната категория с един обект. Функтор от <code>1</code> към <code>C</code> избира един обект на <code>C</code> - върха на конус. Трансформация от константния функтор с този връх към <code>D</code> е точно конус върху диаграмата. Универсалният такъв конус е лимитът, а по определение универсалният конус е и дясното Kan разширение на <code>D</code> по <code>!</code>:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>Lim D   =  Ran_! D        Colim D  =  Lan_! D
+-- ! : J -&gt; 1 е единственият функтор към терминалната категория
+-- коединицата ε е универсалният конус, единицата η е универсалният коконус</code></pre></figure>
+<p>Факторизацията <code>γ = ε ∘ (σ ∘ !)</code> се чете компонента по компонента като <code>γ_i = ε_i ∘ h</code>, където <code>h</code> е единствената стрелка от върха на вашия конус към върха на универсалния. Това е точно определението на лимит, което знаете. Дуално, колимитът е лявото разширение по същия функтор <code>!</code>: универсалният коконус. Произведението е лимит по дискретна форма с два обекта, сумата е колимит по същата форма, изравнителят и коизравнителят са разширения по форма с две успоредни стрелки. Цялата теория на лимитите е частният случай, в който <code>P</code> забравя цялата форма и оставя една точка.</p>
+<figure><svg viewBox="0 0 640 300" width="640" height="300" style="background:transparent;max-width:100%" font-family="Georgia,'Times New Roman',serif" font-style="italic"><defs><marker id="a25b3" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#6ea8ff"/></marker><marker id="a25r3" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#ff7a6e"/></marker><marker id="a25k3" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="currentColor"/></marker></defs><text x="320" y="55" font-size="20" fill="currentColor" text-anchor="middle">Lim D</text><text x="110" y="240" font-size="20" fill="currentColor" text-anchor="middle">D 1</text><text x="320" y="240" font-size="20" fill="currentColor" text-anchor="middle">D 2</text><text x="530" y="240" font-size="20" fill="currentColor" text-anchor="middle">D 3</text><line x1="300" y1="70" x2="135" y2="218" stroke="#6ea8ff" stroke-width="1.1" marker-end="url(#a25b3)"/><text x="195" y="140" font-size="16" fill="#6ea8ff" text-anchor="middle">ε1</text><line x1="320" y1="72" x2="320" y2="218" stroke="#6ea8ff" stroke-width="1.1" marker-end="url(#a25b3)"/><text x="338" y="150" font-size="16" fill="#6ea8ff" text-anchor="middle">ε2</text><line x1="340" y1="70" x2="505" y2="218" stroke="#6ea8ff" stroke-width="1.1" marker-end="url(#a25b3)"/><text x="448" y="140" font-size="16" fill="#6ea8ff" text-anchor="middle">ε3</text><line x1="150" y1="232" x2="282" y2="232" stroke="currentColor" stroke-width="1.1" marker-end="url(#a25k3)"/><line x1="360" y1="232" x2="492" y2="232" stroke="currentColor" stroke-width="1.1" marker-end="url(#a25k3)"/><text x="320" y="285" font-size="15" fill="#ff7a6e" text-anchor="middle">коединицата на Ran_! D е универсалният конус</text></figure><figcaption>Лимитът като дясно Kan разширение по единствения функтор към терминалната категория: сините стрелки са компонентите на коединицата, черните са стрелките на диаграмата.</figcaption></figure>
+
+
+<h2>Спрягания и свободни функтори като Kan разширения</h2>
+<p>Втората проверка: спряганията. Нека <code>L ⊣ R</code> е спрягане от Глава 21, с <code>L : B -&gt; C</code> и <code>R : C -&gt; B</code>. Тогава левият спряган е дясното Kan разширение на идентичността по десния спряган, а десният спряган е лявото Kan разширение на идентичността по левия:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>L  ≅  Ran_R Id        R  ≅  Lan_L Id
+-- коединицата на Ran_R Id е коединицата на спрягането L ⊣ R
+-- единицата на Lan_L Id е единицата на спрягането L ⊣ R</code></pre></figure>
+<p>Доказателството за първия изоморфизъм е една сметка. Дадени са <code>G</code> и <code>α : G ∘ R -&gt; Id</code>. Търсеното сравнение <code>σ : G -&gt; L</code> се строи от единицата <code>η : Id -&gt; R ∘ L</code> на спрягането: първо <code>G</code>, приложен към <code>η</code>, после <code>α</code>, whiskering-нат с <code>L</code>. Тоест <code>σ = (α ∘ L) ∘ (G ∘ η)</code>, а факторизацията се проверява с триъгълното тъждество на спрягането. Забележете какво се случва: коединицата на разширението и коединицата на спрягането са една и съща трансформация, а единицата на спрягането е инструментът, който доказва универсалността.</p>
+<p>Обратното твърдение иска допълнително условие и това условие е важно. Ако <code>Ran_R Id</code> съществува, той не е автоматично ляв спряган на <code>R</code>. Трябва разширението да се пази от <code>R</code>, тоест <code>R ∘ Ran_R Id ≅ Ran_R R</code>. Без запазването получавате само най-доброто приближение към ляв спряган, а не самия спряган. Същото важи дуално за <code>Lan_L Id</code>. Това е точният смисъл на думите, че Kan разширенията са по-слаби от спряганията: те винаги дават кандидат, но кандидатът става спряган само при условие за запазване.</p>
+
+
+
+<p>Свободният функтор е частният случай: ако <code>U</code> е забравящ, свободният обект е левият спряган на <code>U</code>, тоест <code>Ran_U Id</code> - универсалният начин да добавите липсващата структура.</p>
+<p>Същата сметка дава и конволюцията на Дей от Глава 24 като ляво разширение по тензора: <code>F ⋆ G ≅ Lan_⊗ (F ⊗̄ G)</code>.</p>
+
+<h2>Плътност: кога продължението не губи нищо</h2>
+<p>Разширете функтор по самия него. Лявото разширение <code>Lan_F F</code> е ендофунктор върху целта на <code>F</code>, снабден с единица <code>η : F -&gt; (Lan_F F) ∘ F</code>. Ако тази единица е изоморфизъм и <code>Lan_F F ≅ Id</code>, функторът <code>F</code> се казва плътен: всеки обект на целта се възстановява като колимит от образи на <code>F</code>, които сочат към него. Точковата формула казва същото с кокрай: <code>(Lan_F F) d ≅ ∫^e C(F e, d) × F e</code> събира всички стрелки от образа на <code>F</code> към <code>d</code> и ако образът е достатъчно гъст, тези стрелки определят <code>d</code> до изоморфизъм. В общия случай <code>Lan_F F</code> не е идентичността, а комонада, наречена комонада на плътността: единицата на разширението дава коединицата ѝ, а универсалността дава коумножението.</p>
+
+<p>Влагането на Yoneda е плътно, защото всеки предсноп е колимит от представими; влагането на крайните множества в множествата също е плътно, защото всяко множество е обединение на крайните си подмножества.</p>
+<p>Дуалното понятие е кодлътност: <code>F</code> е кодлътен, ако <code>Ran_F F ≅ Id</code>. Тук всеки обект се възстановява като лимит от образи, към които сочи. В общия случай <code>Ran_F F</code> е монада, Codensity монадата, и тя заслужава собствен раздел, защото в Haskell тя е работещ инструмент, а не само теория.</p>
+
+<h2>Codensity монадата</h2>
+<p>Нека <code>F : E -&gt; C</code> е произволен функтор и разгледайте дясното му разширение по самия него, <code>T_F = Ran_F F : C -&gt; C</code>. Твърдението е, че <code>T_F</code> винаги е монада в смисъла на Глава 20, дори когато <code>F</code> няма ляв спряган. Единицата на монадата се получава от универсалността с кандидат <code>G = Id</code> и трансформация <code>α = id : Id ∘ F -&gt; F</code>: единственото сравнение е <code>η : Id -&gt; T_F</code>. Умножението се получава с кандидат <code>G = T_F ∘ T_F</code> и трансформация <code>α = ε ∘ (T_F ∘ ε) : T_F ∘ T_F ∘ F -&gt; F</code>, построена от коединицата на разширението, приложена два пъти. Законите на монадата следват от единствеността във факторизациите: две сравнения с една и съща факторизация са равни.</p>
+<p>Ако <code>F</code> все пак има ляв спряган <code>L</code>, Codensity монадата е познатата монада на спрягането: <code>T_F ≅ F ∘ L</code>. Това се вижда от формулата за свиване на края при наличие на спряган, или пряко от универсалността. И тъй като всяка монада идва от някое спрягане, всяка монада е Codensity монада на някой функтор. Дробната интуиция тук казва, че <code>T_F</code> е дробта <code>F / F</code>: ако тя е идентичността, <code>F</code> е кодлътен и нищо не се губи; ако не е, монадата измерва точно загубата.</p>
+<p>В Haskell формулата за края дава типа директно. Codensity на функтор <code>f</code> е стойност, която чака продължение <code>a -&gt; f d</code> за произволно <code>d</code> и дава <code>f d</code>. Това е същата форма като продължаващата монада от Глава 18, и при <code>f = Identity</code> двете съвпадат. Инстанциите се пишат като при продълженията: връзката <code>&gt;&gt;=</code> влага продълженията едно в друго, вместо да строи междинна структура.</p>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ :set -XRankNTypes
+λ :{
+λ newtype Codensity f a = Codensity { runCodensity :: forall d. (a -&gt; f d) -&gt; f d }
+λ instance Functor (Codensity f) where
+λ   fmap g m = Codensity (\k -&gt; runCodensity m (k . g))
+λ instance Applicative (Codensity f) where
+λ   pure x = Codensity (\k -&gt; k x)
+λ   mf &lt;*&gt; mx = Codensity (\k -&gt; runCodensity mf (\g -&gt; runCodensity mx (k . g)))
+λ instance Monad (Codensity f) where
+λ   m &gt;&gt;= h = Codensity (\k -&gt; runCodensity m (\a -&gt; runCodensity (h a) k))
+λ liftCodensity :: Monad f =&gt; f a -&gt; Codensity f a
+λ liftCodensity m = Codensity (\k -&gt; m &gt;&gt;= k)
+λ lowerCodensity :: Applicative f =&gt; Codensity f a -&gt; f a
+λ lowerCodensity m = runCodensity m pure
+λ :}
+λ lowerCodensity (liftCodensity [1, 2] &gt;&gt;= \x -&gt; liftCodensity [x, x * 10])
+[1,10,2,20]
+λ lowerCodensity (liftCodensity (Just 3) &gt;&gt;= \x -&gt; pure (x + 1))
+Just 4</code></pre></figure>
+
+<p>Практическата полза е пренареждането на връзките: при свободните монади дългата верига от <code>&gt;&gt;=</code> строи дърво, което се обхожда отново и отново, а Codensity влага продълженията отвътре навън и сглобява веригата за линейно време. Затова пишете в <code>Codensity f</code> и сваляте накрая с <code>lowerCodensity</code>; свалянето след вдигане не променя стойността.</p>
+<figure><svg viewBox="0 0 640 280" width="640" height="280" style="background:transparent;max-width:100%" font-family="Georgia,'Times New Roman',serif" font-style="italic"><defs><marker id="a25b4" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#6ea8ff"/></marker><marker id="a25r4" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#ff7a6e"/></marker><marker id="a25k4" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="currentColor"/></marker></defs><text x="110" y="65" font-size="20" fill="currentColor" text-anchor="middle">E</text><text x="530" y="65" font-size="20" fill="currentColor" text-anchor="middle">C</text><text x="110" y="235" font-size="20" fill="currentColor" text-anchor="middle">C</text><line x1="142" y1="58" x2="496" y2="58" stroke="#6ea8ff" stroke-width="1.1" marker-end="url(#a25b4)"/><text x="320" y="44" font-size="17" fill="#6ea8ff" text-anchor="middle">F</text><line x1="110" y1="84" x2="110" y2="208" stroke="currentColor" stroke-width="1.1" marker-end="url(#a25k4)"/><text x="88" y="150" font-size="17" fill="currentColor" text-anchor="middle">F</text><line x1="142" y1="228" x2="496" y2="78" stroke="#ff7a6e" stroke-width="1.1" marker-end="url(#a25r4)"/><text x="340" y="185" font-size="17" fill="#ff7a6e" text-anchor="middle">T_F = Ran_F F</text><text x="320" y="112" font-size="16" fill="currentColor" text-anchor="middle">ε : T_F ∘ F ⇒ F,  η : Id ⇒ T_F,  μ : T_F ∘ T_F ⇒ T_F</text></figure><figcaption>Codensity монадата: функторът F се разширява по самия себе си. Червеният ендофунктор T_F е монада дори без ляв спряган на F; при наличие на спряган L той е F ∘ L.</figcaption></figure>
+<p>Така Kan разширението събира нишките от Глави 13, 14, 20, 21, 23 и 24 в една конструкция: продължаване на функтор по друг функтор, с универсално свойство вместо равенство. Следващата стъпка е хом-множествата сами да получат структура. Това са обогатените категории от Глава 26, а формулите с край и кокрай от тази глава ще се окажат частният случай на обогатяване над <code>Set</code>.</p>
+
+<h2>Упражнения</h2>
+<div class="exercise"><p><strong>Упражнение 1.</strong> Проверете законите на функтора за инстанциите на <code>Ran p f</code> и <code>Lan p f</code> от главата. После покажете сметката за факторизацията в двата случая: <code>counitRan (toRan alpha ga) = alpha ga</code> и <code>fromLan alpha (unitLan fe) = alpha fe</code>, и кажете коя универсална факторизация изразява всяка от двете сметки.</p></div>
+<div class="exercise"><p><strong>Упражнение 2.</strong> Покажете, че <code>Ran_Id F ≅ F</code> и <code>Lan_Id F ≅ F</code>: дайте единицата и коединицата и докажете универсалността направо от определението. После изведете същите изоморфизми от формулите с край и кокрай, като разпознаете лемата на Yoneda и ко-Yoneda от Глава 23.</p></div>
+<div class="exercise"><p><strong>Упражнение 3.</strong> Нека <code>E</code> е категорията с един обект <code>a</code>, <code>B</code> е категорията с обекти <code>a</code> и <code>b</code> и една неидентична стрелка <code>a -&gt; b</code>, <code>P</code> е влагането, а <code>F a</code> е множеството с два елемента. Изчислете <code>(Lan_P F) b</code> и <code>(Ran_P F) b</code> чрез точковите формули с категории на запетаята и обяснете с думи защо едното продължение пази двата елемента, а другото не пази нищо. Какви са компонентите на единицата и коединицата при <code>a</code>?</p></div>
+<div class="exercise"><p><strong>Упражнение 4.</strong> Изразете произведението и сумата на два обекта като Kan разширения: посочете формата <code>J</code>, диаграмата <code>D</code> и функтора <code>!</code>, и преведете универсалното свойство на произведението на езика на факторизацията <code>γ = ε ∘ (σ ∘ !)</code>. Направете същото за изравнителя на две успоредни стрелки.</p></div>
+<div class="exercise"><p><strong>Упражнение 5.</strong> За спрягане <code>L ⊣ R</code> докажете, че <code>L ≅ Ran_R Id</code>: построете сравнението <code>σ = (α ∘ L) ∘ (G ∘ η)</code> и проверете факторизацията с триъгълното тъждество. После обяснете защо обратното твърдение иска условието за запазване <code>R ∘ Ran_R Id ≅ Ran_R R</code> и какво представлява <code>Ran_R Id</code>, когато условието не е изпълнено.</p></div>
+<div class="exercise"><p><strong>Упражнение 6.</strong> Проверете, че <code>lowerCodensity (liftCodensity m) = m</code> за монада <code>f</code>, и изчислете <code>lowerCodensity</code> върху верига от три вдигнати списъка по ваш избор. Обяснете защо Codensity представянето поправя квадратичната цена при интерпретация на свободна монада и къде в сметката се използва влагането на продълженията.</p></div>
+<div class="exercise"><p><strong>Упражнение 7.</strong> Покажете, че влагането на Yoneda е плътно, като свържете формулата <code>(Lan_F F) d ≅ ∫^e C(F e, d) × F e</code> с ко-Yoneda за предснопове. После дайте пример за плътен функтор, който не е влагане на Yoneda, и пример за функтор, който не е плътен, като за втория посочите обект, който не се възстановява от образа.</p></div>
+<div class="exercise"><p><strong>Упражнение 8.</strong> Съберете твърдението на Мак Лейн в таблица: за лимит, колимит, ляв спряган, десен спряган, свободен функтор и монада посочете какви са <code>P</code> и <code>F</code>, ляво или дясно е разширението и коя трансформация играе ролята на единица или коединица. Къде в таблицата се появява условието за запазване и защо то не е нужно за лимитите?</p></div>
+
+<nav class="pager" aria-label="Навигация между страници"><a href="chapter-24.html"><small>Предишна</small>Глава 24. Tambara модули</a><a class="next" href="chapter-26.html"><small>Следваща</small>Глава 26. Обогатени категории (Enrichment)</a></nav>
+</article></main>
+<footer>Intus - черната книга на Haskell - <span style="font-size:.85em">haskell junkie</span></footer>
+<script>(function(){var b=document.querySelector('.theme-toggle');function sync(){var l=document.documentElement.classList.contains('light');b.textContent=l?'Черна тема':'Светла тема';b.setAttribute('aria-pressed',l?'true':'false')}b.addEventListener('click',function(){var l=document.documentElement.classList.toggle('light');try{localStorage.setItem('intus-theme',l?'light':'dark')}catch(e){}sync()});sync()})();</script>
+</body>
+</html>
