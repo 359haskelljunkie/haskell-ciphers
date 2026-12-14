@@ -100,320 +100,181 @@ html.light .theme-toggle:hover{background:#fdeef6;color:#d63384;border-color:#d6
 <main class="wrap"><article class="reading">
 <p class="chapter-kicker">Глава 20</p><h1>Монади: стъпки, които зависят една от друга</h1>
 
-<p>Стигнахме до втората дума от заглавието.</p>
-<p>Около монадите има много шум. Казват, че не могат да се обяснят, че първо трябва да ги използвате няколко години и едва после ще разберете какво са. Това е лош начин да се учи. Монадата не е заклинание и не е тест за интелигентност. Тя решава един съвсем обикновен проблем: как да свържем стъпки, когато всяка стъпка връща не само резултат, а резултат заедно с някакъв ефект или контекст.</p>
-<p>Вече срещнахме такива стъпки. Функция може да не успее и да върне <code>Maybe</code>. Може да върне грешка чрез <code>Either</code>. Може да даде много възможни отговори чрез списък. Може да описва вход и изход чрез <code>IO</code>. Във всички тези случаи резултатът не е просто <code>b</code>, а <code>m b</code>, където <code>m</code> пази начина, по който резултатът е получен или ще бъде получен.</p>
-<p>Въпросът на тази глава е прост: ако първата стъпка е <code>a -&gt; m b</code>, а втората е <code>b -&gt; m c</code>, как да ги свържем в една стъпка <code>a -&gt; m c</code>?</p>
-<p>Отговорът е монадата.</p>
-<h2><strong>Когато обикновената композиция не стига</strong></h2>
-<p>Да вземем две безопасни операции с числа. Първата дели на дадено число, но отказва деление на нула. Втората взима квадратен корен, но отказва отрицателно число.</p>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
-:{
-divideBy :: Double -&gt; Double -&gt; Maybe Double
-divideBy divisor number
-  | divisor == 0 = Nothing
-  | otherwise    = Just (number / divisor)
-:}
+<p>Глава 19 спря на точно определена граница: апликативният функтор слива стъпки, известни предварително. Тук условието пада. Следващата стъпка се ражда от стойността на предишната - номерът избира коя поръчка да се търси, дължината избира колко символа да се парсват, прочетеният ред избира какво да се отпечата. Машината за такива стъпки е монадата, втората дума от заглавието и последната конструкция по пътя от Глава 11 дотук.</p>
+<p>Въпросът е този от Глава 18. Ефектна стъпка е стрелка <code>a -&gt; m b</code>. Как се композират две такива стрелки, когато втората зависи от <code>b</code>? Обикновената композиция не се типизира: първата връща <code>m b</code>, втората чака голо <code>b</code>. Монадата е структурата върху <code>m</code>, която подава резултата нататък и слива двата ефекта в един.</p>
 
-:{
-safeSqrt :: Double -&gt; Maybe Double
-safeSqrt number
-  | number &lt; 0 = Nothing
-  | otherwise  = Just (sqrt number)
-:}</code></pre></figure>
-<p>Ако искаме първо да разделим на 4, после да вземем корен и накрая да разделим на 2, можем да напишем всичко ръчно:</p>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
-:{
-calculate :: Double -&gt; Maybe Double
-calculate number =
-  case divideBy 4 number of
-    Nothing -&gt; Nothing
-    Just divided -&gt;
-      case safeSqrt divided of
-        Nothing -&gt; Nothing
-        Just rooted -&gt; divideBy 2 rooted
-:}</code></pre></figure>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
-calculate 100
--- Just 2.5
+<h2><strong>Последователна композиция: bind и pure</strong></h2>
+<p>Започнете с две частични стъпки. Първата дели на две, но само четни числа. Втората гледа полученото число и решава според него: ако е голямо, дели отново, ако е малко, добавя единица.</p>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ :{
+λ halve :: Int -&gt; Maybe Int
+λ halve n = if even n then Just (n `div` 2) else Nothing
+λ nextStep :: Int -&gt; Maybe Int
+λ nextStep n = if n &gt; 10 then halve n else Just (n + 1)
+λ :}
+λ Just 84 &gt;&gt;= halve &gt;&gt;= nextStep
+Just 21
+λ Just 20 &gt;&gt;= halve &gt;&gt;= nextStep
+Just 11
+λ Just 7 &gt;&gt;= halve &gt;&gt;= nextStep
+Nothing</code></pre></figure>
+<p>Операторът <code>&gt;&gt;=</code> се чете „bind“, свързване. Първата верига минава през 42 и после през ново деление до 21. Втората стига до 10, което не е по-голямо от 10, и затова продължава с добавяне. Третата се проваля още на първата стъпка и втората изобщо не получава стойност. Решението коя сметка е <code>nextStep</code> се взима след като резултатът на <code>halve</code> е известен - точно зависимостта, която апликативният договор забранява.</p>
+<p>Типът на свързването казва всичко:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>(&gt;&gt;=) :: m a -&gt; (a -&gt; m b) -&gt; m b
+pure  :: a -&gt; m a</code></pre></figure>
+<p>Първият аргумент е изчисление, което води до <code>a</code>, вторият от тази стойност строи следващото изчисление, а резултатът слива ефектите на двете стъпки по правилата на <code>m</code>. <code>pure</code> познавате от Глава 19: готова стойност без ефект. Старото му име при монадите е <code>return</code> - не излизане от функция, а просто опаковане: <code>return 42 :: Maybe Int</code> е <code>Just 42</code>. Днес се пише <code>pure</code>.</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>-- класът вече съществува в Haskell, не го дефинирайте отново
+class Applicative m =&gt; Monad m where
+  (&gt;&gt;=)  :: m a -&gt; (a -&gt; m b) -&gt; m b
+  return :: a -&gt; m a
+  return = pure</code></pre></figure>
+<p>Надкласът казва, че всяка монада първо е апликативен функтор. Това е теорема, не административна подробност: щом свързвате зависими стъпки, сливате и независими, като не използвате зависимостта. Има и <code>u &gt;&gt; v</code> за стъпка само заради ефекта ѝ: то е <code>u &gt;&gt;= \_ -&gt; v</code>.</p>
+<p>Стрелките <code>a -&gt; m b</code> се наричат стрелки на Клайсли за монадата <code>m</code>. Те се композират с оператора <code>&gt;=&gt;</code> от <code>Control.Monad</code>, който е композицията, преведена в света на ефектите:</p>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ import Control.Monad ((&gt;=&gt;))
+λ (halve &gt;=&gt; nextStep) 84
+Just 21
+λ (halve &gt;=&gt; nextStep) 7
+Nothing</code></pre></figure>
+<figure><svg viewBox="0 0 620 260" width="620" height="260" style="background:transparent;max-width:100%" font-family="Georgia,'Times New Roman',serif" font-style="italic"><defs><marker id="a20b1" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#6ea8ff"/></marker><marker id="a20r1" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#ff7a6e"/></marker></defs><circle cx="70" cy="80" r="4" fill="currentColor"/><text x="70" y="115" font-size="20" fill="currentColor" text-anchor="middle">a</text><rect x="210" y="58" width="110" height="44" fill="none" stroke="#6ea8ff" stroke-width="1.1"/><text x="265" y="87" font-size="19" fill="currentColor" text-anchor="middle">m b</text><rect x="460" y="58" width="110" height="44" fill="none" stroke="#6ea8ff" stroke-width="1.1"/><text x="515" y="87" font-size="19" fill="currentColor" text-anchor="middle">m c</text><line x1="82" y1="80" x2="198" y2="80" stroke="#6ea8ff" stroke-width="1.1" marker-end="url(#a20b1)"/><text x="140" y="62" font-size="19" fill="#6ea8ff" text-anchor="middle">f</text><line x1="320" y1="80" x2="448" y2="80" stroke="#6ea8ff" stroke-width="1.1" marker-end="url(#a20b1)"/><text x="384" y="62" font-size="19" fill="#6ea8ff" text-anchor="middle">g</text><text x="384" y="130" font-size="15" fill="#ff7a6e" text-anchor="middle">стойността b избира продължението</text><circle cx="70" cy="195" r="4" fill="currentColor"/><text x="70" y="230" font-size="20" fill="currentColor" text-anchor="middle">a</text><rect x="460" y="173" width="110" height="44" fill="none" stroke="#ff7a6e" stroke-width="1.1"/><text x="515" y="202" font-size="19" fill="currentColor" text-anchor="middle">m c</text><line x1="82" y1="195" x2="448" y2="195" stroke="#ff7a6e" stroke-width="1.1" stroke-dasharray="5 4" marker-end="url(#a20r1)"/><text x="265" y="178" font-size="18" fill="#ff7a6e" text-anchor="middle">f &gt;=&gt; g</text></svg><figcaption>Композиция на стрелки на Клайсли: f води от a към изчисление m b, стойността b влиза в g и избира продължението, а пунктираната стрелка е съставната стъпка f &gt;=&gt; g от a към m c.</figcaption></figure>
+<p>Обектите на новата категория са същите типове, а стрелките носят ефект. Това е категорията на Клайсли за <code>m</code>. Идентичната стрелка в нея е <code>pure</code>: стъпката, която не добавя ефект. За да бъде това наистина категория, композицията трябва да е асоциативна, а <code>pure</code> да не променя нищо. Това са законите на монадата.</p>
 
-calculate (-100)
--- Nothing</code></pre></figure>
-<p>Кодът работи, но е тромав. Истинската работа са трите операции. Останалото е повтарящо се проверяване: „ако предишната стъпка е успяла, продължи; ако не е, спри“. При десет стъпки това проверяване ще погълне програмата.</p>
-<p>Не можем просто да използваме обикновената композиция. Функцията <code>divideBy 4</code> има тип <code>Double -&gt; Maybe Double</code>. Функцията <code>safeSqrt</code> очаква <code>Double</code>, а не <code>Maybe Double</code>. Изходът на първата не пасва на входа на втората. Между тях има един слой <code>Maybe</code>, който трябва да бъде отворен внимателно: ако вътре има число, подаваме го нататък; ако няма, цялата верига спира с <code>Nothing</code>.</p>
-<p>Точно тази работа върши операторът <code>&gt;&gt;=</code>, който се чете „bind“. На български можем да го мислим като „свържи със следващата стъпка“.</p>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
-:{
-calculateWithBind :: Double -&gt; Maybe Double
-calculateWithBind number =
-  divideBy 4 number &gt;&gt;= safeSqrt &gt;&gt;= divideBy 2
-:}</code></pre></figure>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
-calculateWithBind 100
--- Just 2.5
+<h2><strong>Законите: композицията се държи като композиция</strong></h2>
+<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>pure a &gt;&gt;= f              = f a
+m &gt;&gt;= pure                = m
+(m &gt;&gt;= f) &gt;&gt;= g          = m &gt;&gt;= (\x -&gt; f x &gt;&gt;= g)</code></pre></figure>
+<p>Първият закон казва, че готова стойност, подадена веднага на следващата стъпка, е същото като директното прилагане на стъпката. Вторият казва, че стъпка, която само опакова резултата обратно, не променя изчислението. Третият е асоциативността: групирането на три стъпки няма значение, редът им остава същият. В записа с <code>&gt;=&gt;</code> това са точно законите на категорията на Клайсли - <code>pure</code> е идентичността, а <code>(f &gt;=&gt; g) &gt;=&gt; h</code> е <code>f &gt;=&gt; (g &gt;=&gt; h)</code>.</p>
+<p>Компилаторът не проверява равенствата: типът допуска и абсурдни свързвания. Законите са договорът, който прави пренареждането на код безопасно - изваждане на помощна функция, прегрупиране на верига, четене на <code>do</code> блок като последователност. Инстанция, която ги нарушава, чупи разсъжденията ви, дори да работи на примерите.</p>
 
-calculateWithBind (-100)
--- Nothing</code></pre></figure>
-<p>Това е същата програма, но без ръчното разклоняване. Веригата се чете отляво надясно: раздели, после корен, после раздели отново. Ако някоя стъпка даде <code>Nothing</code>, следващите не се изпълняват като смислени изчисления и крайният резултат остава <code>Nothing</code>.</p>
-<h2><strong>Какво прави </strong><strong><code>&gt;&gt;=</code></strong></h2>
-<p>Типът на <code>&gt;&gt;=</code> е:</p>
-<figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Само за четене
-(&gt;&gt;=) :: m a -&gt; (a -&gt; m b) -&gt; m b</code></pre></figure>
-<p>Прочетете го внимателно. Първият аргумент е изчисление или контекст <code>m a</code>, който по някакъв начин води до стойност от тип <code>a</code>. Вторият аргумент е функция, която взима тази стойност и произвежда следващо изчисление <code>m b</code>. Резултатът е обединеното изчисление <code>m b</code>.</p>
-<p>За <code>Maybe</code> можем да напишем същата идея под друго име, за да я видим отвътре:</p>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
-:{
-bindMaybe :: Maybe a -&gt; (a -&gt; Maybe b) -&gt; Maybe b
-bindMaybe Nothing  _    = Nothing
-bindMaybe (Just x) step = step x
-:}</code></pre></figure>
-<p>Това не е предефиниране на монадата <code>Maybe</code>. Това е малка учебна функция, която показва механизма. Ако няма стойност, няма какво да подадем на следващата стъпка. Ако има стойност <code>x</code>, прилагаме стъпката към нея.</p>
-<p>Сравнете това с <code>fmap</code>. При <code>fmap</code> функцията е обикновена, от вида <code>a -&gt; b</code>, и резултатът остава в същата форма:</p>
-<figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Само за четене
-fmap :: (a -&gt; b) -&gt; m a -&gt; m b</code></pre></figure>
-<p>При <code>&gt;&gt;=</code> функцията сама връща нова форма, от вида <code>a -&gt; m b</code>. Ако само приложим такава функция вътре в <code>Maybe</code>, ще получим <code>Maybe (Maybe b)</code>: един слой от първата стъпка и втори слой от втората. Монадата знае как да сплеска тези два слоя в един. Затова <code>&gt;&gt;=</code> може да се мисли като „приложи следващата стъпка и сплескай резултата“.</p>
-<p>Това е цялата тайна. Останалото са различни видове сплескване: при <code>Maybe</code> липсата побеждава, при списъка възможностите се събират, при <code>Either</code> първата грешка спира веригата, при <code>IO</code> действията се подреждат едно след друго.</p>
-<h2><strong>Стрелките на Клайсли</strong></h2>
-<p>Функциите от вида <code>a -&gt; m b</code> се наричат стрелки на Клайсли. Името не е важно за програмирането, но идеята е важна за книгата. Обикновената стрелка води от <code>a</code> към <code>b</code>. Стрелката на Клайсли води от <code>a</code> към изчисление, което може да даде <code>b</code>, но може и да направи още нещо: да се провали, да запише грешка, да даде много отговори или да говори с външния свят.</p>
-<p>Такива стрелки също могат да се композират. В Haskell операторът за това е <code>&gt;=&gt;</code>.</p>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
-import Control.Monad ((&gt;=&gt;))
+<h2><strong>Три записа на една структура: bind, join и Клайсли</strong></h2>
+<p>Свързването не е единственият начин да се опише монадата. Има още два записа и трите са еквивалентни: всеки се строи от другите. Вторият минава през сплескване. Ако имате <code>m a</code> и стъпка <code>f :: a -&gt; m b</code>, функторът от Глава 13 ви позволява да приложите <code>f</code> вътре в опаковката: <code>fmap f</code> превръща <code>m a</code> в <code>m (m b)</code>. Получавате два слоя ефект - външния от първото изчисление и вътрешния от стъпката. Остава да ги сплескате в един:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>join :: m (m a) -&gt; m a
 
-:{
-pipeline :: Double -&gt; Maybe Double
-pipeline = divideBy 4 &gt;=&gt; safeSqrt &gt;=&gt; divideBy 2
-:}</code></pre></figure>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
-pipeline 100
--- Just 2.5
+m &gt;&gt;= f   = join (fmap f m)
+join mma  = mma &gt;&gt;= id</code></pre></figure>
+<figure><svg viewBox="0 0 620 220" width="620" height="220" style="background:transparent;max-width:100%" font-family="Georgia,'Times New Roman',serif" font-style="italic"><defs><marker id="a20b2" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#6ea8ff"/></marker><marker id="a20r2" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#ff7a6e"/></marker></defs><rect x="60" y="40" width="230" height="130" fill="none" stroke="#6ea8ff" stroke-width="1.1"/><text x="88" y="68" font-size="19" fill="#6ea8ff">m</text><rect x="115" y="80" width="120" height="52" fill="none" stroke="#ff7a6e" stroke-width="1.1"/><text x="175" y="114" font-size="19" fill="currentColor" text-anchor="middle">m a</text><text x="175" y="198" font-size="18" fill="currentColor" text-anchor="middle">m (m a)</text><line x1="302" y1="105" x2="398" y2="105" stroke="#ff7a6e" stroke-width="1.1" marker-end="url(#a20r2)"/><text x="350" y="88" font-size="18" fill="#ff7a6e" text-anchor="middle">join</text><rect x="410" y="79" width="130" height="52" fill="none" stroke="#6ea8ff" stroke-width="1.1"/><text x="475" y="113" font-size="19" fill="currentColor" text-anchor="middle">m a</text><text x="475" y="198" font-size="15" fill="currentColor" text-anchor="middle">един слой ефект</text></svg><figcaption>join сплесква два слоя ефект в един: външната опаковка m и вътрешната m a стават една опаковка m a. При Maybe липсата на който и да е слой дава Nothing, при списъка слоевете се слепват.</figcaption></figure>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ import Control.Monad (join)
+λ join (Just (Just 42))
+Just 42
+λ join (Just Nothing)
+Nothing
+λ join [[20], [22], []]
+[20,22]
+λ join (fmap halve (Just 84))
+Just 42</code></pre></figure>
+<p>Последният ред е свързването, разгънато: <code>fmap halve (Just 84)</code> е <code>Just (Just 42)</code>, а <code>join</code> маха единия слой. При <code>Nothing</code> отвън <code>fmap</code> няма стойност, върху която да приложи стъпката, и сплескването дава <code>Nothing</code> - спирането на веригата е вградено в двете операции.</p>
+<p>Третият запис е композицията на Клайсли: монадата е дадена, щом знаете как се композират стрелки <code>a -&gt; m b</code> и коя е идентичната. Връзките са <code>(f &gt;=&gt; g) x = f x &gt;&gt;= g</code> и <code>m &gt;&gt;= f = (id &gt;=&gt; f) m</code>, където <code>id</code> се чете като стрелка на Клайсли от <code>m a</code> към <code>a</code>. В записа с <code>join</code> законите са <code>join (pure m) = m</code>, <code>join (fmap pure m) = m</code> и <code>join (fmap join mmm) = join (join mmm)</code> за три слоя. Удобният запис зависи от работата: <code>&gt;&gt;=</code> за програми, <code>&gt;=&gt;</code> за цели стъпки без имена, <code>join</code> за категоричната картина. От свързването се получава и <code>fmap g m = m &gt;&gt;= pure . g</code>; отделната инстанция на <code>Functor</code> трябва да съвпада с тази формула.</p>
 
-pipeline (-100)
--- Nothing</code></pre></figure>
-<p>Това е композиция, но не в обикновената категория на типовете и функциите. Това е композиция в нова категория, чиито обекти пак са типовете, а стрелките са функциите <code>a -&gt; m b</code>. Тя се нарича категория на Клайсли за монадата <code>m</code>.</p>
-<p>Тук книгата се връща към началото. Отново имаме обекти, стрелки, композиция и идентичност. Само че стрелките вече носят ефект. Монадата е начинът този нов вид стрелки да се държи прилично: да могат да се свързват една след друга, без редът на скобите да променя смисъла и без празната стъпка да прави нещо излишно.</p>
-<p>Идентичната стрелка в тази категория е <code>pure</code>. Тя взима обикновена стойност и я вкарва в контекста, без да добавя ефект:</p>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
-pure 10 :: Maybe Int
--- Just 10
+<h2><strong>Монадата като апликативен функтор</strong></h2>
+<p>Сега теоремата зад надкласа. Ако стъпките са независими, зависимостта просто не се използва: първо се изпълнява изчислението с функцията, после изчислението с аргумента, накрая резултатът се опакова с <code>pure</code>. Това е функцията <code>ap</code> от <code>Control.Monad</code>:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>ap :: Monad m =&gt; m (a -&gt; b) -&gt; m a -&gt; m b
+ap mf mx = mf &gt;&gt;= \f -&gt; mx &gt;&gt;= \x -&gt; pure (f x)</code></pre></figure>
+<p>Съгласуваната инстанция е <code>(&lt;*&gt;) = ap</code> със същото <code>pure</code>, затова при нова монада често стига да дефинирате <code>&gt;&gt;=</code>. Обратното не важи: <code>Validation</code> от Глава 19 събира всички грешки точно защото стъпките са независими, а при зависима стъпка и провал на първата няма втора проверка, чиято грешка да се събере. <code>ZipList</code> е другият стандартен пример без продължение до монада.</p>
+<p>Паралелната композиция е частен случай на последователната, но цената се вижда в типа. Апликативният запис обещава известен предварително план: грешките се събират, стъпките се пренареждат. Монадичният не обещава нищо такова. Стълбата остава: <code>fmap</code>, после <code>&lt;*&gt;</code>, после <code>&gt;&gt;=</code>. Избирайте най-ниското стъпало, което стига.</p>
 
-pure 10 :: [Int]
--- [10]
+<h2><strong>Инстанциите: ефектите от Глава 18</strong></h2>
+<p>Сега всеки ефект от Глава 18 получава своето свързване. <code>Maybe</code>, <code>Either e</code>, списъкът и <code>IO</code> вече имат инстанции в библиотеката и втора ще бъде отхвърлена. <code>Writer</code>, <code>Reader</code>, <code>State</code>, <code>Cont</code> и <code>Parser</code> са вашите типове от Глави 18 и 19, затова инстанциите пишете вие, върху апликативните от Глава 19 в същата сесия. За библиотечните типове от <code>transformers</code> и <code>mtl</code> те също вече съществуват.</p>
+<p><strong>Частичност.</strong> При <code>Maybe</code> свързването е проверката, която пишехте на ръка: при <code>Nothing</code> веригата спира, при <code>Just x</code> стъпката получава <code>x</code>. При <code>Either e</code> е същото, само че спирането носи причината: първият <code>Left</code> спира всичко и следващите стъпки не се опитват. Това е разликата спрямо <code>Validation</code>: тук втората стъпка може да зависи от първата, затова при провал няма какво да се продължи и грешката е една.</p>
+<p><strong>Дневник.</strong> При <code>Writer w</code> резултатът на първата стъпка избира втората, а дневниците се слепват с моноида в ред на изпълнение. Това е ръчната композиция от Глава 18, написана веднъж:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>instance Monoid w =&gt; Monad (Writer w) where
+  Writer (x, w) &gt;&gt;= k =
+    let Writer (y, w') = k x
+    in Writer (y, w &lt;&gt; w')</code></pre></figure>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ runWriter (audit 20 &gt;&gt;= audit)
+(22,["inc","inc"])</code></pre></figure>
+<p>С <code>audit</code> от Глава 18 всяка стъпка добавя единица и запис <code>"inc"</code>. Втората стъпка тук е същата функция, но типът позволява тя да се избира според междинния резултат: <code>k</code> получава стойността и връща каквото изчисление реши.</p>
+<p><strong>Среда.</strong> При <code>Reader e</code> двете стъпки получават една и съща среда, както при апликативното сливане, но втората стъпка вече може да зависи от резултата на първата:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>instance Monad (Reader e) where
+  Reader h &gt;&gt;= k = Reader (\e -&gt; runReader (k (h e)) e)</code></pre></figure>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ runReader (Reader taxPercent &gt;&gt;= \t -&gt;
+λ   if t &gt; 10 then Reader discountPercent else pure 0) (Config 20 5)
+5</code></pre></figure>
+<p>Данъкът 20 е по-голям от 10, затова втората стъпка чете отстъпката от същата конфигурация и дава 5. Средата не се променя и не се изяжда: тя се подава и на двете стъпки, а зависимостта е само в избора на втората.</p>
+<p><strong>Състояние.</strong> При <code>State s</code> новото състояние на първата стъпка става старо за втората, а резултатът на първата избира втората:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>instance Monad (State s) where
+  State h &gt;&gt;= k = State (\s -&gt;
+    let (x, s') = h s
+    in runState (k x) s')</code></pre></figure>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ runState (tick &gt;&gt;= \x -&gt; State (\s -&gt; (x + s, s + x))) 7
+(15,15)</code></pre></figure>
+<p><code>tick</code> връща 7 и оставя състояние 8. Втората стъпка се строи от 7 и вижда състояние 8, затова резултатът и новото състояние са 15. Основните стрелки тук са <code>get = State (\s -&gt; (s, s))</code> и <code>put s' = State (\_ -&gt; ((), s'))</code>: с тях състоянието не се подава на ръка.</p>
+<p><strong>Недетерминизъм.</strong> При списъка свързването прилага стъпката към всяка възможност и слепва всички клонове: <code>xs &gt;&gt;= k</code> е <code>concat (fmap k xs)</code>, тоест <code>join</code> след <code>fmap</code>, както в общата формула. Празният списък е клон без продължение.</p>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ moves 10 &gt;&gt;= moves
+[6,11,11,16]</code></pre></figure>
+<p>С <code>moves</code> от Глава 18 първата стъпка дава 8 и 13, втората разклонява всяко от тях. Стойността 11 се среща два пъти, защото се стига до нея по два различни пътя, и списъкът пази пътищата, не само крайните точки. Вложените цикли на императивните езици са този запис: външният избор, вътрешният избор, събирането на резултатите.</p>
+<p><strong>Парсери.</strong> Парсерът от Глава 19 също става монада и с това се затваря примерът от границата там: първо се парсва цифра, после точно толкова цифри, колкото тя казва. Втората стъпка не съществува, преди първата да е прочетена.</p>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ import Control.Monad (replicateM)
+λ :{
+λ instance Monad Parser where
+λ   Parser p &gt;&gt;= k = Parser (\s -&gt; case p s of
+λ     Nothing      -&gt; Nothing
+λ     Just (x, s') -&gt; parse (k x) s')
+λ counted :: Parser String
+λ counted = digit &gt;&gt;= \c -&gt; replicateM (digitToInt c) digit
+λ :}
+λ parse counted "3123x"
+Just ("123","x")
+λ parse counted "21x"
+Nothing</code></pre></figure>
+<p>Първата цифра 3 избира парсер за три цифри и той изяжда <code>"123"</code>. Във втория вход цифрата 2 иска две цифри, но след <code>'1'</code> идва <code>'x'</code> и цялото парсване се проваля. Апликативно това не може да се запише, защото броят на повторенията е стойност от входа, а не част от предварителния план.</p>
+<p><strong>Вход и изход.</strong> При <code>IO</code> свързването подрежда скриптовете в ред и резултатът на единия избира следващия. Инстанцията е вградена в езика и не се вижда, но формата е същата:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>echoOrSkip :: IO ()
+echoOrSkip = getLine &gt;&gt;= \line -&gt;
+  if line == "yes" then putStrLn "yes" else pure ()</code></pre></figure>
+<p>Дали ще има печатане, се решава от прочетения ред, и решението се взима при изпълнение, от средата за изпълнение. Самият скрипт <code>echoOrSkip</code> е чиста стойност, както в Глава 18: монадата подрежда действията, без да ги извършва сама.</p>
+<p><strong>Продължения.</strong> При <code>Cont r</code> свързването композира обработчиците: за да се изпълни цялото с продължение <code>k</code>, първото изчисление получава обработчик, който от стойността строи второто изчисление и го изпълнява със същото <code>k</code>.</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>instance Monad (Cont r) where
+  Cont h &gt;&gt;= k = Cont (\cont -&gt; h (\x -&gt; runCont (k x) cont))</code></pre></figure>
+<p>Това е най-завъртяната инстанция в главата и тя се пише веднъж. Оттам нататък работата с продължения минава през <code>&gt;&gt;=</code> и <code>do</code> като всяка друга монада, което води до следващата тема.</p>
 
-return 10 :: Maybe Int
--- Just 10</code></pre></figure>
-<p><code>return</code> е старото име на същата идея при монадите. То не означава „излез от функцията“, както в много други езици. В Haskell <code>return 10</code> просто прави изчисление, което дава 10 и не прави нищо друго. Днес обикновено се предпочита <code>pure</code>, защото името е по-точно: чиста стойност, без добавен ефект.</p>
-<h2><strong><code>do</code></strong><strong> нотацията: веригата, написана като разказ</strong></h2>
-<p>Когато стъпките имат имена и всяка следваща използва предишния резултат, веригата с <code>&gt;&gt;=</code> може да стане трудна за четене. Затова Haskell има <code>do</code> нотация. Тя не е нова магия, а по-четлив запис на същите свързвания.</p>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
-:{
-calculateWithDo :: Double -&gt; Maybe Double
-calculateWithDo number = do
-  divided &lt;- divideBy 4 number
-  rooted  &lt;- safeSqrt divided
-  divideBy 2 rooted
-:}</code></pre></figure>
-<p>Стрелката <code>&lt;-</code> не е присвояване в обикновения смисъл. Тя казва: изпълни тази стъпка в контекста на монадата и дай име на стойността, която тя произвежда, за да я използваме в следващите редове. Ако стъпката даде <code>Nothing</code>, няма стойност, която да получи име, и цялото изчисление спира.</p>
-<p>Последният ред няма <code>&lt;-</code>, защото той е крайният резултат на цялото <code>do</code> изчисление. Ако крайният резултат е обикновена стойност, я вкарваме с <code>pure</code>:</p>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
-:{
-describeRoot :: Double -&gt; Maybe String
-describeRoot number = do
-  rooted &lt;- safeSqrt number
-  pure (&quot;Коренът е &quot; ++ show rooted)
-:}</code></pre></figure>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
-describeRoot 81
--- Just "Коренът е 9.0"
+<h2><strong>do нотация: веригата с имена</strong></h2>
+<p>Верига от свързвания с ламбди се чете трудно, щом стъпките станат няколко и междинните стойности имат имена. <code>do</code> нотацията е запис за същата верига, в която всеки ред е една стъпка:</p>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ :{
+λ twoTicks :: State Int (Int, Int)
+λ twoTicks = do
+λ   x &lt;- tick
+λ   y &lt;- tick
+λ   pure (x, y)
+λ :}
+λ runState twoTicks 7
+((7,8),9)</code></pre></figure>
+<p>Блокът се превежда в <code>tick &gt;&gt;= \x -&gt; tick &gt;&gt;= \y -&gt; pure (x, y)</code>. Стрелката <code>&lt;-</code> не е присвояване: тя дава име на произведената стойност за следващите редове. При <code>Nothing</code> или празен списък няма стойност за именуване и веригата спира или клонът изчезва, според инстанцията. Последният ред е крайното изчисление, ред без <code>&lt;-</code> е стъпка само заради ефекта, а <code>let</code> е чиста сметка.</p>
+<p>Нотацията прилича на императивна програма, но редът и спирането идват от инстанцията, не от езика: същият блок върху списък е вложени цикли, върху <code>Maybe</code> спира при първия провал, върху <code>IO</code> е разговор със света. Ако редовете са независими, <code>ApplicativeDo</code> от Глава 19 превежда блока апликативно.</p>
 
-describeRoot (-1)
--- Nothing</code></pre></figure>
-<p><code>do</code> нотацията е полезна, защото програмите често са разкази: първо направи това, после използвай резултата, за да решиш какво следва. Монадата е граматиката на този разказ.</p>
-<h2><strong>Грешка, която обяснява защо е спряла</strong></h2>
-<p><code>Maybe</code> казва само „не стана“. Понякога искаме да знаем защо. Тогава използваме <code>Either String a</code>: <code>Left</code> носи обяснение за грешката, а <code>Right</code> носи успешния резултат.</p>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
-:{
-validateName :: String -&gt; Either String String
-validateName name
-  | null name = Left &quot;Името е празно.&quot;
-  | otherwise = Right name
-:}
+<h2><strong>Продължения и CPS накратко</strong></h2>
+<p>Продължението от Глава 18 е обработчикът „ето какво следва, когато стойността е готова“. Стилът, в който всяка функция получава такова продължение и вместо да връща резултат го подава на него, се нарича CPS, continuation-passing style. Рекурсивна сметка се пренаписва така, като остатъкът от работата се опакова в продължението:</p>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ :{
+λ sumCPS :: [Int] -&gt; (Int -&gt; r) -&gt; r
+λ sumCPS [] k = k 0
+λ sumCPS (x : xs) k = sumCPS xs (\acc -&gt; k (x + acc))
+λ :}
+λ sumCPS [20, 22] id
+42</code></pre></figure>
+<p>Рекурсивното извикване е последно: чакащата сметка е вътре в продължението и управлението става явни данни. Продължение може и да не се извика - <code>Cont (\_ -&gt; 0)</code> игнорира обработчика си, което е ранно излизане. Затова CPS се използва в компилатори и при превръщане на рекурсия в итерация. Монадата <code>Cont</code> опакова стила, така че <code>do</code> да пише веригата, а инстанцията да композира продълженията.</p>
 
-:{
-validateAge :: Int -&gt; Either String Int
-validateAge age
-  | age &lt; 0   = Left &quot;Възрастта не може да бъде отрицателна.&quot;
-  | age &gt; 130 = Left &quot;Възрастта изглежда нереална.&quot;
-  | otherwise = Right age
-:}
-
-:{
-register :: String -&gt; Int -&gt; Either String String
-register rawName rawAge = do
-  name &lt;- validateName rawName
-  age  &lt;- validateAge rawAge
-  pure (name ++ &quot;, възраст &quot; ++ show age)
-:}</code></pre></figure>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
-register "Мария" 34
--- Right "Мария, възраст 34"
-
-register "" (-3)
--- Left "Името е празно."
-
-register "Иван" (-3)
--- Left "Възрастта не може да бъде отрицателна."</code></pre></figure>
-<p>Забележете втория пример. Името е празно и възрастта също е грешна, но получаваме само първата грешка. Това е поведението на монадата <code>Either</code>: щом една стъпка спре с <code>Left</code>, следващите не се опитват. Това е разумно, когато следващата стъпка зависи от предишната и няма смисъл да продължаваме.</p>
-<p>В предишната глава видяхме, че applicative понякога може да събира няколко грешки наведнъж, защото проверките са независими. Монадата позволява последователно свързване на зависими стъпки, при което първата грешка спира разказа. Нито едното е „по-добро“ изобщо. Въпросът е какво поведение иска програмата.</p>
-<h2><strong>Списъкът като много възможности</strong></h2>
-<p>При списъка контекстът не е провал, а множество от възможности. Стойност от тип <code>[a]</code> можем да четем като „много възможни стойности от тип <code>a</code>“. Тогава <code>&gt;&gt;=</code> прилага следващата стъпка към всяка възможност и събира всички резултати.</p>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
-:{
-pairs :: [(Int, Int)]
-pairs = do
-  x &lt;- [1, 2, 3]
-  y &lt;- [10, 20]
-  pure (x, y)
-:}</code></pre></figure>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
-pairs
--- [(1,10),(1,20),(2,10),(2,20),(3,10),(3,20)]</code></pre></figure>
-<p>Първият ред избира <code>x</code> от три възможности. За всеки избран <code>x</code> вторият ред избира <code>y</code> от две възможности. Накрая <code>pure (x, y)</code> прави списък с една двойка за всеки път през избора. Резултатите се събират в един списък.</p>
-<p>Това е същата монада, но с друг смисъл на контекста. При <code>Maybe</code> контекстът е „може да липсва“. При <code>Either</code> е „може да спре с обяснение“. При списъка е „може да има много пътища“. Операторът <code>&gt;&gt;=</code> е един и същ, защото формата на свързването е една и съща. Различава се това какво значи да се продължи.</p>
-<p>Ако искаме да отхвърлим някои пътища, можем да върнем празен списък за тях:</p>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
-:{
-evenPairs :: [(Int, Int)]
-evenPairs = do
-  x &lt;- [1, 2, 3, 4]
-  y &lt;- [10, 20]
-  if even (x + y)
-    then pure (x, y)
-    else []
-:}</code></pre></figure>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
-evenPairs
--- [(2,10),(2,20),(4,10),(4,20)]</code></pre></figure>
-<p>Празният списък тук играе ролята на „този път не води никъде“. Останалите пътища продължават.</p>
-<h2><strong>Вход и изход: </strong><strong><code>IO</code></strong></h2>
-<p>Най-важният пример за начинаещия програмист е <code>IO</code>. Стойност от тип <code>IO a</code> е описание на действие, което при изпълнение може да говори с външния свят и накрая да даде стойност от тип <code>a</code>. Например <code>getLine :: IO String</code> описва четене на ред от клавиатурата. <code>putStrLn :: String -&gt; IO ()</code> описва печатане на ред.</p>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
-:{
-greet :: IO ()
-greet = do
-  putStrLn &quot;Как се казвате?&quot;
-  name &lt;- getLine
-  putStrLn (&quot;Здравейте, &quot; ++ name ++ &quot;!&quot;)
-:}</code></pre></figure>
-<p>Когато напишете <code>greet</code> в GHCi, действието се изпълнява: първо се печата въпросът, после се чака отговор, после се печата поздравът. Редът е важен. Не можем да поздравим човека, преди да знаем името му. Втората стъпка зависи от първата, затова това е монадична верига, а не просто две независими изчисления.</p>
-<p>Тук се вижда защо монадата не е просто „кутия“. <code>IO String</code> не е кутия, в която вече стои текст. Това е план за действие, което ще произведе текст, когато програмата го изпълни. Същото важи и за други монади, които ще срещнете по-късно: <code>Reader</code> е изчисление, което чака среда; <code>State</code> е изчисление, което преобразува състояние. Формата <code>m a</code> не винаги е съд със стойност вътре. По-точно е да казваме: <code>m a</code> е изчисление или контекст, който води до <code>a</code> по правилата на <code>m</code>.</p>
-<h2><strong>Applicative или монада?</strong></h2>
-<p>В предишната глава applicative свързваше независими изчисления. Ако имаме две числа в <code>Maybe</code>, можем да ги съберем, без едното да зависи от другото:</p>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
-pure (+) &lt;*&gt; Just 2 &lt;*&gt; Just 3
--- Just 5</code></pre></figure>
-<p>Тук изчисленията са известни предварително. Знаем, че ще събираме. Знаем и двете числа. Applicative е достатъчен.</p>
-<p>Монадата е нужна, когато следващата стъпка се избира според резултата от предишната. Например след делението решаваме какво да правим според полученото число:</p>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
-:{
-nextStep :: Double -&gt; Maybe Double
-nextStep number
-  | number &gt; 10 = divideBy 2 number
-  | otherwise   = safeSqrt number
-:}
-
-:{
-choosePath :: Double -&gt; Maybe Double
-choosePath number =
-  divideBy 4 number &gt;&gt;= nextStep
-:}</code></pre></figure>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
-choosePath 100
--- Just 12.5
-
-choosePath 16
--- Just 2.0</code></pre></figure>
-<p>При 100 след делението получаваме 25, затова следващата стъпка е ново деление. При 16 получаваме 4, затова следващата стъпка е корен. Функцията <code>nextStep</code> не е фиксирана предварително като едно изчисление. Тя се прилага към конкретния резултат и избира продължението.</p>
-<p>Това е разликата в едно изречение: applicative комбинира изчисления, които вече са избрани; монадата позволява резултатът да избере следващото изчисление.</p>
-<p>В Haskell всяка монада е и applicative функтор. Това е разумно: ако можем да свързваме зависими стъпки, можем да свързваме и независими, като просто не използваме зависимостта. Обратното не винаги е вярно. Някои applicative структури, като събиращата грешки проверка от предишната глава, не могат да станат монади, без да загубят точно свойството, заради което са полезни.</p>
-<h2><strong>Законите: композицията трябва да се държи като композиция</strong></h2>
-<p>Монадата не е само оператор <code>&gt;&gt;=</code>. Тя трябва да спазва закони. Те не са бюрокрация. Те казват, че свързването на стъпки се държи като композиция, а не като произволен трик.</p>
-<p>Първият закон е лява идентичност. Ако вкараме стойност с <code>pure</code> и веднага я подадем на следващата стъпка, това е същото като директно да приложим стъпката:</p>
-<figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Само за четене
-pure a &gt;&gt;= f = f a</code></pre></figure>
-<p>Вторият закон е дясна идентичност. Ако след изчисление добавим стъпка, която само вкарва резултата обратно с <code>pure</code>, не сме променили нищо:</p>
-<figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Само за четене
-m &gt;&gt;= pure = m</code></pre></figure>
-<p>Третият закон е асоциативност. Ако имаме три стъпки, няма значение дали първо групираме първите две или последните две. Редът на изпълнение остава същият:</p>
-<figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Само за четене
-(m &gt;&gt;= f) &gt;&gt;= g = m &gt;&gt;= (\x -&gt; f x &gt;&gt;= g)</code></pre></figure>
-<p>Тези закони са същите, които вече познаваме от композицията и моноидите: идентичност и асоциативност. Затова монадата не е чуждо тяло в книгата. Тя е мястото, където композицията се връща в по-богат вид.</p>
-<p>Законите имат и практическа полза. Те позволяват да пренареждаме скоби, да изваждаме помощни функции и да четем <code>do</code> блока като последователност от стъпки, без да се страхуваме, че смисълът зависи от случайни подробности на записа. Ако една структура нарушава законите, кодът може да работи на примери, но разсъжденията за него стават ненадеждни.</p>
-<h2><strong><code>join</code></strong><strong>: сплескване на два слоя</strong></h2>
-<p>Има и втори начин да се опише монадата. Вместо <code>&gt;&gt;=</code>, използваме две операции: <code>pure</code>, която вкарва стойност в контекста, и <code>join</code>, която сплесква два слоя контекст в един.</p>
-<figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Само за четене
-pure :: a -&gt; m a
-join :: m (m a) -&gt; m a</code></pre></figure>
-<p>За <code>Maybe</code> сплескването е познато от главата за естествени трансформации:</p>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
-import Control.Monad (join)
-
-join (Just (Just 10))
--- Just 10
-
-join (Just Nothing)
--- Nothing
-
-join Nothing
--- Nothing</code></pre></figure>
-<p>За списъка <code>join</code> е просто слепване на списък от списъци:</p>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
-join [[1, 2], [], [3, 4]]
--- [1,2,3,4]</code></pre></figure>
-<p>Връзката с <code>&gt;&gt;=</code> е следната. Ако имаме <code>m a</code> и стъпка <code>f :: a -&gt; m b</code>, първо прилагаме <code>f</code> вътре чрез <code>fmap</code>. Получаваме <code>m (m b)</code>: външният слой е от първото изчисление, вътрешният е от стъпката. После <code>join</code> сплесква двата слоя:</p>
-<figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Само за четене
-m &gt;&gt;= f = join (fmap f m)</code></pre></figure>
-<p>Това равенство е ключът към категорийното описание. <code>fmap</code> казва, че <code>m</code> е функтор. <code>pure</code> вкарва стойност в този функтор. <code>join</code> сплесква функтора, приложен два пъти. Законите казват, че вкарването и сплескването се държат съгласувано.</p>
 <h2><strong>Моноид в категорията на ендофункторите</strong></h2>
-<p>Сега можем да кажем известната фраза без да я използваме като заклинание: монадата е моноид в категорията на ендофункторите.</p>
-<p>Да я разглобим. Ендофунктор е функтор от една категория към самата нея. В нашия случай категорията е тази на типовете и функциите, а ендофункторът е типова конструкция като <code>Maybe</code>, списъкът <code>[]</code> или <code>IO</code>, заедно с нейното <code>fmap</code>. Тя превръща тип <code>a</code> в тип <code>m a</code> и функция <code>a -&gt; b</code> във функция <code>m a -&gt; m b</code>.</p>
-<p>Ендофункторите могат да се композират. Ако приложим <code>Maybe</code> два пъти, получаваме <code>Maybe (Maybe a)</code>. Ако приложим списък след <code>Maybe</code>, получаваме <code>[Maybe a]</code>. Композицията на ендофунктори е асоциативна, а идентичният функтор, който не променя типа, е неутралният елемент. Така ендофункторите образуват моноидална структура: имаме „умножение“ чрез композиция и „единица“ чрез идентичния функтор.</p>
-<p>Монадата избира един ендофунктор <code>m</code> и добавя две стрелки в тази по-висока категория. Първата е <code>pure</code>: от идентичния функтор към <code>m</code>. Тя казва как обикновена стойност влиза в контекста. Втората е <code>join</code>: от композицията <code>m</code> след <code>m</code> към самото <code>m</code>. Тя казва как два слоя контекст се сплескват в един.</p>
-<p>Това е точно формата на моноид. При обикновен моноид имаме неутрален елемент и операция за комбиниране. Тук неутралната част е <code>pure</code>, а комбинирането е <code>join</code>. Законите на монадата са законите на моноида, преведени на езика на функторите: вкарване и сплескване не трябва да променят излишно резултата, а сплескването на три слоя не трябва да зависи от реда на скобите.</p>
-<p>Затова заглавието на книгата не събира две случайни думи. Групата и монадата живеят в една и съща история за композиция, идентичност и обратимост или сплескване. Моноидът беше първата малка форма. Монадата е същата форма, издигната едно ниво нагоре: вече не комбинираме само стойности, а цели начини на изчисление.</p>
-<h2><strong>Как да разпознавате монада в програма</strong></h2>
-<p>Когато видите тип <code>m a</code>, не питайте първо „каква кутия е това“. Питайте:</p>
-<ul><li>Какво означава да имаме изчисление от тип <code>m a</code>?</li><li>Как се вкарва обикновена стойност чрез <code>pure</code>?</li><li>Какво се случва при <code>&gt;&gt;=</code>, когато подадем резултата на следващата стъпка?</li><li>Кога веригата спира, разклонява се или продължава?</li><li>Зависи ли следващата стъпка от предишния резултат?</li></ul>
-<p>Ако можете да отговорите на тези въпроси, вече разбирате монадата достатъчно, за да я използвате. Останалото е практика с конкретни примери: <code>Maybe</code> за липса, <code>Either</code> за обяснена грешка, списък за много възможности, <code>IO</code> за разговор с външния свят. По-късно ще дойдат <code>Reader</code>, <code>State</code>, парсери и други, но формата ще бъде същата.</p>
-<p>Монадата не премахва ефектите от програмата. Тя ги прави видими в типа и им дава дисциплиниран начин да се композират. Това е голямата полза. Вместо всяка стъпка да крие провал, грешка, избор или вход и изход някъде встрани, типът казва какво се случва, а <code>&gt;&gt;=</code> подрежда стъпките в един разказ.</p>
-<p>С това обещанието от заглавието е изпълнено по същество. Не защото сме изредили всички монади на света, а защото вече виждаме формата: стрелки, които носят контекст, композиция, която спазва закони, и идентичност, която не добавя нищо излишно.</p>
-<h2><strong>Упражнения</strong></h2>
-<div class="exercise"><p><strong>Упражнение 20.1.</strong> Пресметнете на ръка, после проверете в GHCi:</p></div>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
-Just 20 &gt;&gt;= divideBy 4 &gt;&gt;= safeSqrt
-Just (-20) &gt;&gt;= divideBy 4 &gt;&gt;= safeSqrt
-Nothing &gt;&gt;= safeSqrt</code></pre></figure>
-<p>Обяснете с едно изречение къде спира всяка верига.</p>
-<div class="exercise"><p><strong>Упражнение 20.2.</strong> Напишете функция <code>safeReciprocal :: Double -&gt; Maybe Double</code>, която връща <code>Nothing</code> за нула и <code>Just (1 / number)</code> иначе. После напишете <code>reciprocalRoot</code>, която първо взима реципрочната стойност, после квадратен корен, като използвате <code>&gt;&gt;=</code> или <code>do</code>.</p></div>
-<div class="exercise"><p><strong>Упражнение 20.3.</strong> Пренапишете следния <code>do</code> блок чрез <code>&gt;&gt;=</code> и ламбда:</p></div>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
-:{
-example :: Maybe Int
-example = do
-  x &lt;- Just 6
-  y &lt;- Just (x + 1)
-  pure (x * y)
-:}</code></pre></figure>
-<p>Какъв е резултатът? Къде се вижда, че втората стъпка зависи от първата?</p>
-<div class="exercise"><p><strong>Упражнение 20.4.</strong> Напишете списъчно изчисление, което образува всички двойки <code>(x, y)</code>, където <code>x</code> е от <code>[1, 2, 3]</code>, <code>y</code> е от <code>[1, 2, 3]</code>, и <code>x &lt; y</code>. Използвайте <code>do</code>, <code>pure</code> и празния списък за отхвърлените пътища.</p></div>
-<div class="exercise"><p><strong>Упражнение 20.5.</strong> Напишете действие <code>askCity :: IO ()</code>, което пита потребителя за име и град с <code>getLine</code>, после печата едно изречение с двете стойности. Обяснете защо редът на редовете в <code>do</code> блока има значение.</p></div>
-<div class="exercise"><p><strong>Упражнение 20.6.</strong> За списъчната монада обяснете с думи какво правят <code>pure</code> и <code>join</code>. После проверете в GHCi:</p></div>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
-import Control.Monad (join)
+<p>Остава известната фраза. Ендофунктор е функтор от категория към самата нея: <code>m</code> превръща <code>a</code> в <code>m a</code> и <code>a -&gt; b</code> в <code>m a -&gt; m b</code>, както в Глава 13. Ендофункторите образуват категория, в която стрелките са естествените трансформации от Глава 14, „умножението“ на обектите е композиция, а единицата е идентичният функтор <code>Id</code>. Композицията е асоциативна и <code>Id</code> е неутрален точно, без изоморфизми: строга моноидална категория.</p>
+<p>Монадата избира обект <code>T</code> в нея и добавя две стрелки: <code>pure</code> като <code>η : Id -&gt; T</code> и <code>join</code> като <code>μ : T ∘ T -&gt; T</code>. Законите казват, че сплескването с вмъкната единица не променя нищо и че три слоя се сплескват независимо от групирането.</p>
+<figure><svg viewBox="0 0 620 240" width="620" height="240" style="background:transparent;max-width:100%" font-family="Georgia,'Times New Roman',serif" font-style="italic"><defs><marker id="a20b3" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#6ea8ff"/></marker><marker id="a20r3" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#ff7a6e"/></marker></defs><rect x="50" y="60" width="110" height="48" fill="none" stroke="currentColor" stroke-width="1.1"/><text x="105" y="92" font-size="20" fill="currentColor" text-anchor="middle">Id</text><rect x="255" y="60" width="110" height="48" fill="none" stroke="#6ea8ff" stroke-width="1.1"/><text x="310" y="92" font-size="20" fill="currentColor" text-anchor="middle">T</text><rect x="460" y="60" width="120" height="48" fill="none" stroke="#ff7a6e" stroke-width="1.1"/><text x="520" y="92" font-size="20" fill="currentColor" text-anchor="middle">T ∘ T</text><line x1="160" y1="84" x2="243" y2="84" stroke="#6ea8ff" stroke-width="1.1" marker-end="url(#a20b3)"/><text x="202" y="66" font-size="20" fill="#6ea8ff" text-anchor="middle">η</text><line x1="460" y1="84" x2="377" y2="84" stroke="#ff7a6e" stroke-width="1.1" marker-end="url(#a20r3)"/><text x="418" y="66" font-size="20" fill="#ff7a6e" text-anchor="middle">μ</text><text x="202" y="140" font-size="15" fill="#6ea8ff" text-anchor="middle">pure: единица</text><text x="418" y="140" font-size="15" fill="#ff7a6e" text-anchor="middle">join: умножение</text><text x="310" y="195" font-size="16" fill="currentColor" text-anchor="middle">обекти: ендофунктори, стрелки: естествени трансформации</text></svg><figcaption>Монадата като моноид в категорията на ендофункторите: η е pure, единицата от идентичния функтор към T, а μ е join, умножението от композицията T ∘ T към T. Умножението на обектите е композиция на функтори.</figcaption></figure>
+<p>Сравнете с обикновен моноид: единица <code>mempty</code> и операция <code>&lt;&gt;</code>, с закони за неутралност и асоциативност. Тук единицата е <code>η</code>, операцията е <code>μ</code>, а законите са същите, само че обектът не е множество от стойности, а ендофунктор, и стрелките са естествени трансформации. Затова монадата е моноид в моноидалната категория на ендофункторите. Фразата не е заклинание, а буквално описание на формата, едно ниво по-високо.</p>
+<p>Забележете какво липсва: обратни елементи. Групата от Глава 16 иска всяка стъпка да може да се върне назад. Монадата не обещава това и не може: <code>join</code> при <code>Maybe</code> слива <code>Just Nothing</code> и <code>Nothing</code> в едно и също <code>Nothing</code> и информация се губи завинаги. Затова в заглавието на книгата стоят групи и монади, а не едното вместо другото: групата е моноид с обратимост, монадата е моноид едно ниво нагоре, без обратимост, но с композиция на цели изчисления.</p>
+<p>Общ източник на монади е спрегнатостта от Част II. Ако <code>L</code> и <code>R</code> са спрегнати, кръгът <code>T = R ∘ L</code> е ендофунктор, единицата дава <code>η : Id -&gt; T</code>, а коединицата, обградена от <code>R</code> и <code>L</code>, дава <code>μ : T ∘ T -&gt; T</code>; законите следват от триъгълните тъждества. Пример: сдвояването <code>L a = (a, s)</code> е спрегнато на <code>R b = s -&gt; b</code> чрез карирането от Глава 15, и <code>R (L a) = s -&gt; (a, s)</code> е <code>State s a</code>. Всяка спрегнатост ражда монада.</p>
+<p>Композицията на две монади по принцип не е монада, за разлика от апликативните в Глава 19. Ефектите се комбинират с монадни трансформатори, например <code>StateT s m a = s -&gt; m (a, s)</code> добавя състояние върху <code>m</code>. Редът има значение: <code>StateT s Maybe</code> при провал губи новото състояние, а <code>MaybeT (State s)</code> пази промените до провала. Верният ред решава смисълът на програмата.</p>
+<p>Свободната монада разделя програмата от изпълнението ѝ. За функтор <code>f</code> от команди <code>Free f a</code> е дърво: листо <code>Pure a</code> или възел <code>Free (f (Free f a))</code>. Свързването присажда клони на листата, както заместването в израз от Глава 17. Програмата става данни за разглеждане и отпечатване, а интерпретаторът се избира отделно: първо синтаксисът, после смисълът, както при свободния моноид.</p>
 
-pure 5 :: [Int]
-join [[1], [2, 3], []]
-[1, 2, 3] &gt;&gt;= \x -&gt; [x, x * 10]</code></pre></figure>
-<p>Накрая кажете защо тези три примера показват една и съща идея: вкарване, сплескване и свързване на зависими стъпки.</p>
+<h2><strong>Пътят от Глава 11 дотук</strong></h2>
+<p>Погледнете назад. Сумите от Глава 11 дадоха избора и липсата: <code>Either</code> и <code>Maybe</code> станаха провалът. Произведенията от Глава 12 дадоха двойките на <code>Writer</code> и състоянието. Функторите от Глава 13 дадоха <code>fmap</code>, без което <code>join</code> няма върху какво да стъпи. Естествените трансформации от Глава 14 станаха <code>η</code> и <code>μ</code> и дадоха <code>Cont</code> през Йонеда. Функционалните типове от Глава 15 дадоха стрелките на Клайсли и карирането зад <code>Reader</code> и <code>State</code>. Групите от Глава 16 дадоха законите и въпроса за обратимостта. Рекурсията от Глава 17 даде списъците и дърветата на свободните монади. Глава 18 записа ефектите в типа, Глава 19 сля независимите стъпки, тази свърза зависимите.</p>
+<p>Когато срещнете нов тип <code>m a</code>, не питайте каква кутия е. Питайте какво означава изчисление по правилата на <code>m</code>, как влиза готова стойност и какво прави <code>&gt;&gt;=</code>: спира ли, разклонява ли се, пише ли, носи ли състояние. Тогава монадата е договор за композиция, който знаете как да четете.</p>
+<p>С това черната книга затваря пътя си. Започна с избор между две възможности и свършва с композиция на цели изчисления, а през цялото време въпросът беше един: как се свързват стрелки и какви закони пази свързването. Групата го пази с обратни елементи. Монадата го пази със сплескване. Останалото е практика.</p>
+
+<h2><strong>Упражнения</strong></h2>
+<div class="exercise"><p><strong>Упражнение 1.</strong> С <code>halve</code> и <code>nextStep</code> от главата предскажете резултатите, преди да ги проверите: <code>Just 160 &gt;&gt;= halve &gt;&gt;= nextStep</code>, <code>Just 12 &gt;&gt;= halve &gt;&gt;= nextStep</code> и <code>Just 9 &gt;&gt;= halve &gt;&gt;= nextStep</code>. После запишете същата верига като една стрелка на Клайсли с <code>&gt;=&gt;</code> и я приложете към 160 и към 9. Къде точно се взима решението коя сметка е втората стъпка?</p></div>
+<div class="exercise"><p><strong>Упражнение 2.</strong> Проверете трите закона върху конкретни стойности с <code>halve</code> и <code>nextStep</code>: сравнете <code>pure 20 &gt;&gt;= halve</code> с <code>halve 20</code>, <code>Just 20 &gt;&gt;= pure</code> с <code>Just 20</code> и двете групирания на веригата <code>Just 160 &gt;&gt;= halve &gt;&gt;= nextStep &gt;&gt;= halve</code>. После обяснете с по едно изречение какво пази всеки закон при пренареждане на код.</p></div>
+<div class="exercise"><p><strong>Упражнение 3.</strong> Пресметнете <code>join (Just (Just 7))</code>, <code>join (Just Nothing)</code>, <code>join Nothing</code> и <code>join [[1, 2], [], [3]]</code>. После запишете <code>[1, 2, 3] &gt;&gt;= \x -&gt; [x, x * 10]</code> чрез <code>join</code> и <code>fmap</code> и кажете кой слой е външният и кой е вътрешният преди сплескването.</p></div>
+<div class="exercise"><p><strong>Упражнение 4.</strong> С инстанциите от главата предскажете <code>runWriter (audit 20 &gt;&gt;= \n -&gt; audit (n * 2))</code> и <code>runState (tick &gt;&gt;= \x -&gt; pure (x * 10)) 7</code>. Обяснете защо дневникът има два записа в този ред и защо състоянието след втората сметка е 8, макар резултатът да е 70.</p></div>
+<div class="exercise"><p><strong>Упражнение 5.</strong> С парсера и инстанцията на <code>Monad</code> от главата напишете <code>counted</code> сами, без да гледате текста, и го проверете върху <code>"3123x"</code>, върху <code>"20x"</code> и върху <code>"0x"</code>. Защо този парсер не може да се запише само с <code>&lt;$&gt;</code> и <code>&lt;*&gt;</code>? Коя стойност избира втората стъпка?</p></div>
+<div class="exercise"><p><strong>Упражнение 6.</strong> Напишете с <code>do</code> списъчно изчисление, което дава двойките <code>(x, y)</code> с <code>x</code> от <code>[1, 2, 3]</code> и <code>y</code> от <code>[10, 20]</code>, за които <code>x + y &gt; 12</code>, като отхвърлените клонове връщат празен списък. Предскажете реда на резултатите, преди да проверите. После пренапишете блока с <code>&gt;&gt;=</code> и ламбди.</p></div>
+<div class="exercise"><p><strong>Упражнение 7.</strong> Напишете действие <code>classify :: IO ()</code>, което чете ред с <code>getLine</code> и печата <code>"long"</code>, ако редът е по-дълъг от три символа, и <code>"short"</code> иначе. Запишете го веднъж с <code>do</code> и веднъж с <code>&gt;&gt;=</code> и ламбда. Къде се вижда, че печатането зависи от прочетеното, и защо това не може да се запише апликативно?</p></div>
+<div class="exercise"><p><strong>Упражнение 8.</strong> (а) За монадите <code>Maybe</code> и списък кажете кои са <code>η</code> и <code>μ</code> като Haskell функции. (б) Защо монадата е моноид, а не група, в категорията на ендофункторите? Дайте пример за информация, която <code>join</code> губи. (в) Програма носи състояние и може да се провали. Какво се случва с промените на състоянието при провал при <code>StateT s Maybe</code> и какво при <code>MaybeT (State s)</code>? Кой ред бихте избрали за банкова сметка, при която неуспешно теглене не бива да променя баланса?</p></div>
+
 <div class="lesson-link"><span>Haskell пътечка към тази глава: </span><span><a href="https://359haskelljunkie.github.io/na-grupi-i-monadi/h13.html">H13. Monad и do: зависими стъпки</a></span></div>
 <nav class="pager" aria-label="Навигация между страници"><a href="chapter-19.html"><small>Предишна</small>Апликативни функтори: независими стъпки заедно</a><a class="next" href="part2-naturality-yoneda.html"><small>Следваща</small>Част II. Естественост и трикът на Йонеда</a></nav>
 </article></main>
