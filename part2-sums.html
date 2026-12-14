@@ -99,80 +99,158 @@ html.light .theme-toggle:hover{background:#fdeef6;color:#d63384;border-color:#d6
 <nav class="topnav" aria-label="Основна навигация"><a href="index.html">Съдържание</a><a href="https://359haskelljunkie.github.io/na-grupi-i-monadi/">На групи и монади</a><button class="theme-toggle" type="button" aria-pressed="false">Светла тема</button></nav>
 <main><article class="reading">
 
+
 <p class="chapter-kicker">Черната книга - Част II</p><h1>Типове суми и копроизведения в дълбочина</h1>
-<div class="goal-box"><p><strong>Цел.</strong> Да погледнем сумите от страната на стрелките: какво точно обещава един тип-сума, защо <code>Either</code> е неговият най-добър представител в Haskell и какво печелим, когато мислим за избора като за универсално свойство, а не като за таг в паметта.</p></div>
+<div class="goal-box"><p><strong>Цел.</strong> Глава 11 ви даде договора на сумата: влиза се с две инекции, излиза се с двойка функции и посредникът е единствен. Тук няма да повтаряме този договор, а ще го подложим на натиск. Ще видите как същият договор се изпълнява различно в различни категории, как се обобщава до колимит и залепване, къде разпределителността се чупи и как изборът пораства до монада, екзистенциален тип и сума с индекс.</p></div>
 
-<p>В първата книга сумата се появи като начин да кажем „или едното, или другото“. Тук ще обърнем въпроса. Вместо да питаме какво съдържа една сума, ще питаме какво можем да правим с нея. Отговорът се оказва толкова точен, че той сам определя типа до изоморфизъм. Това е стилът на цялата черна книга: обектът е това, което стрелките около него позволяват.</p>
+<p>Етикетите <code>Left</code> и <code>Right</code> са изпълнението на договора в една конкретна категория. Договорът е по-общ от изпълнението: щом го отделите от него, започвате да разпознавате същата форма на места, където никакви етикети не се виждат.</p>
 
-<h2>Изборът като договор</h2>
-<p>Представете си, че имате два типа, <code>a</code> и <code>b</code>, и искате тип, чиито стойности са или стойност от <code>a</code>, или стойност от <code>b</code>, като винаги се знае от кой клон идва. В Haskell това е <code>Either a b</code> с конструктори <code>Left</code> и <code>Right</code>. Но конструкторите са само половината от договора. Другата половина е: ако някой ви даде две функции, една от <code>a</code> към <code>c</code> и една от <code>b</code> към <code>c</code>, вие можете да ги слепите в една функция от сумата към <code>c</code> - и то по точно един разумен начин.</p>
-<figure class="codeblock"><figcaption><span class="code-label">Запис</span></figcaption><pre><code>data Either a b = Left a | Right b
+<h2><strong>Същият договор, други категории</strong></h2>
+<p>Припомнете си формата от Глава 11, без да я извеждаме отново: копроизведението <code>a + b</code> идва с инекции <code>i1 : a -&gt; a + b</code> и <code>i2 : b -&gt; a + b</code>, а всяка двойка стрелки <code>f : a -&gt; c</code> и <code>g : b -&gt; c</code> се слепва в единствена стрелка <code>[f, g] : a + b -&gt; c</code>. Въпросът, който Глава 11 само загатна, е: какво всъщност е обектът <code>a + b</code>? Отговорът зависи от това какви стрелки допуска категорията, защото договорът говори само за стрелки.</p>
+<p>В <strong>Set</strong> отговорът е несвързаното обединение: елементите на двете множества се слагат едно до друго, като при нужда се преименуват, за да не се сливат. Това е картината зад <code>Either</code>. В категорията на <strong>топологичните пространства</strong> обектът е същият като множество, но топологията е несвързаната сума: едно множество в сумата е отворено точно когато пресичанията му с двете части са отворени. Двете части стоят една до друга, без да се докосват. Ако залепите две отсечки в краищата им, вече не правите копроизведение, а нещо по-интересно, към което ще се върнем след малко.</p>
+<p>В категорията на <strong>групите</strong> картината се променя до неузнаваемост. Копроизведението на две групи <code>G</code> и <code>H</code> е свободното произведение <code>G * H</code>: елементите му са думи, в които се редуват нетривиални елементи ту от <code>G</code>, ту от <code>H</code>, а умножението е слепване на думи с опростяване на съседите от една и съща група. Защо не стига обединението? Защото стрелките тук са хомоморфизми и образът на копроизведението в произволна група <code>K</code> трябва да съдържа образите и на двете групи, а в <code>K</code> тези образи могат да се умножават помежду си в произволен ред. Свободното произведение е точно толкова голямо, колкото трябва, за да побере всички такива произведения, и нито с елемент повече: то не налага никакви отношения между <code>G</code> и <code>H</code>, освен вече наличните вътре в тях. Копроизведението на <code>Z</code> със себе си, например, е свободната група на два генератора - обект, много по-голям от двете копия на <code>Z</code>, с които сте тръгнали.</p>
+<p>В категорията на <strong>абелевите групи</strong> същият договор дава директната сума <code>G ⊕ H</code>, чиито елементи са двойки <code>(g, h)</code> със събиране по компоненти. За две групи това съвпада с директното произведение от Глава 12, и причината е поучителна: в абелева група образите на двете събираеми трябва да комутират помежду си, затова думата от свободното произведение може да се пренареди, докато всички елементи от <code>G</code> се съберат от едната страна, а тези от <code>H</code> - от другата. Комутативността свива свободното произведение до двойки. Забележете и границата на съвпадението: за безкрайно много събираеми директната сума пази само крайно много ненулеви компоненти, а произведението допуска всички. Сумата и произведението се разделят точно там, където крайността свършва.</p>
+<p>Накрая, при <strong>частичната наредба</strong>, където стрелка от <code>x</code> към <code>y</code> има точно когато <code>x ≤ y</code>, копроизведението е най-малката горна граница на двата елемента, ако съществува: единствеността се превръща в минималност. Една и съща форма е дала обединение, свободни думи, двойки и горна граница. Универсалното свойство фиксира поведението, а категорията решава от какво е направен обектът.</p>
 
-either :: (a -&gt; c) -&gt; (b -&gt; c) -&gt; Either a b -&gt; c
-either f _ (Left x)  = f x
-either _ g (Right y) = g y</code></pre></figure>
-<p>Функцията <code>either</code> от Prelude прави точно това слепване. Забележете, че няма избор как да се държи: върху <code>Left x</code> трябва да даде <code>f x</code>, върху <code>Right y</code> трябва да даде <code>g y</code>. Ако някоя друга функция <code>h :: Either a b -&gt; c</code> се съгласява с <code>f</code> върху левия клон и с <code>g</code> върху десния, тя е същата като <code>either f g</code>. Това „точно една“ е сърцето на универсалното свойство.</p>
+<h2><strong>Коконуси, колимити и защо единствеността доказва</strong></h2>
+<p>Диаграмата от Глава 11 заслужава име. Двойката стрелки <code>f : a -&gt; c</code> и <code>g : b -&gt; c</code> се нарича коконус над дискретната диаграма от двата обекта <code>a</code> и <code>b</code>, а <code>c</code> е върхът му. Копроизведението е универсалният коконус: всеки друг коконус се получава от него чрез единствена стрелка от върха на универсалния към върха на другия. Общото име на тази конструкция е колимит - най-доброто слепване на диаграма, при което нищо не се губи и нищо излишно не се добавя. Началният обект е колимитът на празната диаграма, копроизведението е колимит на два несвързани обекта, а след малко ще видите и колимит, в който обектите са свързани със стрелки.</p>
+<figure><svg viewBox="0 0 600 340" width="600" height="340" style="background:transparent;max-width:100%" font-family="Georgia,'Times New Roman',serif" font-style="italic"><defs><marker id="s1k" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="currentColor"/></marker><marker id="s1b" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#6ea8ff"/></marker><marker id="s1r" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#ff7a6e"/></marker></defs>
+<text x="110" y="55" font-size="20" fill="currentColor" text-anchor="middle">a</text>
+<text x="490" y="55" font-size="20" fill="currentColor" text-anchor="middle">b</text>
+<text x="300" y="175" font-size="20" fill="currentColor" text-anchor="middle">a + b</text>
+<text x="300" y="315" font-size="20" fill="currentColor" text-anchor="middle">c</text>
+<line x1="140" y1="62" x2="258" y2="152" stroke="#6ea8ff" stroke-width="1.1" marker-end="url(#s1b)"/>
+<text x="175" y="95" font-size="17" fill="#6ea8ff" text-anchor="middle">i<tspan baseline-shift="sub" font-size="13">1</tspan></text>
+<line x1="460" y1="62" x2="342" y2="152" stroke="#6ea8ff" stroke-width="1.1" marker-end="url(#s1b)"/>
+<text x="425" y="95" font-size="17" fill="#6ea8ff" text-anchor="middle">i<tspan baseline-shift="sub" font-size="13">2</tspan></text>
+<path d="M95,75 Q70,200 262,292" fill="none" stroke="currentColor" stroke-width="1.1" marker-end="url(#s1k)"/>
+<text x="62" y="190" font-size="17" fill="currentColor" text-anchor="middle">f</text>
+<path d="M505,75 Q530,200 338,292" fill="none" stroke="currentColor" stroke-width="1.1" marker-end="url(#s1k)"/>
+<text x="540" y="190" font-size="17" fill="currentColor" text-anchor="middle">g</text>
+<line x1="300" y1="192" x2="300" y2="285" stroke="#ff7a6e" stroke-width="1.1" stroke-dasharray="6 5" marker-end="url(#s1r)"/>
+<text x="355" y="245" font-size="17" fill="#ff7a6e" text-anchor="middle">[f, g] единствена</text>
+</svg></figure>
+<p>Единствеността не е украса към съществуването, а двигателят на всички доказателства за суми. Ето как работи тя в дълбочина. Нека <code>p</code> и <code>q</code> са две копроизведения на <code>a</code> и <code>b</code>, с инекции съответно <code>i1, i2</code> и <code>j1, j2</code>. Договорът за <code>p</code>, приложен към двойката <code>(j1, j2)</code>, дава единствена стрелка <code>u : p -&gt; q</code> с <code>u ∘ i1 = j1</code> и <code>u ∘ i2 = j2</code>. Симетрично получавате <code>v : q -&gt; p</code>. Сега разгледайте композицията <code>v ∘ u : p -&gt; p</code>. Тя удовлетворява <code>(v ∘ u) ∘ i1 = i1</code> и <code>(v ∘ u) ∘ i2 = i2</code>. Но и идентичността на <code>p</code> удовлетворява същите две равенства. По единствеността двете стрелки съвпадат: <code>v ∘ u = id</code>. Същото разсъждение в другата посока дава <code>u ∘ v = id</code>. Значи <code>u</code> и <code>v</code> са обратни и двете копроизведения са изоморфни, при това по единствен начин, който уважава инекциите.</p>
+<p>Запомнете похвата, защото той ще се връща през цялата книга: за да докажете, че две стрелки от сума са равни, достатъчно е да проверите, че съвпадат след предкомпозиция с двете инекции. В Haskell това е проверка по случаи върху <code>Left</code> и <code>Right</code>. В абстрактната категория няма случаи за проверка, но единствеността върши същата работа. Оттук идват и равенствата за естественост, които ще ви трябват в Глава 14: за всяка стрелка <code>k : c -&gt; d</code> важи <code>k ∘ [f, g] = [k ∘ f, k ∘ g]</code>, защото двете страни, предкомпозирани с инекциите, дават едно и също. Слепването и последващото преобразуване могат да се разменят - това е цялото съдържание на думата „естествено“ в този контекст.</p>
 
-<figure class="codeblock"><figcaption><span class="code-label">Схема</span></figcaption><pre><code>        Left          Right
-  a -----------&gt; a + b &lt;----------- b
-   \              |              /
-    \             | either f g  /
-     f            v            g
-      \--------&gt;  c  &lt;--------/</code></pre></figure>
+<h2><strong>Залепване: pushout като сума с условие</strong></h2>
+<p>Копроизведението слага два обекта един до друг, без да ги докосва. Често обаче искате да ги залепите по обща част: две парчета плат по общ шев, две отсечки в обща точка, два типа по общ подтип. Конструкцията се нарича pushout и е колимитът на диаграмата <code>a &lt;- x -&gt; b</code>, в която <code>x</code> е общата част, а стрелките казват как тя седи във всяко от парчетата. Резултатът <code>a +x b</code> идва със стрелки <code>j1 : a -&gt; a +x b</code> и <code>j2 : b -&gt; a +x b</code>, за които двете копия на общата част съвпадат, и е универсален с това свойство: всяка друга двойка стрелки от <code>a</code> и <code>b</code>, която се съгласява върху <code>x</code>, се слепва в единствена стрелка от залепеното цяло.</p>
+<figure><svg viewBox="0 0 600 340" width="600" height="340" style="background:transparent;max-width:100%" font-family="Georgia,'Times New Roman',serif" font-style="italic"><defs><marker id="s2k" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="currentColor"/></marker><marker id="s2b" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#6ea8ff"/></marker><marker id="s2r" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#ff7a6e"/></marker></defs>
+<text x="130" y="70" font-size="20" fill="currentColor" text-anchor="middle">x</text>
+<text x="470" y="70" font-size="20" fill="currentColor" text-anchor="middle">a</text>
+<text x="130" y="285" font-size="20" fill="currentColor" text-anchor="middle">b</text>
+<text x="470" y="285" font-size="20" fill="currentColor" text-anchor="middle">a +<tspan baseline-shift="sub" font-size="14">x</tspan> b</text>
+<line x1="155" y1="62" x2="435" y2="62" stroke="currentColor" stroke-width="1.1" marker-end="url(#s2k)"/>
+<text x="300" y="48" font-size="17" fill="currentColor" text-anchor="middle">u</text>
+<line x1="130" y1="88" x2="130" y2="252" stroke="currentColor" stroke-width="1.1" marker-end="url(#s2k)"/>
+<text x="105" y="175" font-size="17" fill="currentColor" text-anchor="middle">v</text>
+<line x1="470" y1="88" x2="470" y2="252" stroke="#6ea8ff" stroke-width="1.1" marker-end="url(#s2b)"/>
+<text x="495" y="175" font-size="17" fill="#6ea8ff" text-anchor="middle">j<tspan baseline-shift="sub" font-size="13">1</tspan></text>
+<line x1="160" y1="277" x2="405" y2="277" stroke="#6ea8ff" stroke-width="1.1" marker-end="url(#s2b)"/>
+<text x="285" y="305" font-size="17" fill="#6ea8ff" text-anchor="middle">j<tspan baseline-shift="sub" font-size="13">2</tspan></text>
+<text x="300" y="180" font-size="16" fill="currentColor" text-anchor="middle">j<tspan baseline-shift="sub" font-size="12">1</tspan> ∘ u = j<tspan baseline-shift="sub" font-size="12">2</tspan> ∘ v</text>
+</svg></figure>
+<p>В Set залепеното цяло е несвързаното обединение, в което образите на всеки елемент на <code>x</code> в двете части се отъждествяват. В топологията това е буквално залепване на пространства: окръжността се получава от отсечка, чиито два края се отъждествяват, а торът - от квадрат със залепени срещуположни страни. В групите pushout-ът е свободното произведение с амалгама: двете групи се слагат една до друга, като общата подгрупа се брои веднъж. Забележете връзката с началото: ако общата част е началният обект, условието за съгласие е празно и pushout-ът се връща към обикновеното копроизведение. Сумата е залепване по нищо.</p>
+<p>За програмиста залепването е позната операция: два модула с общ интерфейс се събират в система, в която интерфейсът е един, а не две копия. Договорът казва какво трябва да проверите - съгласието върху общата част. Всичко останало следва от универсалността.</p>
 
-<p>В езика на категориите: копроизведението на <code>a</code> и <code>b</code> е обект <code>a + b</code> с две стрелки <code>Left :: a -&gt; a + b</code> и <code>Right :: b -&gt; a + b</code>, така че за всеки обект <code>c</code> и всеки две стрелки <code>f :: a -&gt; c</code>, <code>g :: b -&gt; c</code> съществува единствена стрелка <code>[f, g] :: a + b -&gt; c</code>, за която <code>[f, g] . Left = f</code> и <code>[f, g] . Right = g</code>. Скобите <code>[f, g]</code> са само друго име за <code>either f g</code>.</p>
-
-<h2>Защо единствеността е важна</h2>
-<p>Без единственост договорът би бил слаб: много типове могат да приемат стрелки от <code>a</code> и <code>b</code>. Например типът <code>(a, b)</code> също приема, но по твърде много начини. Единствеността казва, че сумата не носи излишна информация. Тя помни точно клона и стойността в него - нищо повече. Затова два различни типа, които и двата изпълняват свойството, са изоморфни: стрелките между тях се получават от самото свойство и се оказват обратни една на друга.</p>
-<p>Практическият извод за програмиста е прост и полезен: когато пишете функция от <code>Either a b</code>, не ви трябва нищо друго освен двата случая. Ако кодът ви пита „а какво още знаем за тази стойност“, значи или типът е грешен, или въпросът е излишен.</p>
-
-<h2>Сумата като функтор и като сбор</h2>
-<p>Фиксирайте левия клон и оставете десния да се движи. Получавате функтор <code>Either a</code>: <code>fmap</code> прилага функцията само върху <code>Right</code>, а <code>Left</code> минава непокътнат. Това е причината <code>Either e</code> да се използва за грешки: левият клон е изходът за провал, десният носи продължението на сметката.</p>
-<figure class="codeblock"><figcaption><span class="code-label">Пробвайте в GHCi</span></figcaption><pre><code>λ&gt; fmap (+1) (Right 41 :: Either String Int)
-Right 42
-λ&gt; fmap (+1) (Left "няма" :: Either String Int)
-Left "няма"</code></pre></figure>
-<p>Има и сметка с броене. Ако <code>a</code> има <code>m</code> стойности, а <code>b</code> има <code>n</code>, сумата има <code>m + n</code>. Затова я наричаме сума. Типът <code>Bool</code> е сума от две единици: <code>Either () ()</code> има точно две стойности и е изоморфен на <code>Bool</code>. Типът <code>Maybe a</code> е <code>Either () a</code> с по-хубави имена на конструкторите. Когато видите <code>Maybe</code>, мислете „единица плюс <code>a</code>“ и много формули ще станат прозрачни.</p>
-
-<h2>Дистрибутивност: умножението влиза в скобата</h2>
-<p>При числата <code>x * (y + z) = x * y + x * z</code>. При типовете произведението се разпределя върху сумата по същия начин:</p>
-<figure class="codeblock"><figcaption><span class="code-label">Запис</span></figcaption><pre><code>distrib :: (a, Either b c) -&gt; Either (a, b) (a, c)
+<h2><strong>Разпределителност: къде важи и къде не</strong></h2>
+<p>В Set и в Haskell произведението се разпределя върху сумата: <code>a × (b + c)</code> е изоморфно на <code>(a × b) + (a × c)</code>. В едната посока двойката с избор се превръща в избор между двойки, в другата изборът се изнася обратно в двойката. Кодът е кратък и си струва да го напишете веднъж сами, ако не сте го направили в упражнението от Глава 12:</p>
+<figure class="codeblock"><figcaption><span class="code-label">Пробвайте в GHCi</span><span>Haskell</span></figcaption><pre><code>λ :{
+distrib :: (a, Either b c) -&gt; Either (a, b) (a, c)
 distrib (x, Left y)  = Left (x, y)
 distrib (x, Right z) = Right (x, z)
-
 undistrib :: Either (a, b) (a, c) -&gt; (a, Either b c)
 undistrib (Left (x, y))  = (x, Left y)
-undistrib (Right (x, z)) = (x, Right z)</code></pre></figure>
-<p>Двете функции са обратни. Това не е любопитна дреболия, а работен инструмент: когато една двойка носи избор, можете да изнесете избора навън и да обработвате всеки случай отделно, без да губите общата част. Обратната посока също е полезна - тя събира общата част на едно място.</p>
-<p>Забележете асиметрията: сумата не се разпределя върху произведението. Типът <code>Either a (b, c)</code> не е същият като <code>(Either a b, Either a c)</code> - вторият допуска комбинации, в които левият и десният избор си противоречат. Алгебрата на типовете прилича на аритметиката, но не е аритметика; всяка формула трябва да се провери със стрелки.</p>
+undistrib (Right (x, z)) = (x, Right z)
+:}
+λ distrib (7, Right &#x27;A&#x27;)
+Right (7,&#x27;A&#x27;)
+λ undistrib (Left (7, True))
+(7,Left True)</code></pre></figure>
+<p>Въпросът в дълбочина е: следва ли това от договорите на сумата и произведението сами по себе си? Отговорът е не и контрапримерът е поучителен. Във всяка категория с произведения и копроизведения съществува канонична стрелка <code>(a × b) + (a × c) -&gt; a × (b + c)</code>: тя се получава, като слепите двете стрелки, които слагат избора във втората компонента на двойката. Обратната стрелка обаче не е гарантирана от нищо. За да я построите, трябва от двойка, чиято втора компонента е избор, да произведете избор между двойки - тоест да разгледате случая вътре в произведението и да го изнесете навън. Договорът на произведението не дава такова разглеждане на случаи.</p>
+<figure><svg viewBox="0 0 640 220" width="640" height="220" style="background:transparent;max-width:100%" font-family="Georgia,'Times New Roman',serif" font-style="italic"><defs><marker id="s3k" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="currentColor"/></marker><marker id="s3b" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#6ea8ff"/></marker><marker id="s3r" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#ff7a6e"/></marker></defs>
+<text x="160" y="70" font-size="19" fill="currentColor" text-anchor="middle">(a × b) + (a × c)</text>
+<text x="480" y="70" font-size="19" fill="currentColor" text-anchor="middle">a × (b + c)</text>
+<line x1="285" y1="62" x2="390" y2="62" stroke="#6ea8ff" stroke-width="1.1" marker-end="url(#s3b)"/>
+<text x="338" y="48" font-size="16" fill="#6ea8ff" text-anchor="middle">винаги</text>
+<line x1="390" y1="105" x2="285" y2="105" stroke="#ff7a6e" stroke-width="1.1" stroke-dasharray="6 5" marker-end="url(#s3r)"/>
+<text x="338" y="132" font-size="16" fill="#ff7a6e" text-anchor="middle">не винаги</text>
+<text x="320" y="185" font-size="16" fill="currentColor" text-anchor="middle">каноничната стрелка и въпросът за обратната</text>
+</svg></figure>
+<p>Конкретен провал се вижда при групите. Вземете <code>a = b = c = Z/2</code>, групата с два елемента. Лявата страна на равенството е <code>(Z/2 × Z/2) * (Z/2 × Z/2)</code>, свободно произведение на две групи с по четири елемента. Дясната е <code>Z/2 × (Z/2 * Z/2)</code>. За да ги различите, абелизирайте: абелизацията превръща свободното произведение в директна сума, а директното произведение запазва. Лявата страна дава абелева група с 16 елемента, дясната - с 8. Неизоморфни абелизации означават неизоморфни групи, значи разпределителността в категорията на групите не важи, въпреки че и суми, и произведения там съществуват.</p>
+<p>Защо тогава в Set и Haskell важи? Защото там умножението с фиксирано <code>a</code> има десен прилежащ функтор - степенуването <code>(-)^a</code>, функционалният тип от Глава 15. Левите прилежащи функтори запазват колимити, а сумата е колимит, затова <code>a × (b + c)</code> се разпада на <code>(a × b) + (a × c)</code>. Това е първата ви среща с един от най-силните принципи в книгата: прилежащите функтори пренасят конструкциите от едната страна на договора в другата. Пълната история е в бележката за прилежащи функтори, но семето е тук: разпределителността не е аритметична случайност, а следствие от съществуването на функционални типове.</p>
 
-<h2>Празната сума</h2>
-<p>Какво е сумата на нула типа? Тип без стойности - <code>Void</code>. От <code>Void</code> излиза единствена стрелка към всеки тип, защото няма случай, който да трябва да се обработи. Това е началният обект от първата книга, видян от другата страна: той е празното копроизведение, както <code>()</code> е празното произведение. Симетрията е пълна - обърнете всички стрелки и сумите стават произведения.</p>
-<figure class="codeblock"><figcaption><span class="code-label">Пробвайте в GHCi</span></figcaption><pre><code>λ&gt; import Data.Void
-λ&gt; :t absurd
-absurd :: Void -&gt; a</code></pre></figure>
+<h2><strong>Either в дълбочина: бифунктор и монада</strong></h2>
+<p>Глава 11 показа, че сумата е функториална по двете си съставки чрез <code>bimap</code>. В Глава 13 това ще получи име - бифунктор, - а тук ще извадим последствията. Функциите <code>first</code> и <code>second</code> от <code>Data.Bifunctor</code> преобразуват само едната страна, а законите им следват от единствеността: две стрелки от сума, които съвпадат върху инекциите, са равни. Затова не е нужно да проверявате законите на <code>bimap</code> с примери; достатъчно е да ги проверите върху <code>Left</code> и <code>Right</code>, а това е проверка върху инекциите.</p>
+<figure class="codeblock"><figcaption><span class="code-label">Пробвайте в GHCi</span><span>Haskell</span></figcaption><pre><code>λ import Data.Bifunctor (first, second)
+λ first (+1) (Left 41 :: Either Int String)
+Left 42
+λ second length (Right &quot;haskell&quot; :: Either Int String)
+Right 7</code></pre></figure>
+<p>Асиметрията започва, когато фиксирате лявата страна. Типът <code>Either e</code> е функтор по дясната съставка, а с малко повече структура - и монада, както ще видите в Глава 20. Връзката <code>&gt;&gt;=</code> за тази монада е слепване от познатия вид: върху <code>Right x</code> се прилага следващото изчисление, върху <code>Left e</code> грешката се пренася непокътната и следващото изчисление изобщо не се изпълнява. Ето я, написана на ръка. Обърнете внимание: инстанцията <code>Monad (Either e)</code> вече съществува в Prelude, затова тук дефинираме обикновена функция с друго име, а не нова инстанция - дублирана инстанция компилаторът няма да приеме.</p>
+<figure class="codeblock"><figcaption><span class="code-label">Пробвайте в GHCi</span><span>Haskell</span></figcaption><pre><code>λ :{
+bindE :: Either e a -&gt; (a -&gt; Either e b) -&gt; Either e b
+bindE (Left err) _ = Left err
+bindE (Right x)  f = f x
+:}
+λ bindE (Right 20) (\x -&gt; Right (x + 1))
+Right 21
+λ bindE (Left &quot;no&quot;) (\x -&gt; Right (x + 1))
+Left &quot;no&quot;</code></pre></figure>
+<p>Защо лявата страна е фиксирана, а дясната се движи? Защото монадата трябва да каже какво става при верижане: успехът продължава, провалът спира веригата и носи причината със себе си. Ако и двете страни се движеха, нямаше да има определена роля за провала. Бифункторът третира страните равноправно, монадата избира едната за изход. Същият избор стои зад апликативната инстанция от Глава 19, където първата срещана грешка печели и останалите изчисления не се изпълняват. Когато стигнете дотам, спомнете си, че цялата тази механика е единствеността на сумата, приложена към верига от избори.</p>
 
-<h2>Сумата в практиката: грешки с имена</h2>
-<p>Най-честата употреба на сумата в програмите е да се даде име на всеки начин, по който нещо може да се провали. Типът <code>Either String a</code> казва само, че грешката е текст. По-добрият навик е собствен тип-сума за грешките, в който всеки конструктор носи точно данните за своя случай:</p>
-<figure class="codeblock"><figcaption><span class="code-label">Запис</span></figcaption><pre><code>data ParseError
-  = EmptyInput
-  | BadChar Char Int      -- знак и позиция
-  | TooLong Int           -- действителна дължина
-  deriving (Show)
+<h2><strong>Суми с индекси: Sigma, екзистенциални типове и GADT</strong></h2>
+<p>Обикновената сума избира между два типа. Какво става, ако изборът е между много типове, подредени от индекс? Получавате зависима сума, записвана <code>Σ(i : I) F i</code>: стойността ѝ е двойка от индекс <code>i</code> и стойност от типа <code>F i</code>, който зависи от индекса. Обикновената сума е частният случай, в който индексът е <code>Bool</code>, а семейството <code>F</code> праща <code>True</code> в <code>a</code> и <code>False</code> в <code>b</code>. Етикетът <code>Left</code> или <code>Right</code> е точно индексът, а товарът е стойността от избрания тип. Щом видите това, <code>Either</code> престава да е отделна конструкция и става най-малкият пример за общо семейство.</p>
+<figure><svg viewBox="0 0 600 300" width="600" height="300" style="background:transparent;max-width:100%" font-family="Georgia,'Times New Roman',serif" font-style="italic"><defs><marker id="s4k" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="currentColor"/></marker><marker id="s4b" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#6ea8ff"/></marker><marker id="s4r" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#ff7a6e"/></marker></defs>
+<text x="300" y="55" font-size="19" fill="currentColor" text-anchor="middle">Σ<tspan baseline-shift="sub" font-size="14">i : Bool</tspan> F i</text>
+<text x="130" y="240" font-size="19" fill="currentColor" text-anchor="middle">F True = a</text>
+<text x="470" y="240" font-size="19" fill="currentColor" text-anchor="middle">F False = b</text>
+<path d="M250,75 Q150,130 140,205" fill="none" stroke="#6ea8ff" stroke-width="1.1" marker-end="url(#s4b)"/>
+<text x="155" y="130" font-size="16" fill="#6ea8ff" text-anchor="middle">i = True</text>
+<path d="M350,75 Q450,130 460,205" fill="none" stroke="#ff7a6e" stroke-width="1.1" marker-end="url(#s4r)"/>
+<text x="448" y="130" font-size="16" fill="#ff7a6e" text-anchor="middle">i = False</text>
+<text x="300" y="285" font-size="16" fill="currentColor" text-anchor="middle">индексът избира кой тип носи стойността</text>
+</svg></figure>
+<p>В Haskell зависимата сума се появява в две работни форми. Първата е екзистенциалният тип: стойност, чийто точен тип е скрит, но е известно, че поддържа определени операции. Класическият пример е кутия, в която може да стои всичко, което се печата:</p>
+<figure class="codeblock"><figcaption><span class="code-label">Пробвайте в GHCi</span><span>Haskell</span></figcaption><pre><code>λ :set -XGADTs
+λ :{
+data ShowBox where
+  MkBox :: Show a =&gt; a -&gt; ShowBox
+showBox :: ShowBox -&gt; String
+showBox (MkBox x) = show x
+boxes :: [ShowBox]
+boxes = [MkBox (42 :: Int), MkBox True, MkBox &#x27;A&#x27;]
+:}
+λ map showBox boxes
+[&quot;42&quot;,&quot;True&quot;,&quot;&#x27;A&#x27;&quot;]</code></pre></figure>
+<p>Списъкът <code>boxes</code> е хомогенен като списък, но елементите му крият различни типове. Това е сума върху всички типове <code>a</code> с инстанция <code>Show a</code>: индексът е самият скрит тип, а семейството носи стойността заедно с речника на класа. Потребителят на кутията не знае какво има вътре и затова трябва да работи еднакво за всички възможности - точно както при обикновената сума трябваше да обработи двата случая. Разликата е, че тук случаите са безброй и единствената разрешена операция е тази, която индексът гарантира.</p>
+<p>Втората форма е GADT, при който конструкторите уточняват индекса на резултата. Израз, който се оценява до <code>Int</code>, и израз, който се оценява до <code>Bool</code>, са различни типове, а условният израз ги свързва:</p>
+<figure class="codeblock"><figcaption><span class="code-label">Пробвайте в GHCi</span><span>Haskell</span></figcaption><pre><code>λ :{
+data Expr a where
+  LitInt  :: Int -&gt; Expr Int
+  LitBool :: Bool -&gt; Expr Bool
+  If      :: Expr Bool -&gt; Expr a -&gt; Expr a -&gt; Expr a
+eval :: Expr a -&gt; a
+eval (LitInt n)  = n
+eval (LitBool b) = b
+eval (If c x y)  = if eval c then eval x else eval y
+:}
+λ eval (If (LitBool True) (LitInt 1) (LitInt 2))
+1
+λ eval (LitBool False)
+False</code></pre></figure>
+<p>Тук сумата е върху конструкторите, но всеки конструктор фиксира индекса <code>a</code> по свой начин и при разглеждане на случаи компилаторът научава кой е индексът във всеки клон. Затова <code>eval</code> връща точно <code>a</code>, без преобразувания и без частични функции: лошо типизиран израз, като условие от число, изобщо не може да се запише. Това е същата идея като при сумата от Глава 11 - невъзможните състояния стават невъзможни за записване, - но пренесена от стойностите към индексите. Когато по-късно срещнете зависими типове в пълен вид, Sigma-сумата ще е там, където днес стои <code>Either</code>.</p>
 
-describe :: ParseError -&gt; String
-describe EmptyInput     = "празен вход"
-describe (BadChar c i)  = "лош знак " ++ show c ++ " на позиция " ++ show i
-describe (TooLong n)    = "твърде дълго: " ++ show n</code></pre></figure>
-<p>Функцията <code>describe</code> е <code>either</code> за три клона: по една функция за всеки конструктор, слепени от съпоставянето с образец. Ако утре добавите четвърти конструктор, компилаторът ще ви посочи всяко място, където слепването е непълно. Това е универсалното свойство като инструмент за поддръжка: сумата помни всички случаи, за да не ги забравите вие.</p>
-<p>Обратният навик също си струва: когато видите няколко булеви флага, които се изключват взаимно, вероятно гледате сума, маскирана като произведение. Два флага допускат четири комбинации, от които една или две са безсмислени; типът-сума допуска точно смислените. Замяната на невъзможните състояния с невъзможни за записване е най-евтината форма на доказателство в програмирането.</p>
+<h2><strong>Упражнения</strong></h2>
+<div class="exercise"><p><strong>Упражнение 1.</strong> Копроизведението на <code>Z</code> със себе си в групите е свободната група на два генератора. Запишете три различни елемента, които не идват от нито едното копие на <code>Z</code>, и обяснете защо хомоморфизъм от копроизведението към произволна група се определя от образите на двата генератора.</p></div>
+<div class="exercise"><p><strong>Упражнение 2.</strong> Покажете, че в абелевите групи директната сума на <code>G</code> и <code>H</code> изпълнява договора на копроизведението: по дадени хомоморфизми <code>f : G -&gt; K</code> и <code>g : H -&gt; K</code> построете слепването и докажете единствеността му.</p></div>
+<div class="exercise"><p><strong>Упражнение 3.</strong> Две отсечки се залепят в общ край. Опишете резултата като pushout: кои са обектите <code>x</code>, <code>a</code> и <code>b</code>, какви са стрелките и какво пространство се получава? Какво се получава, ако залепите двата края на една отсечка един за друг?</p></div>
+<div class="exercise"><p><strong>Упражнение 4.</strong> Постройте каноничната стрелка <code>(a × b) + (a × c) -&gt; a × (b + c)</code> само от договорите на сумата и произведението, без да разглеждате елементи. Къде точно опитът за обратна стрелка се проваля?</p></div>
+<div class="exercise"><p><strong>Упражнение 5.</strong> С <code>bindE</code> от текста верижете три изчисления върху <code>Either String Int</code>: удвояване, проверка дали резултатът е положителен (иначе <code>Left "negative"</code>) и добавяне на единица. Проследете изпълнението за вход <code>Right 5</code> и за вход, който се проваля на проверката.</p></div>
+<div class="exercise"><p><strong>Упражнение 6.</strong> Дефинирайте екзистенциален тип <code>NumBox</code> за скрита числова стойност, която може да се удвои и покаже. Защо потребителят на кутията не може да събере две кутии с различни скрити типове, дори и двете да са числови?</p></div>
+<div class="exercise"><p><strong>Упражнение 7.</strong> Добавете към <code>Expr</code> конструктор за събиране на два целочислени израза и конструктор за сравнение на два целочислени израза с резултат <code>Bool</code>. Разширете <code>eval</code> и оценете израз, който ползва и двата нови конструктора заедно с <code>If</code>.</p></div>
 
-<div class="exercise"><p><strong>Упражнение 1.</strong> Напишете изоморфизма между <code>Either a b</code> и <code>Either b a</code> и проверете, че двете посоки се унищожават.</p></div>
-<div class="exercise"><p><strong>Упражнение 2.</strong> Покажете, че <code>Either a (Either b c)</code> и <code>Either (Either a b) c</code> са изоморфни. Колко стойности има всеки, ако <code>a</code>, <code>b</code> и <code>c</code> имат съответно 2, 3 и 5?</p></div>
-<div class="exercise"><p><strong>Упражнение 3.</strong> Функцията <code>either id id :: Either a a -&gt; a</code> сгъва два еднакви клона. Намерете стрелка в обратната посока и обяснете защо тя не е обратна на първата.</p></div>
-<div class="exercise"><p><strong>Упражнение 4.</strong> Изразете <code>Maybe (Either a b)</code> като сума от три клона и напишете функцията, която я превръща в <code>Either (Maybe a) b</code>. Има ли обратна?</p></div>
-
-<div class="summary-box"><p><strong>Накратко.</strong> Сумата е определена от това, че две функции от клоновете се слепват в точно една функция от цялото. <code>Either</code> е този договор в Haskell, <code>Maybe a</code> е единица плюс <code>a</code>, <code>Void</code> е празната сума, а произведението се разпределя върху сумата както при числата.</p></div>
+<div class="summary-box"><p><strong>Накратко.</strong> Копроизведението е договор, а не конструкция: в Set е обединение, в групите е свободно произведение, в абелевите групи е директна сума, в наредбата е горна граница. То е универсалният коконус, тоест колимит, а единствеността му доказва изоморфизми и естественост. Pushout-ът го обобщава до залепване по обща част. Разпределителността на произведението върху сумата не следва от договорите сами - при групите се чупи, а в Set и Haskell важи, защото умножението има десен прилежащ функтор. <code>Either</code> е бифунктор с равноправни страни и монада с избрана страна за провал, а зависимата сума Sigma, екзистенциалните типове и GADT са същият избор, но с индекс.</p></div>
 
 <nav class="pager" aria-label="Навигация между страници"><a href="part2-function-types.html"><small>Предишна</small>Функционални типове в дълбочина</a><a class="next" href="part2-products.html"><small>Следваща</small>Типове произведения, моноидални категории и вътрешни моноиди</a></nav>
 </article></main>
