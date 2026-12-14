@@ -100,71 +100,176 @@ html.light .theme-toggle:hover{background:#fdeef6;color:#d63384;border-color:#d6
 <main><article class="reading">
 
 <p class="chapter-kicker">Черната книга - Част II</p><h1>Типове произведения, моноидални категории и вътрешни моноиди</h1>
-<div class="goal-box"><p><strong>Цел.</strong> Да видим произведението като универсално свойство, да обобщим двойката до моноидална категория и да разберем какво е моноид, когато живее вътре в една категория, а не само сред множествата.</p></div>
+<div class="goal-box"><p><strong>Цел.</strong> Глава 12 построи произведението от проекциите и единственото сдвояване. Тук махаме проекциите и гледаме какво остава: тензор с кохерентност, сплитане вместо симетрия, моноиди вътре в чужди категории и цената на копирането.</p></div>
 
-<p>Двойката <code>(a, b)</code> изглежда твърде обикновена, за да крие теория. Но точно обикновените неща в тази книга се оказват врати. Произведението е огледалото на сумата: при сумата стрелките влизат от клоновете, при произведението стрелките излизат към компонентите. Който разбере едното, е разбрал и другото - стига да обърне всички стрелки.</p>
+<p>Ако не сте чели Глава 12, върнете се. Там двойката <code>(a, b)</code> беше определена чрез договора: стрелките към нея са точно двойки стрелки към съставките, а <code>fst</code> и <code>snd</code> изваждат съставките обратно. Същата глава назова и по-общата операция <code>⊗</code>, но само я назова. Тази бележка е продължението: какво се случва, когато операцията за сдвояване съществува, а изваждането - не. Отговорът се оказва цяла география, в която Haskell живее в един уютен, но не единствен квартал.</p>
 
-<h2>Произведението като договор</h2>
-<p>Типът <code>(a, b)</code> идва с две проекции, <code>fst</code> и <code>snd</code>. Договорът е: ако имате обект <code>c</code> и две стрелки <code>f :: c -&gt; a</code> и <code>g :: c -&gt; b</code>, съществува точно една стрелка <code>c -&gt; (a, b)</code>, която след проекциите дава обратно <code>f</code> и <code>g</code>. Тази стрелка сдвоява резултатите.</p>
-<figure class="codeblock"><figcaption><span class="code-label">Запис</span></figcaption><pre><code>pair :: (c -&gt; a) -&gt; (c -&gt; b) -&gt; c -&gt; (a, b)
-pair f g x = (f x, g x)
+<h2><strong>Тензорът: сдвояване без изваждане</strong></h2>
+<p>Моноидална категория е категория с операция <code>⊗</code> върху обекти, единичен обект <code>I</code> и изоморфизми за пренареждане на скобите и премахване на единицата. Операцията трябва да работи и върху стрелки: от <code>f :: a -&gt; a'</code> и <code>g :: b -&gt; b'</code> се получава <code>f ⊗ g :: a ⊗ b -&gt; a' ⊗ b'</code>. С други думи, <code>⊗</code> е бифунктор - функтор от два аргумента, в смисъла на Глава 13. От бифункторността идва законът за размяна на реда:</p>
+<figure class="codeblock"><figcaption><span class="code-label">Запис</span></figcaption><pre><code>(f' ⊗ g') ∘ (f ⊗ g) = (f' ∘ f) ⊗ (g' ∘ g)
+id ⊗ id = id</code></pre></figure>
+<p>Четете го така: композицията е последователна работа, тензорът е паралелна. Две независими стъпки могат да се изпълнят в който и да е ред, резултатът е същият. В Haskell за двойките паралелното действие е операторът <code>***</code> от <code>Control.Arrow</code>, който Глава 12 срещна като функториалност <code>f × g</code>:</p>
+<figure class="codeblock"><figcaption><span class="code-label">Пробвайте в GHCi</span><span>Haskell</span></figcaption><pre><code>λ import Control.Arrow ((***))
+λ ((+1) *** (*2)) (3, 4)
+(4,8)
+λ (((+1) . (*2)) *** ((*3) . (+10))) (3, 4)
+(7,42)
+λ (((+1) *** (*3)) . ((*2) *** (+10))) (3, 4)
+(7,42)</code></pre></figure>
+<p>Последните два реда са законът за размяна в действие. Но забележете какво липсва в общия тензор: няма <code>fst</code>, няма <code>snd</code>, няма начин от <code>a ⊗ b</code> да извадите само <code>a</code>. Тензорът помни, че две неща са сложени заедно, но не обещава да ги върне поотделно. Произведението от Глава 12 е тензор с допълнителен договор за изваждане и точно този договор го прави специално.</p>
+<p>Една категория може да носи няколко моноидални структури наведнъж. Типовете носят произведението с единица <code>()</code> и сумата от Глава 11 с единица <code>Void</code>. Векторните пространства носят пряката сума и тензорното произведение - две различни сдвоявания с различни единици. Ендофункторите носят композицията, за която ще стане дума по-долу. Когато някой каже „моноидална категория“, винаги питайте: с кой тензор?</p>
 
--- fst . pair f g = f
--- snd . pair f g = g</code></pre></figure>
-<p>Единствеността отново казва, че двойката не помни нищо излишно: тя е точно двете си компоненти. Затова всяка функция към двойка е същото като две функции към компонентите. Когато пишете код, това означава, че можете да мислите компонентите поотделно и да ги съберете в края, без да губите нищо.</p>
+<h2><strong>Асоциатор, унитори и кохерентност</strong></h2>
+<p>При числата <code>(x + y) + z = x + (y + z)</code> е равенство. При типовете <code>((a, b), c)</code> и <code>(a, (b, c))</code> са различни типове, свързани с изоморфизъм. Затова моноидалната категория не иска равенства, а избрани изоморфизми: асоциатор <code>α :: (a ⊗ b) ⊗ c -&gt; a ⊗ (b ⊗ c)</code>, ляв унитор <code>λ :: I ⊗ a -&gt; a</code> и десен унитор <code>ρ :: a ⊗ I -&gt; a</code>. Те трябва да са естествени - да се разбират със стрелките, както Глава 14 ще формулира - и да удовлетворяват две условия. Първото е петоъгълникът: при четири обекта двата пътя за преместване на скобите съвпадат.</p>
+<figure><svg viewBox="0 0 660 350" width="660" height="350" style="background:transparent;max-width:100%" font-family="Georgia,'Times New Roman',serif" font-style="italic"><defs><marker id="ppb" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#6ea8ff"/></marker><marker id="ppr" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#ff7a6e"/></marker></defs>
+<text x="330" y="42" font-size="19" fill="currentColor" text-anchor="middle">((a⊗b)⊗c)⊗d</text>
+<text x="545" y="145" font-size="19" fill="currentColor" text-anchor="middle">(a⊗b)⊗(c⊗d)</text>
+<text x="450" y="318" font-size="19" fill="currentColor" text-anchor="middle">a⊗(b⊗(c⊗d))</text>
+<text x="185" y="318" font-size="19" fill="currentColor" text-anchor="middle">a⊗((b⊗c)⊗d)</text>
+<text x="115" y="145" font-size="19" fill="currentColor" text-anchor="middle">(a⊗(b⊗c))⊗d</text>
+<line x1="405" y1="52" x2="478" y2="122" stroke="#6ea8ff" stroke-width="1.1" marker-end="url(#ppb)"/>
+<text x="478" y="72" font-size="17" fill="#6ea8ff" text-anchor="middle">α</text>
+<line x1="540" y1="165" x2="492" y2="285" stroke="#6ea8ff" stroke-width="1.1" marker-end="url(#ppb)"/>
+<text x="548" y="232" font-size="17" fill="#6ea8ff" text-anchor="middle">α</text>
+<line x1="252" y1="52" x2="168" y2="122" stroke="#ff7a6e" stroke-width="1.1" marker-end="url(#ppr)"/>
+<text x="182" y="72" font-size="17" fill="#ff7a6e" text-anchor="middle">α⊗id</text>
+<line x1="118" y1="165" x2="158" y2="285" stroke="#ff7a6e" stroke-width="1.1" marker-end="url(#ppr)"/>
+<text x="104" y="232" font-size="17" fill="#ff7a6e" text-anchor="middle">α</text>
+<line x1="262" y1="310" x2="368" y2="310" stroke="#ff7a6e" stroke-width="1.1" marker-end="url(#ppr)"/>
+<text x="315" y="298" font-size="17" fill="#ff7a6e" text-anchor="middle">id⊗α</text>
+</svg><figcaption>Петоъгълникът: синият път от две стъпки и червеният от три водят до една и съща стрелка.</figcaption></figure>
+<p>Второто условие е триъгълникът: премахването на единицата от средата не зависи от това дали първо премествате скобите.</p>
+<figure><svg viewBox="0 0 620 250" width="620" height="250" style="background:transparent;max-width:100%" font-family="Georgia,'Times New Roman',serif" font-style="italic"><defs><marker id="ptk" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="currentColor"/></marker><marker id="ptb" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#6ea8ff"/></marker><marker id="ptr" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#ff7a6e"/></marker></defs>
+<text x="130" y="50" font-size="20" fill="currentColor" text-anchor="middle">(a⊗I)⊗b</text>
+<text x="490" y="50" font-size="20" fill="currentColor" text-anchor="middle">a⊗(I⊗b)</text>
+<text x="310" y="215" font-size="20" fill="currentColor" text-anchor="middle">a⊗b</text>
+<line x1="195" y1="44" x2="418" y2="44" stroke="currentColor" stroke-width="1.1" marker-end="url(#ptk)"/>
+<text x="310" y="32" font-size="18" fill="currentColor" text-anchor="middle">α</text>
+<line x1="165" y1="66" x2="278" y2="188" stroke="#6ea8ff" stroke-width="1.1" marker-end="url(#ptb)"/>
+<text x="185" y="140" font-size="18" fill="#6ea8ff" text-anchor="middle">ρ⊗id</text>
+<line x1="455" y1="66" x2="345" y2="188" stroke="#ff7a6e" stroke-width="1.1" marker-end="url(#ptr)"/>
+<text x="442" y="140" font-size="18" fill="#ff7a6e" text-anchor="middle">id⊗λ</text>
+</svg><figcaption>Триъгълникът: единицата изчезва еднакво, независимо от скобите.</figcaption></figure>
+<p>Защо стигат само тези две условия? Това е теоремата за кохерентност на Маклейн: ако петоъгълникът и триъгълникът са изпълнени, всяка диаграма, построена само от асоциатори и унитори, комутира. При пет, шест, сто обекта всички начини да преместите скобите дават една и съща стрелка, затова скобите могат да се изпускат от записа, както при числата. Още по-силно: всяка моноидална категория е еквивалентна на строга, в която асоциаторът и униторите са тъждествени стрелки. Скобите са счетоводство, не същност - но счетоводството трябва да е вярно, преди да го изхвърлите.</p>
+<figure class="codeblock"><figcaption><span class="code-label">Пробвайте в GHCi</span><span>Haskell</span></figcaption><pre><code>λ let assoc ((x, y), z) = (x, (y, z))
+λ assoc ((1, 2), 3)
+(1,(2,3))
+λ let leftUnit ((), x) = x
+λ leftUnit ((), 'A')
+'A'</code></pre></figure>
+<p>В Haskell асоциаторът и униторите са обикновени функции и петоъгълникът се проверява по случаи: двете страни само прегрупират една и съща четворка. При общ тензор няма „по случаи“ - затова условията се искат като аксиоми.</p>
 
-<figure class="codeblock"><figcaption><span class="code-label">Схема</span></figcaption><pre><code>              pair f g
-        c ------------&gt; a x b
-        | \             /   \
-        |  \       fst /     \ snd
-        f   g         v       v
-        v    \------&gt; a       b</code></pre></figure>
+<h2><strong>Симетрия и сплитане: когато редът помни</strong></h2>
+<p>Произведението е комутативно с точност до изоморфизъм: <code>swap :: (a, b) -&gt; (b, a)</code>. Общият тензор не е длъжен да бъде. Ако има семейство изоморфизми <code>c :: a ⊗ b -&gt; b ⊗ a</code>, естествени и съгласувани с асоциатора чрез шестоъгълник, категорията се нарича сплетена (braided). Ако освен това размяната, приложена два пъти, е тъждество, категорията е симетрична. Разликата се вижда най-добре с нишки: симетрията е кръстосване, което се разплита само, а сплитането помни кой е минал отгоре.</p>
+<figure><svg viewBox="0 0 620 260" width="620" height="260" style="background:transparent;max-width:100%" font-family="Georgia,'Times New Roman',serif" font-style="italic"><defs><marker id="pbb" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#6ea8ff"/></marker><marker id="pbr" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#ff7a6e"/></marker></defs>
+<text x="120" y="34" font-size="19" fill="#6ea8ff" text-anchor="middle">a</text>
+<text x="220" y="34" font-size="19" fill="#ff7a6e" text-anchor="middle">b</text>
+<path d="M120,48 C120,120 220,120 220,196" fill="none" stroke="#6ea8ff" stroke-width="1.1" marker-end="url(#pbb)"/>
+<path d="M220,48 C220,120 120,120 120,196" fill="none" stroke="#ff7a6e" stroke-width="1.1" marker-end="url(#pbr)"/>
+<text x="220" y="228" font-size="19" fill="#6ea8ff" text-anchor="middle">a</text>
+<text x="120" y="228" font-size="19" fill="#ff7a6e" text-anchor="middle">b</text>
+<text x="170" y="252" font-size="16" fill="currentColor" text-anchor="middle">c : a⊗b → b⊗a</text>
+<text x="400" y="34" font-size="19" fill="#6ea8ff" text-anchor="middle">a</text>
+<text x="500" y="34" font-size="19" fill="#ff7a6e" text-anchor="middle">b</text>
+<path d="M400,48 C400,90 500,90 500,122 C500,155 400,155 400,196" fill="none" stroke="#6ea8ff" stroke-width="1.1" marker-end="url(#pbb)"/>
+<path d="M500,48 C500,90 400,90 400,122 C400,155 500,155 500,196" fill="none" stroke="#ff7a6e" stroke-width="1.1" marker-end="url(#pbr)"/>
+<text x="400" y="228" font-size="19" fill="#6ea8ff" text-anchor="middle">a</text>
+<text x="500" y="228" font-size="19" fill="#ff7a6e" text-anchor="middle">b</text>
+<text x="450" y="252" font-size="16" fill="currentColor" text-anchor="middle">двойна размяна</text>
+</svg><figcaption>Вляво една размяна, вдясно две. При симетрия дясната картина е тъждество, при сплитане - не непременно.</figcaption></figure>
+<p>В симетрична категория двойната размяна изчезва и редът на съставките е само етикет. В сплетена категория двойната размяна е нова стрелка и категориите от този вид описват възли, плитки и квантови системи, където пътят на размяната има значение. Шестоъгълникът е условието, което казва, че размяната на <code>a</code> с <code>b ⊗ c</code> може да се направи на две стъпки - първо с <code>b</code>, после с <code>c</code> - със същия резултат. От него следва уравнението на Янг-Бакстър, познатата връзка между три размени. За Haskell изводът е скромен, но важен: <code>swap</code> е симетрия, а не закон на природата. При тензора на ендофункторите, например, размяна изобщо няма, защото композицията на функтори не е комутативна.</p>
 
-<h2>От двойка към тензор</h2>
-<p>Сега обобщаваме. Моноидална категория е категория с начин да слагаме два обекта един до друг, записван <code>a ⊗ b</code>, с единичен обект <code>I</code> и с изоморфизми, които казват, че скобите и единицата не пречат:</p>
-<figure class="codeblock"><figcaption><span class="code-label">Запис</span></figcaption><pre><code>(a ⊗ b) ⊗ c  ≅  a ⊗ (b ⊗ c)     -- асоциатор
-I ⊗ a        ≅  a                -- лява единица
-a ⊗ I        ≅  a                -- дясна единица</code></pre></figure>
-<p>В категорията на типовете тензорът е обикновената двойка, а единицата е <code>()</code>. Но тензорът не е длъжен да бъде произведение. При векторните пространства тензорното произведение е съвсем друга конструкция, а при категориите на стрелките - например при ендофункторите - тензорът е композицията. Общото е само формата: сдвояване, единица и разумни закони за пренареждане на скобите.</p>
-<p>Защо ни е това обобщение? Защото много конструкции се повтарят при всеки тензор. Ако докажете нещо само от законите на моноидалната категория, то важи за двойки, за тензори на вектори и за композиция на функтори наведнъж. Това е печалбата от абстракцията: едно доказателство, много светове.</p>
+<h2><strong>Вътрешни моноиди и аргументът на Екман-Хилтън</strong></h2>
+<p>Глава 12 записа моноида вътре в категорията: обект <code>m</code> със стрелки <code>μ :: m ⊗ m -&gt; m</code> и <code>η :: I -&gt; m</code>, подчинени на асоциативност и двете единици, формулирани в пакет, без елементи. Сега сменете категорията и вижте колко различни неща носи същата дефиниция. В типовете с произведение това е обикновеният моноид - списъци със слепване, числа със събиране, както в Глава 17. Във векторните пространства с тензорно произведение вътрешният моноид е асоциативна алгебра: умножението е билинейно, единицата избира единичния елемент, а законите са тези на алгебрата. В категорията на категориите с произведение вътрешният моноид е строга моноидална категория: умножението е самият тензор. Една дефиниция, три свята.</p>
+<figure><svg viewBox="0 0 620 300" width="620" height="300" style="background:transparent;max-width:100%" font-family="Georgia,'Times New Roman',serif" font-style="italic"><defs><marker id="pmk" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="currentColor"/></marker><marker id="pmb" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#6ea8ff"/></marker><marker id="pmr" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#ff7a6e"/></marker></defs>
+<text x="150" y="48" font-size="20" fill="currentColor" text-anchor="middle">(m⊗m)⊗m</text>
+<text x="470" y="48" font-size="20" fill="currentColor" text-anchor="middle">m⊗(m⊗m)</text>
+<text x="150" y="172" font-size="20" fill="currentColor" text-anchor="middle">m⊗m</text>
+<text x="470" y="172" font-size="20" fill="currentColor" text-anchor="middle">m⊗m</text>
+<text x="310" y="282" font-size="20" fill="currentColor" text-anchor="middle">m</text>
+<line x1="222" y1="42" x2="392" y2="42" stroke="#6ea8ff" stroke-width="1.1" marker-end="url(#pmb)"/>
+<text x="310" y="30" font-size="18" fill="#6ea8ff" text-anchor="middle">α</text>
+<line x1="150" y1="64" x2="150" y2="140" stroke="currentColor" stroke-width="1.1" marker-end="url(#pmk)"/>
+<text x="112" y="108" font-size="18" fill="currentColor" text-anchor="middle">μ⊗id</text>
+<line x1="470" y1="64" x2="470" y2="140" stroke="currentColor" stroke-width="1.1" marker-end="url(#pmk)"/>
+<text x="510" y="108" font-size="18" fill="currentColor" text-anchor="middle">id⊗μ</text>
+<line x1="180" y1="186" x2="292" y2="252" stroke="#ff7a6e" stroke-width="1.1" marker-end="url(#pmr)"/>
+<text x="205" y="238" font-size="18" fill="#ff7a6e" text-anchor="middle">μ</text>
+<line x1="440" y1="186" x2="330" y2="252" stroke="#ff7a6e" stroke-width="1.1" marker-end="url(#pmr)"/>
+<text x="420" y="238" font-size="18" fill="#ff7a6e" text-anchor="middle">μ</text>
+</svg><figcaption>Асоциативността на вътрешния моноид: двете групирания на тройното умножение съвпадат след асоциатора.</figcaption></figure>
+<p>Стрелките между вътрешни моноиди, които пазят умножението и единицата, се наричат хомоморфизми и образуват собствена категория <code>Mon(C)</code>. А сега един класически трик. Да предположим, че едно множество носи две моноидни операции, <code>*</code> и <code>∘</code>, с една и съща единица <code>e</code>, и те се разбират помежду си чрез закона за размяна: <code>(a * b) ∘ (c * d) = (a ∘ c) * (b ∘ d)</code>. Тогава операциите съвпадат и са комутативни. Това е аргументът на Екман-Хилтън и доказателството е две реда:</p>
+<figure class="codeblock"><figcaption><span class="code-label">Запис</span></figcaption><pre><code>a ∘ b = (a * e) ∘ (e * b) = (a ∘ e) * (e ∘ b) = a * b
+a ∘ b = (e * a) ∘ (b * e) = (e ∘ b) * (a ∘ e) = b * a</code></pre></figure>
+<p>Къде се срещат две съгласувани операции? Моноид вътре в категорията на моноидите: умножението му трябва да е хомоморфизъм спрямо точковото умножение, което е точно законът за размяна. Изводът е, че моноид в моноидите е комутативен моноид. Същият аргумент показва, че ендострелките на единичния обект <code>I</code> във всяка моноидална категория образуват комутативен моноид: композицията и тензорът са двете операции. Комутативността понякога не се иска - тя се налага сама.</p>
 
-<h2>Моноид вътре в категорията</h2>
-<p>Моноидът от първата книга беше множество с операция и неутрален елемент. Сега заменете множеството с обект <code>m</code> в моноидална категория, операцията - със стрелка <code>mu :: m ⊗ m -&gt; m</code>, а неутралния елемент - със стрелка <code>eta :: I -&gt; m</code>. Законите са същите, само че записани като равенства на стрелки: асоциативност и неутралност отляво и отдясно.</p>
-<figure class="codeblock"><figcaption><span class="code-label">Запис</span></figcaption><pre><code>class Monoid m where
-  mempty :: m
-  mappend :: m -&gt; m -&gt; m
-  -- mappend mempty x = x
-  -- mappend x mempty = x
-  -- mappend (mappend x y) z = mappend x (mappend y z)</code></pre></figure>
-<p>В типовете това е точно класът <code>Monoid</code>: <code>eta</code> избира <code>mempty</code>, а <code>mu</code> е <code>uncurry mappend</code>. Но същата дефиниция в категорията на ендофункторите, където тензорът е композиция, дава моноид, чиято операция е композиране на функтори, а единицата е тъждественият функтор. Такъв моноид с още две стрелки - единица и умножение, съвместими по определен начин - е точно монада. Изречението „монадата е моноид в категорията на ендофункторите“ престава да бъде шега и става буквална дефиниция.</p>
+<h2><strong>Моноиди при функторите: откъде идва монадата</strong></h2>
+<p>Категорията на функторите от Глава 13 и Глава 14 носи произведение по точки: <code>(F × G) a = (F a, G a)</code>. Моноид в нея е функтор с точково умножение и единица. Но по-интересната моноидална структура е при ендофункторите: тензорът е композицията <code>F ∘ G</code>, единицата е тъждественият функтор, а асоциаторът и униторите са тъждествени, защото композицията на функтори е строго асоциативна. Това е строга моноидална категория, но не симетрична.</p>
+<p>Вътрешен моноид в нея е ендофунктор <code>T</code> със стрелки <code>μ :: T ∘ T -&gt; T</code> и <code>η :: Id -&gt; T</code>. Стрелките тук са естествени трансформации от Глава 14, затова по точки <code>μ</code> е семейство <code>join :: T (T a) -&gt; T a</code>, а <code>η</code> е семейство <code>pure :: a -&gt; T a</code>. Законите на моноида стават точно законите на монадата от Глава 20. Изречението „монадата е моноид в категорията на ендофункторите“ е буквално вярно и сега можете да го прочетете дума по дума. Глава 21 ще го свърже със спрегнатостите, а дуалната картина - комоноид при ендофункторите, със стрелки <code>δ :: W -&gt; W ∘ W</code> и <code>ε :: W -&gt; Id</code> - дава комонадата, за която е предвидена Глава 22.</p>
+<figure class="codeblock"><figcaption><span class="code-label">Пробвайте в GHCi</span><span>Haskell</span></figcaption><pre><code>λ import Control.Monad (join)
+λ join [[1, 2], [3]]
+[1,2,3]
+λ join (Just (Just 3))
+Just 3
+λ pure 3 :: [Int]
+[3]
+λ import Data.Monoid (Endo(..), appEndo)
+λ appEndo (Endo (+1) &lt;&gt; Endo (*2)) 3
+7</code></pre></figure>
+<p>Последният пример е съседният моноид: ендофункциите на един тип с композиция, опаковани в <code>Endo</code>. Класовете <code>Semigroup</code> и <code>Monoid</code> вече съществуват в стандартната библиотека - не ги дефинирайте наново, иначе инстанциите ще се дублират. Същото важи и за апликативните функтори от Глава 19: те са лакс моноидални функтори спрямо произведението, тоест функтори, които уважават сдвояването до стрелка <code>(F a, F b) -&gt; F (a, b)</code>. Моноидалният език не е украса върху Глави 19 и 20 - той е граматиката им.</p>
 
-<h2>Когато тензорът е произведение: диагонал и изтриване</h2>
-<p>Произведението има две допълнителни стрелки, които общият тензор няма: диагоналът <code>dup x = (x, x)</code>, който копира, и изтриването <code>drop x = ()</code>, което забравя. Те правят всеки обект в моноид по един каноничен начин? Не съвсем - копирането не е операция от типа <code>m ⊗ m -&gt; m</code>. Но те обясняват защо в програмирането можем да използваме една променлива два пъти или нито веднъж, докато при други тензори това е забранено. Линейната логика и квантовите категории започват точно от отказването от копиране и изтриване.</p>
-<figure class="codeblock"><figcaption><span class="code-label">Пробвайте в GHCi</span></figcaption><pre><code>λ&gt; let dup x = (x, x)
-λ&gt; dup "хаскел"
-("хаскел","хаскел")
-λ&gt; fst (dup 7) + snd (dup 7)
-14</code></pre></figure>
+<h2><strong>Декартови срещу недекартови: цената на копирането</strong></h2>
+<p>Какво точно добавя произведението към тензора? Две стрелки за всеки обект: диагонал <code>Δ :: a -&gt; a × a</code>, който копира, и изтриване <code>! :: a -&gt; 1</code>, което забравя. Заедно те правят всеки обект в комоноид - дуалното на моноида, със стрелки в обратна посока. Теоремата на Фокс казва, че симетрична моноидална категория е картезианска точно когато всеки обект носи такава структура на копиране и изтриване и всяка стрелка я уважава. В Haskell това е невидимо: използвате променлива два пъти или нито веднъж, без да питате никого.</p>
+<figure class="codeblock"><figcaption><span class="code-label">Пробвайте в GHCi</span><span>Haskell</span></figcaption><pre><code>λ let dup x = (x, x)
+λ dup 7
+(7,7)
+λ let dropIt _ = ()
+λ dropIt 7
+()</code></pre></figure>
+<p>При тензорното произведение на векторни пространства копиране няма. Размерността на произведението на пространствата е сбор на размерностите, а на тензора - произведение, и елемент като <code>e1 ⊗ f1 + e2 ⊗ f2</code> не е двойка от нищо: съставките са сплетени и не се изваждат поотделно. Линейната логика тръгва оттук: тя разделя сдвояването на мултипликативно <code>⊗</code>, при което ресурсът се използва точно веднъж, и адитивно, при което се избира една съставка, а копирането и изтриването се връщат само под специален знак <code>!</code>. Haskell има свое ехо на тази идея в линейните типове със стрелката <code>a %1 -&gt; b</code>, която обещава аргументът да се използва точно веднъж. Когато копирането е безплатно, сте в картезиански свят; когато струва, сте в линеен.</p>
 
-<h2>Сметка с броене</h2>
-<p>Ако <code>a</code> има <code>m</code> стойности, а <code>b</code> има <code>n</code>, двойката има <code>m * n</code> - затова е произведение. Типът <code>(Bool, Bool)</code> има четири стойности, <code>((), a)</code> има колкото <code>a</code>, а <code>(Void, a)</code> няма нито една. Тези сметки са бърз тест за изоморфизми: ако броевете не съвпадат, изоморфизъм няма, колкото и убедително да звучи аргументът.</p>
+<h2><strong>Произведения в други категории: конуси и лимити</strong></h2>
+<p>Договорът от Глава 12 не споменава типове. Той казва: обект <code>a × b</code> с проекции, през който всяка двойка стрелки от общ източник минава по единствен начин. Такъв източник с двете си стрелки се нарича конус, а произведението е най-добрият конус - лимитът на диаграмата от два обекта без стрелки между тях. Терминалният обект е празното произведение: лимит на празната диаграма, конус без крака.</p>
+<figure><svg viewBox="0 0 620 320" width="620" height="320" style="background:transparent;max-width:100%" font-family="Georgia,'Times New Roman',serif" font-style="italic"><defs><marker id="pck" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="currentColor"/></marker><marker id="pcb" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#6ea8ff"/></marker><marker id="pcr" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#ff7a6e"/></marker></defs>
+<text x="310" y="46" font-size="20" fill="currentColor" text-anchor="middle">c</text>
+<text x="310" y="178" font-size="20" fill="currentColor" text-anchor="middle">a×b</text>
+<text x="110" y="288" font-size="20" fill="currentColor" text-anchor="middle">a</text>
+<text x="510" y="288" font-size="20" fill="currentColor" text-anchor="middle">b</text>
+<line x1="310" y1="60" x2="310" y2="148" stroke="#ff7a6e" stroke-width="1.1" stroke-dasharray="5 4" marker-end="url(#pcr)"/>
+<text x="338" y="112" font-size="18" fill="#ff7a6e" text-anchor="middle">⟨f, g⟩</text>
+<path d="M282,52 Q140,120 122,258" fill="none" stroke="#6ea8ff" stroke-width="1.1" marker-end="url(#pcb)"/>
+<text x="150" y="132" font-size="18" fill="#6ea8ff" text-anchor="middle">f</text>
+<path d="M338,52 Q480,120 498,258" fill="none" stroke="#6ea8ff" stroke-width="1.1" marker-end="url(#pcb)"/>
+<text x="472" y="132" font-size="18" fill="#6ea8ff" text-anchor="middle">g</text>
+<line x1="272" y1="192" x2="140" y2="262" stroke="currentColor" stroke-width="1.1" marker-end="url(#pck)"/>
+<text x="182" y="216" font-size="17" fill="currentColor" text-anchor="middle">π₁</text>
+<line x1="348" y1="192" x2="480" y2="262" stroke="currentColor" stroke-width="1.1" marker-end="url(#pck)"/>
+<text x="440" y="216" font-size="17" fill="currentColor" text-anchor="middle">π₂</text>
+</svg><figcaption>Конусът (c, f, g) и единствената посредничеща стрелка към произведението.</figcaption></figure>
+<p>Същият договор, прочетен в други категории, дава познати неща с други имена. При частично наредените множества произведението е най-голямата долна граница: <code>a ∧ b</code> е най-големият елемент под двата, както конюнкцията в логиката. При групите това е прякото произведение с покомпонентна операция, при топологичните пространства - произведението с продуктова топология, при категориите - категорията от двойки обекти и двойки стрелки. При векторните пространства крайното произведение съвпада с пряката сума, но безкрайното се различава: произведението допуска безкрайно много ненулеви съставки, сумата - само крайно много. Лимитът е общото име на тази идея, а произведението е най-простият му случай; изравнител и издърпване (pullback) са следващите, където диаграмата вече има стрелки и конусът трябва да ги уважава.</p>
 
-<h2>Произведения с имена: записи</h2>
-<p>Голата двойка забравя какво означават компонентите ѝ. Записът е произведение, чиито проекции имат имена, и това е цялата разлика:</p>
-<figure class="codeblock"><figcaption><span class="code-label">Запис</span></figcaption><pre><code>data Point = Point { px :: Double, py :: Double }
+<h2><strong>Разпределителност от страната на произведението</strong></h2>
+<p>Глава 11 срещна разпределителността при сумите. От страната на произведението тя гласи <code>a × (b + c) ≅ (a × b) + (a × c)</code>: двойка, чиято втора съставка е избор, е избор между двойки. В Haskell двете посоки са обикновени функции:</p>
+<figure class="codeblock"><figcaption><span class="code-label">Пробвайте в GHCi</span><span>Haskell</span></figcaption><pre><code>λ let dist (x, Left y) = Left (x, y); dist (x, Right z) = Right (x, z)
+λ dist (3, Left 'A')
+Left (3,'A')
+λ let undist (Left (x, y)) = (x, Left y); undist (Right (x, z)) = (x, Right z)
+λ undist (Right (3, 'B'))
+(3,Right 'B')</code></pre></figure>
+<p>Но внимавайте коя посока е безплатна. Стрелката от сумата на произведения към произведението се строи само от универсалните свойства на сумата и произведението, затова съществува във всяка бикартезианска категория. Обратната иска да надникнете в избора вътре в двойката и да разцепите света на два случая - това е работа за експоненциала от Глава 15: в картезиански затворена категория <code>a × -</code> е ляв спрегнат на <code>(-)^a</code> и затова пази суми. Дуалната разпределителност пък е просто невярна: <code>a + (b × c)</code> и <code>(a + b) × (a + c)</code> при <code>a = b = c = 1</code> имат съответно 2 и 4 елемента, както броенето от Глава 12 веднага показва. Произведението се разпределя върху сумата, сумата върху произведението - не. Аритметиката на типовете прилича на училищната, но не е тя.</p>
 
-shift :: Double -&gt; Point -&gt; Point
-shift d p = p { px = px p + d }</code></pre></figure>
-<p>Проекциите <code>px</code> и <code>py</code> са двете стрелки от произведението, а конструкторът <code>Point</code> е сдвояването. Универсалното свойство казва, че функция към <code>Point</code> е същото като две функции към координатите - точно това прави записът, когато попълвате полетата поотделно. Имената не променят математиката, но променят четимостта, а при три и повече компоненти това е разликата между код и загадка.</p>
-<p>Същата гледна точка обяснява и защо големите записи с много полета често са признак за липсваща структура: произведението от десет компонента е тензор, който никой не е кръстил. Ако част от полетата винаги пътуват заедно, те вероятно са собствен обект и произведението трябва да се прегрупира чрез асоциатора - не като формалност, а като име за групата.</p>
+<h2><strong>Упражнения</strong></h2>
+<div class="exercise"><p><strong>Упражнение 1.</strong> Запишете естествеността на асоциатора за двойки като равенство на функции с <code>f</code>, <code>g</code>, <code>h</code> и <code>***</code> и го проверете върху конкретна тройка числа в GHCi.</p></div>
+<div class="exercise"><p><strong>Упражнение 2.</strong> Напишете двата унитора и техните обратни функции за двойки с <code>()</code> и проверете триъгълника върху стойност от тип <code>((Int, ()), Char)</code>.</p></div>
+<div class="exercise"><p><strong>Упражнение 3.</strong> Ендофункторите <code>F a = Either () a</code> и <code>G a = (Bool, a)</code> не се разменят. Пребройте елементите на <code>F (G ())</code> и <code>G (F ())</code> и обяснете защо изоморфизъм между композицията в двете посоки няма.</p></div>
+<div class="exercise"><p><strong>Упражнение 4.</strong> Довършете аргумента на Екман-Хилтън: покажете, че ако <code>*</code> и <code>∘</code> имат една единица и закона за размяна, то <code>a * b = b * a</code>. Къде точно се използва, че единиците съвпадат?</p></div>
+<div class="exercise"><p><strong>Упражнение 5.</strong> Матриците 2×2 са вътрешен моноид във векторните пространства. Кои са <code>μ</code> и <code>η</code> като линейни изображения и защо умножението на матрици е билинейно?</p></div>
+<div class="exercise"><p><strong>Упражнение 6.</strong> Покажете, че изображението <code>v ↦ v ⊗ v</code> не е линейно: сравнете <code>(v + w) ⊗ (v + w)</code> с <code>v ⊗ v + w ⊗ w</code>. Защо това забранява диагонал при тензора?</p></div>
+<div class="exercise"><p><strong>Упражнение 7.</strong> Докажете по случаи, че <code>dist</code> и <code>undist</code> от текста са взаимно обратни. После пребройте елементите на двете страни на дуалната разпределителност при размери 2, 3 и 5.</p></div>
+<div class="exercise"><p><strong>Упражнение 8.</strong> При частично наредено множество покажете, че най-голямата долна граница удовлетворява договора за произведение. Кой е терминалният обект там и какво е празното произведение?</p></div>
 
-<p>И накрая, една проверка за разбиране: произведението и сумата са дуални, затова всяка теорема за едното има огледална теорема за другото. Дистрибутивността на произведението върху сумата, която видяхме при сумите, в огледалото става твърдение за експоненциала и сумата - и наистина, функция от сума е двойка функции. Който се научи да обръща стрелките наум, получава половината теория безплатно.</p>
-<div class="exercise"><p><strong>Упражнение 1.</strong> Напишете изоморфизмите <code>(a, b) ≅ (b, a)</code> и <code>(a, (b, c)) ≅ ((a, b), c)</code> и проверете броенето при размери 2, 3 и 5.</p></div>
-<div class="exercise"><p><strong>Упражнение 2.</strong> Покажете, че функция <code>c -&gt; (a, b)</code> е същото като двойка функции <code>(c -&gt; a, c -&gt; b)</code>, като напишете двете посоки.</p></div>
-<div class="exercise"><p><strong>Упражнение 3.</strong> За моноида на списъците запишете <code>eta</code> и <code>mu</code> като стрелки <code>() -&gt; [a]</code> и <code>([a], [a]) -&gt; [a]</code> и проверете трите закона върху пример.</p></div>
-<div class="exercise"><p><strong>Упражнение 4.</strong> Диагоналът и изтриването правят ли всеки тип в комоноид? Формулирайте законите по аналогия и ги проверете за <code>dup</code> и <code>drop</code>.</p></div>
+<div class="summary-box"><p><strong>Накратко.</strong> Тензорът е сдвояване без изваждане: бифунктор с асоциатор и унитори, чиято кохерентност гарантира теоремата на Маклейн. Размяната може да е симетрия или само сплитане. Вътрешният моноид сменя смисъла си със смяната на категорията - алгебра при векторите, монада при ендофункторите, комутативен моноид при моноидите. А произведението от Глава 12 е тензорът, който позволява копиране и изтриване, и най-простият лимит.</p></div>
 
-<div class="summary-box"><p><strong>Накратко.</strong> Произведението е определено от проекциите и единственото сдвояване. Моноидалната категория обобщава двойката до тензор с единица и асоциатор, а моноидът вътре в нея е обект с умножение и единица, подчинени на познатите закони - при ендофункторите това е монадата.</p></div>
 
 <nav class="pager" aria-label="Навигация между страници"><a href="part2-sums.html"><small>Предишна</small>Типове суми и копроизведения в дълбочина</a><a class="next" href="part2-adjunctions.html"><small>Следваща</small>Спрегнатости</a></nav>
 </article></main>
