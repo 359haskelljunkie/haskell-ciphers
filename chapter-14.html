@@ -116,32 +116,43 @@ html.light .theme-toggle:hover{background:#fdeef6;color:#d63384;border-color:#d6
 λ type Natural f g = forall a. f a -&gt; g a</code></pre></figure>
 <p>Кванторът <code>forall a</code> казва, че формулата е една и съща за всеки тип a. Квадратът става равенство <code>fmap h . alpha = alpha . fmap h</code> за всяка h : a -&gt; b, където лявото <code>fmap</code> е на g, а дясното е на f: първо препакетирате, после преобразувате, или обратното - резултатът е един и същ.</p>
 <p>Класическият пример взима първия елемент на списък, но го прави тотално, без да се проваля върху празния списък:</p>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">:{
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ :{
 safeHead :: [a] -&gt; Maybe a
 safeHead []      = Nothing
 safeHead (x : _) = Just x
 :}
-λ safeHead [10, 20, 30]        -- Just 10
-λ safeHead ([] :: [Int])       -- Nothing
-λ fmap (+1) (safeHead [10, 20])   -- Just 11
-λ safeHead (fmap (+1) [10, 20])   -- Just 11</code></pre></figure>
+λ safeHead [10, 20, 30]
+Just 10
+λ safeHead ([] :: [Int])
+Nothing
+λ fmap (+1) (safeHead [10, 20])
+Just 11
+λ safeHead (fmap (+1) [10, 20])
+Just 11</code></pre></figure>
 <p>Библиотечната <code>head :: [a] -&gt; a</code> прилича на трансформация към тъждествения функтор, но е частична: върху празния списък се проваля. Компонентата трябва да е дефинирана навсякъде, затова <code>head</code> не е естествена трансформация, а <code>safeHead</code> е - целта Maybe a дава място, където липсата да се запише.</p>
 <p>Трансформацията може да води и от функтор към самия него. Обръщането на списък мести елементите, но не ги разглежда:</p>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ fmap (*10) (reverse [1, 2, 3])   -- [30,20,10]
-λ reverse (fmap (*10) [1, 2, 3])   -- [30,20,10]</code></pre></figure>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ fmap (*10) (reverse [1, 2, 3])
+[30,20,10]
+λ reverse (fmap (*10) [1, 2, 3])
+[30,20,10]</code></pre></figure>
 <p>По-интересен е примерът, в който съдържанието изчезва напълно. Функцията <code>length :: [a] -&gt; Int</code> не връща стойност от тип a, затова целта ѝ не е функтор от вида g a, докато не я запишем правилно. Константният функтор от Глава 13, <code>Const Int a</code>, игнорира параметъра a и пази едно Int. Тогава дължината става трансформация от списъка към <code>Const Int</code>:</p>
 <figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ import Data.Functor.Const (Const (..))
-:{
+λ :{
 lengthNat :: [a] -&gt; Const Int a
 lengthNat xs = Const (length xs)
 :}
-λ lengthNat [True, False, True]        -- Const 3
-λ fmap not (lengthNat [True, False])   -- Const 2
-λ lengthNat (fmap not [True, False])   -- Const 2</code></pre></figure>
+λ lengthNat [True, False, True]
+Const 3
+λ fmap not (lengthNat [True, False])
+Const 2
+λ lengthNat (fmap not [True, False])
+Const 2</code></pre></figure>
 <p>Квадратът се затваря, защото <code>fmap</code> върху <code>Const</code> не прави нищо, а върху списък не променя дължината му.</p>
 <p>Обратното също е поучително. Функция, която разглежда стойностите, обикновено чупи квадрата. Вземете филтрирането на четните числа:</p>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ fmap (+1) (filter even [2, 3, 4])   -- [3,5]
-λ filter even (fmap (+1) [2, 3, 4])   -- [4]</code></pre></figure>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ fmap (+1) (filter even [2, 3, 4])
+[3,5]
+λ filter even (fmap (+1) [2, 3, 4])
+[4]</code></pre></figure>
 <p>Двата маршрута се разминават. Освен това <code>filter even</code> работи само върху числа, а не за всеки тип a, така че изобщо не е семейство от компоненти за всички типове. Същото важи за сортиране, което иска ограничение <code>Ord a</code> и сравнява стойностите помежду им.</p>
 <p>Полиморфната функция <code>forall a. f a -&gt; g a</code> не знае нищо за a: не може да провери четност, да сравнява или да измисля стойности от тип a. Може само да мести, копира или изхвърля подадените стойности според формата на f. Затова квадратът се затваря автоматично. Това е параметричността, а равенствата от нея се наричат теореми за без пари.</p>
 <p>Уговорка за точност: Haskell има <code>undefined</code>, безкрайни списъци и <code>seq</code>, който усеща дали стойността е дъно, ⊥. С тях полиморфна функция може да счупи наивното равенство върху частично дефинирани входове. Затова „всяка полиморфна функция е естествена“ се разбира в тоталния фрагмент, без <code>seq</code> и дъна, или с равенство, което отчита ⊥.</p>
@@ -152,31 +163,38 @@ lengthNat xs = Const (length xs)
 <figure><svg viewBox="0 0 460 300" width="460" height="300" style="background:transparent;max-width:100%" font-family="Georgia,'Times New Roman',serif" font-style="italic"><defs><marker id="n14k2" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="currentColor"/></marker><marker id="n14b2" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#6ea8ff"/></marker><marker id="n14r2" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#ff7a6e"/></marker></defs><text x="110" y="45" font-size="20" fill="currentColor" text-anchor="middle">F x</text><text x="350" y="45" font-size="20" fill="currentColor" text-anchor="middle">F y</text><text x="110" y="150" font-size="20" fill="currentColor" text-anchor="middle">G x</text><text x="350" y="150" font-size="20" fill="currentColor" text-anchor="middle">G y</text><text x="110" y="255" font-size="20" fill="currentColor" text-anchor="middle">H x</text><text x="350" y="255" font-size="20" fill="currentColor" text-anchor="middle">H y</text><line x1="145" y1="38" x2="312" y2="38" stroke="currentColor" stroke-width="1.1" marker-end="url(#n14k2)"/><text x="230" y="28" font-size="17" fill="currentColor" text-anchor="middle">F f</text><line x1="145" y1="143" x2="312" y2="143" stroke="currentColor" stroke-width="1.1" marker-end="url(#n14k2)"/><text x="230" y="133" font-size="17" fill="currentColor" text-anchor="middle">G f</text><line x1="145" y1="248" x2="312" y2="248" stroke="currentColor" stroke-width="1.1" marker-end="url(#n14k2)"/><text x="230" y="278" font-size="17" fill="currentColor" text-anchor="middle">H f</text><line x1="110" y1="60" x2="110" y2="128" stroke="#6ea8ff" stroke-width="1.1" marker-end="url(#n14b2)"/><text x="84" y="100" font-size="17" fill="#6ea8ff" text-anchor="middle">α_x</text><line x1="350" y1="60" x2="350" y2="128" stroke="#6ea8ff" stroke-width="1.1" marker-end="url(#n14b2)"/><text x="378" y="100" font-size="17" fill="#6ea8ff" text-anchor="middle">α_y</text><line x1="110" y1="165" x2="110" y2="233" stroke="#ff7a6e" stroke-width="1.1" marker-end="url(#n14r2)"/><text x="84" y="205" font-size="17" fill="#ff7a6e" text-anchor="middle">β_x</text><line x1="350" y1="165" x2="350" y2="233" stroke="#ff7a6e" stroke-width="1.1" marker-end="url(#n14r2)"/><text x="378" y="205" font-size="17" fill="#ff7a6e" text-anchor="middle">β_y</text></svg></figure>
 <p>Вертикалната композиция е асоциативна и всеки функтор F има тъждествена трансформация id_F с компоненти id_(F x). Значи успоредните функтори от C към D образуват категория [C, D]: обектите са функтори, стрелките са естествени трансформации. В Cat функторите са стрелки, тук са обекти - нивото зависи от категорията.</p>
 <p>В Haskell вертикалната композиция е обикновена композиция на полиморфни функции. Ако към <code>safeHead</code> добавим обратната посока от Maybe към списък, получаваме функция, която пази само първия елемент:</p>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">:{
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ :{
 maybeToList :: Maybe a -&gt; [a]
 maybeToList Nothing  = []
 maybeToList (Just x) = [x]
 firstOnly :: [a] -&gt; [a]
 firstOnly = maybeToList . safeHead
 :}
-λ firstOnly [10, 20, 30]   -- [10]
-λ firstOnly ([] :: [Int])  -- []</code></pre></figure>
+λ firstOnly [10, 20, 30]
+[10]
+λ firstOnly ([] :: [Int])
+[]</code></pre></figure>
 <p>Вторият начин на композиране идва от композицията на самите функтори. Нека α : F ⇒ F' са трансформации между функтори от C към D, а β : G ⇒ G' - между функтори от D към E. Тогава G ∘ F и G' ∘ F' са функтори от C към E и между тях има трансформация β ∘ α, наречена хоризонтална композиция. Компонентата ѝ при x трябва да е стрелка G (F x) -&gt; G' (F' x) и има два естествени начина да се построи: първо се препакетират вътрешните форми чрез G (α_x), после външната чрез β_(F' x); или първо външната чрез β_(F x), после вътрешните чрез G' (α_x). Двете построения съвпадат точно заради естествеността на β, приложена към стрелката α_x:</p>
 <figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>(β ∘ α)_x  =  β_(F' x) ∘ G (α_x)  =  G' (α_x) ∘ β_(F x)</code></pre></figure>
 <figure><svg viewBox="0 0 520 220" width="520" height="220" style="background:transparent;max-width:100%" font-family="Georgia,'Times New Roman',serif" font-style="italic"><defs><marker id="n14k3" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="currentColor"/></marker><marker id="n14b3" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#6ea8ff"/></marker><marker id="n14r3" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#ff7a6e"/></marker></defs><text x="120" y="50" font-size="19" fill="currentColor" text-anchor="middle">G (F x)</text><text x="400" y="50" font-size="19" fill="currentColor" text-anchor="middle">G (F′ x)</text><text x="120" y="180" font-size="19" fill="currentColor" text-anchor="middle">G′ (F x)</text><text x="400" y="180" font-size="19" fill="currentColor" text-anchor="middle">G′ (F′ x)</text><line x1="175" y1="43" x2="340" y2="43" stroke="#6ea8ff" stroke-width="1.1" marker-end="url(#n14b3)"/><text x="260" y="32" font-size="17" fill="#6ea8ff" text-anchor="middle">G (α_x)</text><line x1="175" y1="173" x2="340" y2="173" stroke="#ff7a6e" stroke-width="1.1" marker-end="url(#n14r3)"/><text x="260" y="202" font-size="17" fill="#ff7a6e" text-anchor="middle">G′ (α_x)</text><line x1="120" y1="66" x2="120" y2="152" stroke="currentColor" stroke-width="1.1" marker-end="url(#n14k3)"/><text x="70" y="115" font-size="17" fill="currentColor" text-anchor="middle">β_(F x)</text><line x1="400" y1="66" x2="400" y2="152" stroke="currentColor" stroke-width="1.1" marker-end="url(#n14k3)"/><text x="458" y="115" font-size="17" fill="currentColor" text-anchor="middle">β_(F′ x)</text></svg></figure>
 <p>В Haskell вложените форми са вложени типови конструктори. Вземете α = reverse за вътрешните списъци и β = safeHead за външния. Хоризонталната композиция води от [[a]] към Maybe [a] и двете построения се записват така:</p>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">:{
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ :{
 horiz1, horiz2 :: [[a]] -&gt; Maybe [a]
 horiz1 = safeHead . map reverse
 horiz2 = fmap reverse . safeHead
 :}
-λ horiz1 [[1, 2], [3]]   -- Just [2,1]
-λ horiz2 [[1, 2], [3]]   -- Just [2,1]
-λ horiz1 ([] :: [[Int]]) -- Nothing</code></pre></figure>
+λ horiz1 [[1, 2], [3]]
+Just [2,1]
+λ horiz2 [[1, 2], [3]]
+Just [2,1]
+λ horiz1 ([] :: [[Int]])
+Nothing</code></pre></figure>
 <p>Равенството на двете е квадратът на естественост на <code>safeHead</code>, приложен към reverse: първо обръщате всички вътрешни списъци и взимате първия, или първо взимате първия и го обръщате вътре в Maybe.</p>
 <p>Често едната от двете трансформации е тъждествена и тогава хоризонталната композиция се нарича whiskering - като мустак, който се залепва отстрани. Ако α : F ⇒ F', то G ∘ α е трансформацията между G ∘ F и G ∘ F' с компоненти G (α_x): в Haskell това е просто <code>fmap alpha</code>, препакетиране на вътрешните форми при непокътната външна. Ако β : G ⇒ G', то β ∘ F има компоненти β_(F x): в Haskell същата полиморфна функция β се използва на по-голям тип, препакетиране на външната форма при непокътнати вътрешни. Сравнете двете върху списък от списъци:</p>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ fmap safeHead [[], [2, 3]]        -- [Nothing,Just 2]
-λ safeHead [[1, 2], [3]]            -- Just [1,2]</code></pre></figure>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ fmap safeHead [[], [2, 3]]
+[Nothing,Just 2]
+λ safeHead [[1, 2], [3]]
+Just [1,2]</code></pre></figure>
 <p>В първия ред <code>safeHead</code> работи вътре във всеки елемент, във втория - върху външния списък, чийто първи елемент сам е списък. Двете композиции се съгласуват чрез закона за размяна, interchange law: при четири трансформации в правоъгълна подредба е все едно дали първо композирате вертикално и после хоризонтално, или обратното.</p>
 
 <h2><strong>Представими функтори: функтор с адрес</strong></h2>
@@ -184,7 +202,7 @@ horiz2 = fmap reverse . safeHead
 <figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>F x  ≅  C(a, x)        естествено по x</code></pre></figure>
 <p>Обектът a е представляващият обект: целият функтор е кодиран в един обект. „Естествено“ е същественото - изоморфизмите за отделните x трябва да се съгласуват при всяка стрелка.</p>
 <p>В Haskell представляващият обект играе ролята на тип на ключовете. Функторът f е представим, ако стойност от тип f a е същото като функция от ключове към a: таблицата и функцията, която я описва, са взаимно заменими. Най-малкият пример е двойката от еднакви типове. Стойност Pair a държи две стойности от тип a, точно колкото функция Bool -&gt; a:</p>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">:{
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ :{
 data Pair a = Pair a a deriving Show
 tabulatePair :: (Bool -&gt; a) -&gt; Pair a
 tabulatePair g = Pair (g False) (g True)
@@ -192,14 +210,16 @@ indexPair :: Pair a -&gt; (Bool -&gt; a)
 indexPair (Pair x _) False = x
 indexPair (Pair _ y) True  = y
 :}
-λ tabulatePair (\b -&gt; if b then 20 else 10)   -- Pair 10 20
-λ indexPair (Pair 10 20) True                 -- 20</code></pre></figure>
+λ tabulatePair (\b -&gt; if b then 20 else 10)
+Pair 10 20
+λ indexPair (Pair 10 20) True
+20</code></pre></figure>
 <p>Двете функции са обратни: ключът на Pair е Bool. Безкрайният поток е представим с ключ естествените числа, а функторът a ↦ (r -&gt; a) - с ключ r, по дефиниция. Maybe и списъкът не са представими: формата им се мени, а функция от фиксиран тип ключове винаги има отговор за всеки ключ. Представимият функтор има фиксирана форма, изброена изцяло от ключовете.</p>
-<p>Библиотеките записват това като клас с асоцииран тип Key и методи tabulate и index. Тук функциите са ръчни, за да не се сблъскате с дублирана инстанция, ако внесете готов клас: GHCi отхвърля дублираните инстанции.</p>
+<p>Библиотеките записват това като клас с асоцииран тип Key и методи tabulate и index. Тук функциите са ръчни, за да не внасяте външен пакет заради един пример.</p>
 
 <h2><strong>Универсалните конструкции, прочетени отново</strong></h2>
 <p>Сега можем да препрочетем Глави 11 и 12 с новия език. За да изберете два обекта a и b в C, ви трябва функтор D от дискретната категория 2 - два обекта без стрелки между тях, освен идентичностите - към C, който праща обектите в a и b. Константният функтор Δ_x праща всичко в един обект x. Естествена трансформация D ⇒ Δ_x има две компоненти, a -&gt; x и b -&gt; x: това е точно коспан, две стрелки с обща цел. Естествеността е празна, защото в 2 няма нетривиални стрелки.</p>
-<p>Сумата a + b от Глава 11 е универсалният такъв коспан: инжекциите Left и Right са компонентите му, а универсалното свойство казва, че всеки друг коспан към x минава единствено през него. В новия запис това е изоморфизъм на множества, естествен по x:</p>
+<p>Сумата a + b от Глава 11 е универсалният такъв коспан: инекциите Left и Right са компонентите му, а универсалното свойство казва, че всеки друг коспан към x минава единствено през него. В новия запис това е изоморфизъм на множества, естествен по x:</p>
 <figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>[2, C](D, Δ_x)  ≅  C(a + b, x)        естествено по x</code></pre></figure>
 <p>Естествеността по x е точно условието триъгълниците от дефиницията на сумата да комутират, когато x се мени по стрелка. Формулата казва и че функторът на коспановете е представим, с представляващ обект a + b.</p>
 <p>Произведението от Глава 12 е дуалната картина. Естествена трансформация Δ_x ⇒ D има компоненти x -&gt; a и x -&gt; b: спан, две стрелки с общ източник. Произведението a × b е универсалният спан и универсалното му свойство става:</p>
@@ -224,18 +244,22 @@ a ==f/g==&gt; b --q--&gt; c        с условие q ∘ f = q ∘ g</code></p
 <figure><svg viewBox="0 0 520 230" width="520" height="230" style="background:transparent;max-width:100%" font-family="Georgia,'Times New Roman',serif" font-style="italic"><defs><marker id="n14k4" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="currentColor"/></marker><marker id="n14b4" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#6ea8ff"/></marker><marker id="n14r4" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#ff7a6e"/></marker></defs><text x="130" y="50" font-size="19" fill="currentColor" text-anchor="middle">C(a, a)</text><text x="390" y="50" font-size="19" fill="currentColor" text-anchor="middle">C(a, x)</text><text x="130" y="185" font-size="19" fill="currentColor" text-anchor="middle">F a</text><text x="390" y="185" font-size="19" fill="currentColor" text-anchor="middle">F x</text><line x1="185" y1="43" x2="332" y2="43" stroke="#6ea8ff" stroke-width="1.1" marker-end="url(#n14b4)"/><text x="260" y="32" font-size="17" fill="#6ea8ff" text-anchor="middle">посткомпозиция с h</text><line x1="185" y1="178" x2="332" y2="178" stroke="#ff7a6e" stroke-width="1.1" marker-end="url(#n14r4)"/><text x="260" y="208" font-size="17" fill="#ff7a6e" text-anchor="middle">F h</text><line x1="130" y1="66" x2="130" y2="158" stroke="currentColor" stroke-width="1.1" marker-end="url(#n14k4)"/><text x="96" y="118" font-size="17" fill="currentColor" text-anchor="middle">α_a</text><line x1="390" y1="66" x2="390" y2="158" stroke="currentColor" stroke-width="1.1" marker-end="url(#n14k4)"/><text x="424" y="118" font-size="17" fill="currentColor" text-anchor="middle">α_x</text><text x="178" y="86" font-size="16" fill="#6ea8ff" text-anchor="middle">id_a ↦ p</text><text x="338" y="86" font-size="16" fill="#ff7a6e" text-anchor="middle">h ↦ F h (p)</text></svg></figure>
 <p>Това е квадратът на естественост за h : a -&gt; x: горната страна праща id_a в h, защото h ∘ id_a = h. Естествеността принуждава α_x (h) = F h (α_a (id_a)) - стойността при id_a определя всичко. Обратно, всяка p поражда естествена трансформация по формулата, защото F пази композицията. Построенията са взаимно обратни.</p>
 <p>В Haskell хом-функторът C(a, -) е типът на функциите a -&gt; x, а естествената трансформация към f е полиморфна функция, която за всеки x превръща a -&gt; x в f x. Лемата става изоморфизъм на типове и двете му посоки са кратки програми:</p>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">:{
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ :set -XRankNTypes
+λ :{
 yoneda :: Functor f =&gt; (forall x. (a -&gt; x) -&gt; f x) -&gt; f a
 yoneda g = g id
 fromYoneda :: Functor f =&gt; f a -&gt; (forall x. (a -&gt; x) -&gt; f x)
 fromYoneda y h = fmap h y
 :}
-λ yoneda (\h -&gt; Just (h 41))        -- Just 41
-λ fromYoneda (Just 41) (+1)         -- Just 42</code></pre></figure>
+λ yoneda (\h -&gt; Just (h 41))
+Just 41
+λ fromYoneda (Just 41) (+1)
+Just 42</code></pre></figure>
 <p>Първата функция е трикът с id, втората е формулата α_x (h) = F h (p) с <code>fmap</code>. За тъждествения функтор лемата дава a ≅ forall x. (a -&gt; x) -&gt; x: стойността се заменя с функция, която приема обработчик и му я подава. Това е стилът на продълженията, който ще срещнете при монадите.</p>
 <p>Има и контравариантна версия. За функтор F : C^op -&gt; Set и хом-функтора C(-, a), който събира стрелките, влизащи в a, важи [C^op, Set](C(-, a), F) ≅ F a, със същото доказателство и обърнати стрелки. В Haskell това е изоморфизмът между f a за контравариантен f и forall x. (x -&gt; a) -&gt; f x:</p>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ import Data.Functor.Contravariant (Contravariant (..))
-:{
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ :set -XRankNTypes
+λ import Data.Functor.Contravariant (Contravariant (..))
+λ :{
 newtype Pred a = Pred (a -&gt; Bool)
 instance Contravariant Pred where
   contramap g (Pred p) = Pred (p . g)
@@ -244,12 +268,14 @@ coyoneda g = g id
 fromCoyoneda :: Contravariant f =&gt; f a -&gt; (forall x. (x -&gt; a) -&gt; f x)
 fromCoyoneda y h = contramap h y
 :}
-λ let Pred p = coyoneda (\h -&gt; Pred (\n -&gt; h n &gt; 100)) in p 150   -- True
-λ let Pred q = fromCoyoneda (Pred even) length in q [1, 2, 3]     -- False</code></pre></figure>
+λ let Pred p = coyoneda (\h -&gt; Pred (\n -&gt; h n &gt; 100)) in p 150
+True
+λ let Pred q = fromCoyoneda (Pred even) length in q [1, 2, 3]
+False</code></pre></figure>
 <p>И тук уговорката за ⊥ и <code>seq</code> важи: изоморфизмът е точен в идеалния тотален свят, а в истинския Haskell полиморфните функции могат да различават дъна и равенствата се разбират с тази предпазливост.</p>
 
 <h2><strong>Вграждането на Йонеда и 2-категорията Cat</strong></h2>
-<p>С F друг хом-функтор лемата дава [C^op, Set](C(-, x), C(-, y)) ≅ C(x, y): трансформациите между гледните точки към x и y са точно стрелките x -&gt; y. Затова съпоставянето x ↦ C(-, x), преснопът от всички стрелки, влизащи в x, е пълно и вярно вграждане на C в [C^op, Set] - вграждането на Йонеда. Обектът се определя от това как категорията го вижда. Вграждането не е сюрективно върху обектите и допълнителните преснопи са полезни: в по-голямата категория лимити и колимити съществуват винаги.</p>
+<p>С F друг хом-функтор лемата дава [C^op, Set](C(-, x), C(-, y)) ≅ C(x, y): трансформациите между гледните точки към x и y са точно стрелките x -&gt; y. Затова съпоставянето x ↦ C(-, x), преснопът от всички стрелки, влизащи в x, е пълно и вярно вграждане на C в [C^op, Set] - вграждането на Йонеда. Обектът се определя от това как категорията го вижда. Вграждането не е сюрективно върху обектите и допълнителните преснопи са полезни: в по-голямата категория лимити и колимити за малки диаграми съществуват винаги, стига самата C да е малка.</p>
 <p>Категориите са обекти, функторите са стрелки, естествените трансформации са стрелки между стрелките. Структура с три нива - 0-, 1- и 2-клетки - е 2-категория, а Cat е основният пример. Вертикалната композиция реди 2-клетки една след друга, хоризонталната - една до друга, законът за размяна ги съгласува. По-нататък монадата ще е моноид именно в тази 2-категория.</p>
 
 <h2><strong>Упражнения</strong></h2>

@@ -131,7 +131,7 @@ a⁻¹ • a = e                  обратен отляво</code></pre></figu
 <p>Групите са родени от симетрията. Вземете квадрат и сложете белег в единия му ъгъл, за да виждате какво става. Завъртанията, които връщат квадрата върху самия него, са четири: на 0, на четвърт, на половин и на три четвърти кръг. Композицията на две завъртания е завъртане, завъртането на 0 е единицата, а всяко завъртане се отменя от завъртането в обратната посока. Получавате група с четири елемента - същата като <code>Z/4</code>, само че записана с ъгли вместо с остатъци.</p>
 <p>Квадратът има и обръщания: през вертикалната ос, през хоризонталната и през двата диагонала. Заедно със завъртанията това прави осем симетрии и те също образуват група. Но тук редът започва да има значение. Сложете стрелка на квадрата, сочеща нагоре. Завъртете го на четвърт кръг по часовниковата стрелка - стрелката сочи надясно. После го обърнете през вертикалната ос - стрелката сочи наляво. Сега направете двете действия в обратен ред: първо обръщането през вертикалната ос, което не променя посоката „нагоре“, после завъртането на четвърт кръг. Стрелката сочи надясно. Същите две действия, различен ред, различен резултат. Групата на симетриите на квадрата не е абелева.</p>
 <p>Същото се вижда без геометрия, само с размяна на места. Три карти лежат в ред A, B, C. Разменете първите две, после разменете последните две: A B C става B A C, после B C A. Започнете отново и направете размените в обратен ред: A B C става A C B, после C A B. Резултатите B C A и C A B са различни. Размяната е обратна на самата себе си - размените два пъти едни и същи карти и сте в началото, - но композицията на две различни размени зависи от реда.</p>
-<p>Всички пренареждания на <code>n</code> неща с композиция образуват пермутационната група: за три карти тя има 6 елемента, за четири - 24. Всяка крайна група се оказва, с точност до преименуване, група от пермутации на нещо.</p>
+<p>Всички пренареждания на <code>n</code> неща с композиция образуват пермутационната група: за три карти тя има 6 елемента, за четири - 24. Всяка група се оказва, с точност до преименуване, група от пермутации на нещо - за крайна група това са пермутациите на собствените ѝ елементи.</p>
 
 <h2><strong>Какво купува обратният елемент</strong></h2>
 <p>Когато казваме „обратният елемент“ на <code>a</code>, мълчаливо предполагаме, че има само един. Дефиницията обещава поне един. Може ли да има два различни? Не може и доказателството е кратко. Нека <code>b</code> и <code>c</code> и двата отменят <code>a</code>, тоест <code>b • a = e</code> и <code>a • c = e</code>. Тогава:</p>
@@ -185,25 +185,25 @@ True
 <p>В <code>Endo</code> операцията е композиция: <code>Endo f &lt;&gt; Endo g</code> е <code>Endo (f . g)</code>, първо работи <code>g</code>, после <code>f</code>. Затова 10 се удвоява до 20 и после става 21.</p>
 <p>Собствен клас за група можете да си напишете, стига да го прилагате само към типове, в които всяка стойност наистина има обратен елемент. Завъртанията на квадрата са такъв тип:</p>
 <figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code>λ :{
-λ data Turn = T0 | T1 | T2 | T3 deriving (Eq, Show)
-λ steps :: Turn -&gt; Int
-λ steps T0 = 0
-λ steps T1 = 1
-λ steps T2 = 2
-λ steps T3 = 3
-λ fromSteps :: Int -&gt; Turn
-λ fromSteps n = [T0, T1, T2, T3] !! (n `mod` 4)
-λ :}
+data Turn = T0 | T1 | T2 | T3 deriving (Eq, Show)
+steps :: Turn -&gt; Int
+steps T0 = 0
+steps T1 = 1
+steps T2 = 2
+steps T3 = 3
+fromSteps :: Int -&gt; Turn
+fromSteps n = [T0, T1, T2, T3] !! (n `mod` 4)
+:}
 λ :{
-λ instance Semigroup Turn where
-λ   a &lt;&gt; b = fromSteps (steps a + steps b)
-λ instance Monoid Turn where
-λ   mempty = T0
-λ class Monoid a =&gt; Group a where
-λ   invert :: a -&gt; a
-λ instance Group Turn where
-λ   invert a = fromSteps (negate (steps a))
-λ :}
+instance Semigroup Turn where
+  a &lt;&gt; b = fromSteps (steps a + steps b)
+instance Monoid Turn where
+  mempty = T0
+class Monoid a =&gt; Group a where
+  invert :: a -&gt; a
+instance Group Turn where
+  invert a = fromSteps (negate (steps a))
+:}
 λ T1 &lt;&gt; T1
 T2
 λ invert T1
@@ -218,15 +218,15 @@ T2</code></pre></figure>
 <p>Червените <code>T0</code> са двойките, които се отменят. Във всеки ред всеки елемент се появява точно веднъж - това е съкращаването, видяно като таблица.</p>
 <p>Пермутациите като функции се записват, като носите обратната функция заедно с правата. Типът не може да провери, че двете наистина се отменят - това пак е договор, - но записът прави структурата видима:</p>
 <figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code>λ :{
-λ data Perm a = Perm (a -&gt; a) (a -&gt; a)
-λ runPerm :: Perm a -&gt; a -&gt; a
-λ runPerm (Perm f _) x = f x
-λ inversePerm :: Perm a -&gt; Perm a
-λ inversePerm (Perm f g) = Perm g f
-λ composePerm :: Perm a -&gt; Perm a -&gt; Perm a
-λ composePerm (Perm f g) (Perm h k) = Perm (f . h) (k . g)
-λ :}
-λ shift = Perm (+ 1) (subtract 1) :: Perm Int
+data Perm a = Perm (a -&gt; a) (a -&gt; a)
+runPerm :: Perm a -&gt; a -&gt; a
+runPerm (Perm f _) x = f x
+inversePerm :: Perm a -&gt; Perm a
+inversePerm (Perm f g) = Perm g f
+composePerm :: Perm a -&gt; Perm a -&gt; Perm a
+composePerm (Perm f g) (Perm h k) = Perm (f . h) (k . g)
+:}
+λ shift = Perm (+ 1) (subtract 1) :: Perm Integer
 λ runPerm shift 41
 42
 λ runPerm (inversePerm shift) 42
