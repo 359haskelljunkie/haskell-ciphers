@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Глава 11. Функтори | Intus - черната книга на Haskell</title>
+<title>Глава 11. Типове суми: или това, или онова | Intus - черната книга на Haskell</title>
 <style>
 body{margin:0;background:#000;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);color:#f2f2f2;font-family:"Courier New",Courier,monospace;font-size:14px;line-height:1.7;letter-spacing:.02em;text-shadow:0 0 6px rgba(255,255,255,.18)}
 main{max-width:760px;margin:0 auto;padding:2.2rem 1.2rem 1rem}
@@ -98,179 +98,211 @@ html.light .theme-toggle:hover{background:#fdeef6;color:#d63384;border-color:#d6
 <body>
 <nav class="topnav" aria-label="Основна навигация"><a href="index.html">Съдържание</a><a href="https://359haskelljunkie.github.io/na-grupi-i-monadi/">На групи и монади</a><button class="theme-toggle" type="button" aria-pressed="false">Светла тема</button></nav>
 <main class="wrap"><article class="reading">
-<p class="chapter-kicker">Глава 11</p><h1>Функтори</h1>
+<p class="chapter-kicker">Глава 11</p><h1>Типове суми: или това, или онова</h1>
 
-<p>Досега гледахме една категория отвътре: обекти, стрелки, композиция. Но какво значи да пренесем цяла една категория в друга, така че връзките в нея да оцелеят?</p>
-<p>Помислете отново за картата на метрото. Тя не пази разстоянията между станциите, не пази посоките, не пази нищо от географията на града. Пази само едно: кои станции са свързани и в какъв ред се стига от една станция до друга. Ако в града е възможно да отидете от А до В през Б, на картата също можете да го направите. Картата е по-бедна информационно от града, но всяка връзка в града присъства на картата: път в града винаги е път и на картата. Обратното не е гарантирано - картата може да слива и да пропуска, и точно тази едностранна гаранция ще е същността на функтора.</p>
-<p>Функторът е точно такава карта, само че между категории. Той пренася обекти в обекти и стрелки в стрелки, и то така, че композицията и идентичностите да се запазят. Всичко в тази глава е разгръщане на тази една идея: първо в Haskell, после в един общ вид, после в няколко посоки, в които идеята се разклонява.</p>
-<p>Целта на тази глава е да разберете функтора като пренасяне на структура: какво точно се запазва, какво може да се загуби, и как една и съща идея се появява като <code>fmap</code> в Haskell, като стрелка между категории и като начин да гледаме категорията през очите на един неин обект.</p>
+<p>Стрелките знаем как се композират: една след друга, в редица. А обектите? Как от два обекта се прави трети, така че новият да помни откъде е дошъл всеки негов елемент?</p>
+<p>В програмирането този въпрос се среща всеки ден, само че под друго име: избор. Плащането е или в брой, или с карта. Търсенето или намира, или не намира. Отговорът на сървъра е или данни, или грешка. Всеки път стойността е едно от две неща и програмата трябва да знае кое от двете е, защото обработката е различна.</p>
+<p>Тип, който събира две възможности в една и пази етикета коя е избрана, се нарича тип сума. В теорията на категориите същата конструкция се нарича копроизведение, а записът е a + b. Плюсът не е украса: ако единият тип има m стойности, а другият n, сумата има точно m + n. Една уговорка за броенето в цялата глава: броим в Set, тоест без ⊥. Haskell не е Set и заради ⊥ например Bool има и трета, разминаваща се стойност, а Either с ⊥ има m + n + 1. Тази разлика е важна другаде, но тук ще я оставим настрана и ще броим чистите стойности. В тази глава ще видим откъде идва тази аритметика, защо тя се държи като обикновеното събиране и какво общо има изборът с логиката и с функторите, които идват в Глава 12.</p>
+<p>Целта на главата е да разберете сумата не като синтаксис, а като договор: как се влиза в нея, как се излиза от нея и защо този договор определя типа еднозначно, с точност до изоморфизъм.</p>
 
-<h2><strong>The Haskell way: fmap</strong></h2>
-<p>Започваме от познатото. В бялата книга вече срещнахте <code>Maybe</code> и списъците и знаете, че върху тях може да се прилага функция, без да се разглобява структурата:</p>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
-λ fmap (+1) (Just 41)      -- Just 42
-λ fmap (+1) Nothing        -- Nothing
-λ fmap length ["котка", "куче", "птица"]  -- [5,4,5]</code></pre></figure>
-<p>Погледнете какво всъщност се случи. Типът <code>Int</code> отиде в типа <code>Maybe Int</code>. Функцията <code>(+1) :: Int -&gt; Int</code> отиде във функция <code>Maybe Int -&gt; Maybe Int</code>. И обектите, и стрелките бяха пренесени. Същото направихме и със списъка: <code>String</code> отиде в <code>[String]</code>, а <code>length</code> отиде във функция между списъците.</p>
-<p>В Haskell това пренасяне е обединено в типов клас. Класът е параметризиран не от тип, а от типов конструктор - нещо като <code>Maybe</code> или <code>[]</code>, което само по себе си не е тип, а чака тип, за да стане тип. На езика на видовете (kinds), за който ще говорим по-нататък, обикновеният тип има вид <code>Type</code>, а такъв конструктор има вид <code>Type -&gt; Type</code>:</p>
-<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">class Functor f where
-  fmap :: (a -&gt; b) -&gt; (f a -&gt; f b)</code></pre></figure>
-<p>Четете подписа внимателно, той казва всичко. Дадена е стрелка от <code>a</code> към <code>b</code>. Трябва да произведем стрелка от <code>f a</code> към <code>f b</code>. Конструкторът <code>f</code> е пренесъл обектите; <code>fmap</code> пренася стрелките. Който напише инстанция на този клас, обещава: моят конструктор знае как да пренася и двете.</p>
-<p>Ето обещанието за <code>Maybe</code>, изписано изрично. В стандартната библиотека то вече съществува, тук го показваме, за да се види механизмът. Ако го напишете в GHCi, ще получите грешка за дублирана инстанция - за проба дефинирайте собствен тип, например <code>data MyMaybe a = MyNothing | MyJust a</code>, и напишете инстанцията за него:</p>
-<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">instance Functor Maybe where
-  fmap _ Nothing  = Nothing
-  fmap g (Just x) = Just (g x)</code></pre></figure>
-<p>Празнотата остава празнота, стойността се преобразува и се увива обратно. Структурата, независимо дали има стойност, или не, не се пипа. Това е сърцето на цялата работа: функторът променя съдържанието, не формата.</p>
-<p>Но подписът сам по себе си не стига. Компилаторът ще приеме и безумна инстанция, например такава, която при всяко <code>fmap</code> изхвърля стойността и връща <code>Nothing</code>. Типът ще мине, смисълът - не. Затова към класа вървят два закона, които Haskell не може да провери вместо вас:</p>
-<figure class="codeblock"><figcaption><span class="code-lang">Запис</span></figcaption><pre><code>fmap id        =  id
-fmap (g . f)   =  fmap g . fmap f</code></pre></figure>
-<p>Първият казва: пренасянето на стрелката, която не прави нищо, също не прави нищо. Вторият казва: няма значение дали първо композирате две функции и после пренасяте, или първо пренасяте всяка поотделно и после композирате резултатите. Двата пътя дават едно и също.</p>
-<p>Тези закони не са бюрокрация. Те са точно условието картата да не лъже. Ако <code>fmap id</code> променяше стойността, пренасянето щеше да внася шум от нищото. Ако композицията не се запазваше, редът на операциите щеше да зависи от това къде сте пренесли, и разсъжденията ви за програмата щяха да се разпаднат. Когато пишете инстанция, законите са ваша отговорност; когато ползвате чужда, имате право да разчитате на тях.</p>
-<p>Една бележка за напредналите: в Haskell вторият закон всъщност следва от първия. Причината е параметричността (parametricity) - полиморфната функция не може да наднича в типовете, с които работи, и от това се извеждат безплатни теореми за поведението ѝ. Уговорките са <code>seq</code> и дъното ⊥, които могат да счупят разсъждението. Затова на практика е достатъчно да проверите закона за идентичността, но е добре да знаете и двата.</p>
-
-<h2><strong>Два крайни случая: нищо не се губи и всичко се губи</strong></h2>
-<p>Преди да обобщим, вижте двата полюса. Единият функтор не променя абсолютно нищо. Другият забравя абсолютно всичко.</p>
-<p>Първият се казва <code>Identity</code>. Той увива стойност, без да добавя нищо към нея:</p>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
-:{
-newtype Identity a = Identity { runIdentity :: a }
-instance Functor Identity where
-  fmap g (Identity x) = Identity (g x)
+<h2><strong>Първо с ръце: изборът в Haskell</strong></h2>
+<p>Започваме от познатото. Типът Either вече съществува в стандартната библиотека и не бива да го дефинираме наново - ще се получи объркване с вградения: в GHCi новата дефиниция засенчва старата, а в модул употребата става двусмислена (Ambiguous occurrence). Само го ползваме:</p>
+<figure class="codeblock"><figcaption><span class="code-label">Пробвайте в GHCi</span><span>Haskell</span></figcaption><pre><code>λ :t Left 7
+Left 7 :: Num a => Either a b
+λ :t Right "ok"
+Right "ok" :: Either a String
+λ either (+1) length (Left 41)
+42
+λ either (+1) length (Right "котка")
+5</code></pre></figure>
+<p>Погледнете какво се случи. Конструкторът Left взе число и го уви в сума, без да го променя. Конструкторът Right направи същото с низ. Функцията either получи две функции - една за левия случай, една за десния - и приложи тази, която отговаря на етикета. Нищо повече. Цялата глава е разгръщане на тези три реда.</p>
+<p>Забележете и типовете, които GHCi показа: Left 7 е Num a => Either a b - числото е полиморфно, а b е свободно. Сумата не изисква да знаем какво има от другата страна, за да сложим стойност от тази. Етикетът носи информацията, другата страна може да остане неопределена, докато не ни потрябва.</p>
+<p>Собствен тип сума се дефинира с data и вертикална черта между възможностите. Ето плащане, което е или в брой, или с карта с номер:</p>
+<figure class="codeblock"><figcaption><span class="code-label">Пробвайте в GHCi</span><span>Haskell</span></figcaption><pre><code>λ :{
+data Payment = Cash | Card Int deriving (Show)
+describe :: Payment -&gt; String
+describe Cash     = "cash"
+describe (Card n) = "card " ++ show n
 :}
-λ runIdentity (fmap (+1) (Identity 41))  -- 42</code></pre></figure>
-<p>Изглежда безполезен и точно затова е полезен: той е единицата на функторите: композицията с него не променя нищо, <code>Compose Identity f</code> е същото като <code>f</code>, както умножението с едно. По-късно, при монадите и трансформаторите, тази единица ще ни трябва.</p>
-<p>Вторият полюс се казва <code>Constant</code>. Той носи стойност от фиксиран тип <code>c</code> и напълно игнорира типа <code>a</code>, който уж параметризира:</p>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
-:{
-data Constant c a = Constant { getConstant :: c }
-instance Functor (Constant c) where
-  fmap _ (Constant x) = Constant x
+λ describe Cash
+"cash"
+λ describe (Card 42)
+"card 42"</code></pre></figure>
+<p>Тук двете възможности не са равни по съдържание: Cash не носи нищо, Card носи число. Това е същността на сумата - възможностите могат да са от различен вид и с различен товар, а типът ги държи заедно с етикет за всяка. Когато по-късно разглеждаме стойност от този тип, сме длъжни да обработим и двата случая. Компилаторът следи за това и предупреждава, ако забравим някой.</p>
+
+<h2><strong>Най-малката сума: Bool е 1 + 1</strong></h2>
+<p>Сега свалете Haskell очилата и погледнете числата. От белите глави познавате два особени обекта: 0, началният, без нито един елемент, и 1, терминалният, с точно един. Какво е 2? Ако аритметиката на типовете има смисъл, 2 трябва да е 1 + 1: една възможност отляво и една отдясно.</p>
+<p>Обект с два елемента се описва с две стрелки от 1 към него. Всяка стрелка от терминалния обект избира един елемент, както вече знаете. Двете стрелки тук се наричат True и False - не бъркайте имената с логическите стойности от училище, в тази картина те са просто имена на двете стрелки, които избират двата елемента.</p>
+<figure><svg viewBox="0 0 580 255" width="580" height="255" style="background:transparent;max-width:100%" font-family="Georgia,'Times New Roman',serif" font-style="italic"><defs><marker id="b1k" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="currentColor"/></marker><marker id="b1b" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#6ea8ff"/></marker><marker id="b1r" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#ff7a6e"/></marker></defs><text x="150" y="42" font-size="20" fill="currentColor" text-anchor="middle">1</text><text x="150" y="228" font-size="20" fill="currentColor" text-anchor="middle">2</text><path d="M136,58 Q78,132 136,202" fill="none" stroke="#6ea8ff" stroke-width="1.1" marker-end="url(#b1b)"/><text x="62" y="138" font-size="17" fill="#6ea8ff" text-anchor="middle">True</text><path d="M164,58 Q222,132 164,202" fill="none" stroke="#ff7a6e" stroke-width="1.1" marker-end="url(#b1r)"/><text x="240" y="138" font-size="17" fill="#ff7a6e" text-anchor="middle">False</text><text x="430" y="42" font-size="20" fill="currentColor" text-anchor="middle">()</text><text x="430" y="228" font-size="20" fill="currentColor" text-anchor="middle">Bool</text><path d="M416,58 Q358,132 416,202" fill="none" stroke="#6ea8ff" stroke-width="1.1" marker-end="url(#b1b)"/><text x="342" y="138" font-size="17" fill="#6ea8ff" text-anchor="middle">True</text><path d="M444,58 Q502,132 444,202" fill="none" stroke="#ff7a6e" stroke-width="1.1" marker-end="url(#b1r)"/><text x="520" y="138" font-size="17" fill="#ff7a6e" text-anchor="middle">False</text><line x1="195" y1="35" x2="385" y2="35" stroke="currentColor" stroke-width="1.1" stroke-dasharray="6 5" marker-end="url(#b1k)"/><line x1="185" y1="221" x2="375" y2="221" stroke="currentColor" stroke-width="1.1" stroke-dasharray="6 5" marker-end="url(#b1k)"/></svg></figure>
+<p>В Haskell същата картина се пише така. Това е картина на конструкторите като стрелки от 1, не истинската декларация на Bool, и е запис, не нещо за въвеждане в GHCi:</p>
+<figure class="codeblock"><figcaption><span class="code-label">Запис</span><span>Haskell</span></figcaption><pre><code>data Bool where
+  True  :: () -&gt; Bool
+  False :: () -&gt; Bool</code></pre></figure>
+<p>Конструкторите са записани като функции от единичния тип (). В истинската декларация те не приемат аргумент и True е стойност; тук стрелката само показва картината. Това не е синтактична случайност: конструктор без аргументи се вижда като стрелка от 1, защото да произведеш стойност от нищото означава точно да избереш един елемент. Съкратеният запис, който ползваме всеки ден, изпуска стрелката:</p>
+<figure class="codeblock"><figcaption><span class="code-label">Запис</span><span>Haskell</span></figcaption><pre><code>data Bool where
+  True  :: Bool
+  False :: Bool</code></pre></figure>
+<p>Името Bool идва от Джордж Бул, но за нас по-важно е друго: този тип е построен, не даден от природата. Той е сумата на 1 със самото себе си и всичко, което важи за сумите изобщо, важи и за него. Затова го разглеждаме първи - на него се вижда целият механизъм в най-малък размер.</p>
+
+<h2><strong>Как се влиза и как се излиза</strong></h2>
+<p>Всеки тип данни в тази глава има две страни. Конструкторите казват как се правят стойности. Това са правилата за въвеждане. От другата страна стои въпросът как се ползва готова стойност - правилата за елиминация. Тип е разбран напълно едва когато знаем и двете.</p>
+<p>За Bool въвеждането е ясно: две стрелки от 1. Елиминацията е по-интересна. Вземете стрелка h от Bool към произволен тип a. Като я композирате с True, получавате елемент на a; като я композирате с False, получавате втори елемент. Тоест всяка функция от Bool произвежда двойка елементи на a. Обратното също е вярно и това е сърцето: двойка елементи на a определя еднозначно функция от Bool, защото няма трети случай, за който да се грижим. В Haskell тази еднозначност е конструкцията if-then-else:</p>
+<figure class="codeblock"><figcaption><span class="code-label">Пробвайте в GHCi</span><span>Haskell</span></figcaption><pre><code>λ :{
+choose :: Bool -&gt; Int
+choose b = if b then 10 else 20
 :}
-λ getConstant (fmap (+1) (Constant "label"))  -- "label"</code></pre></figure>
-<p>Забележете инстанцията: тя е за <code>Constant c</code>, не за <code>Constant</code>. Конструкторът приема два аргумента, но класът <code>Functor</code> иска конструктор с един аргумент, затова първият е фиксиран предварително, а функториалността е по втория - този, който се игнорира. <code>fmap</code> получава функция и я изхвърля, защото няма къде да я приложи: вътре няма стойност от тип <code>a</code>. И въпреки това законите са изпълнени, защото нищо не се променя никога.</p>
-<p>Много функтори живеят някъде между тях: <code>Maybe</code> пази формата „има или няма“ и най-много една стойност, <code>Identity</code> пази точно една, <code>Constant</code> не пази нито една от параметъра си. Но внимавайте с оста: списъкът и дървото пазят произволно много стойности, така че те не са между полюсите, а отвъд <code>Identity</code> по брой. Полюсите мерят загубата, не количеството.</p>
+λ choose True
+10
+λ choose False
+20</code></pre></figure>
+<p>Тук двойката е (10, 20) и функцията е напълно определена от нея. Ако знаете какво връща choose при True и при False, знаете всичко за choose. Няма скрито поведение, няма трети вход.</p>
+<p>Тази двойка посоки - от функция към двойка стойности и обратно - е биекция. Тя е и първото място, където се вижда стилът на цялата теория: тип се дефинира не от това какво съдържа, а от това какви стрелки влизат в него и какви излизат от него. Съдържанието е следствие.</p>
+<p>Има и трето правило, за пресмятането: ако построите стойност с конструктор и веднага я елиминирате, получавате обратно това, с което сте започнали. choose True е 10, защото така сме го дефинирали. Звучи тривиално, но точно това правило прави програмите предвидими: въвеждането и елиминацията се съкращават взаимно.</p>
+<p>За програмиста тук има и практическа поука. Голяма задача се разбива на случаи: за да напишете функция от сума, пишете по една по-малка функция за всеки конструктор. Една трудна задача става няколко лесни. Това е цялата философия на pattern matching-а, казана с една дума: декомпозиция.</p>
 
-<h2><strong>Функтор между категории</strong></h2>
-<p>Сега свалете Haskell очилата. Имаме две категории, да ги наречем C и D. Функтор F от C към D се състои от две пренасяния, които работят в съгласие:</p>
-<ul><li>всеки обект a на C отива в обект F a на D;</li><li>всяка стрелка f : a -&gt; b на C отива в стрелка F f : F a -&gt; F b на D.</li></ul>
-<figure><svg viewBox="0 0 420 190" width="420" height="190" style="background:transparent;max-width:100%" font-family="Georgia,'Times New Roman',serif" font-style="italic"><defs><marker id="ahk" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="currentColor"/></marker><marker id="ahb" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#6ea8ff"/></marker><marker id="ahr" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#ff7a6e"/></marker></defs><text x="90" y="45" font-size="20" fill="currentColor" text-anchor="middle">a</text><text x="330" y="45" font-size="20" fill="currentColor" text-anchor="middle">F a</text><text x="90" y="165" font-size="20" fill="currentColor" text-anchor="middle">b</text><text x="330" y="165" font-size="20" fill="currentColor" text-anchor="middle">F b</text><line x1="115" y1="38" x2="300" y2="38" stroke="currentColor" stroke-width="1.1" marker-end="url(#ahk)" stroke-dasharray="6 5"/><line x1="115" y1="158" x2="300" y2="158" stroke="currentColor" stroke-width="1.1" marker-end="url(#ahk)" stroke-dasharray="6 5"/><line x1="90" y1="60" x2="90" y2="140" stroke="currentColor" stroke-width="1.1" marker-end="url(#ahk)"/><text x="108" y="105" font-size="18" fill="currentColor" text-anchor="middle">f</text><line x1="330" y1="60" x2="330" y2="140" stroke="currentColor" stroke-width="1.1" marker-end="url(#ahk)"/><text x="358" y="105" font-size="18" fill="currentColor" text-anchor="middle">F f</text></svg></figure>
-<p>Съгласието е в двата закона, същите като при <code>fmap</code>, само че записани без Haskell:</p>
-<figure class="codeblock"><figcaption><span class="code-lang">Запис</span></figcaption><pre><code>F id_a      =  id_(F a)
-F (g ∘ f)   =  F g ∘ F f</code></pre></figure>
-<figure><svg viewBox="0 0 580 300" width="580" height="300" style="background:transparent;max-width:100%" font-family="Georgia,'Times New Roman',serif" font-style="italic"><defs><marker id="ahk" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="currentColor"/></marker><marker id="ahb" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#6ea8ff"/></marker><marker id="ahr" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#ff7a6e"/></marker></defs><text x="110" y="55" font-size="20" fill="currentColor" text-anchor="middle">a</text><text x="110" y="155" font-size="20" fill="currentColor" text-anchor="middle">b</text><text x="110" y="255" font-size="20" fill="currentColor" text-anchor="middle">c</text><text x="430" y="55" font-size="20" fill="currentColor" text-anchor="middle">F a</text><text x="430" y="155" font-size="20" fill="currentColor" text-anchor="middle">F b</text><text x="430" y="255" font-size="20" fill="currentColor" text-anchor="middle">F c</text><line x1="110" y1="68" x2="110" y2="132" stroke="currentColor" stroke-width="1.1" marker-end="url(#ahk)"/><text x="128" y="105" font-size="18" fill="currentColor" text-anchor="middle">f</text><line x1="110" y1="168" x2="110" y2="232" stroke="currentColor" stroke-width="1.1" marker-end="url(#ahk)"/><text x="128" y="205" font-size="18" fill="currentColor" text-anchor="middle">g</text><path d="M92,55 Q28,150 92,245" fill="none" stroke="#6ea8ff" stroke-width="1.1" marker-end="url(#ahb)"/><text x="42" y="157" font-size="18" fill="#6ea8ff" text-anchor="middle">g ∘ f</text><line x1="430" y1="68" x2="430" y2="132" stroke="currentColor" stroke-width="1.1" marker-end="url(#ahk)"/><text x="458" y="105" font-size="18" fill="currentColor" text-anchor="middle">F f</text><line x1="430" y1="168" x2="430" y2="232" stroke="currentColor" stroke-width="1.1" marker-end="url(#ahk)"/><text x="458" y="205" font-size="18" fill="currentColor" text-anchor="middle">F g</text><path d="M405,55 Q338,150 405,245" fill="none" stroke="#ff7a6e" stroke-width="1.1" marker-end="url(#ahr)"/><text x="350" y="157" font-size="18" fill="#ff7a6e" text-anchor="middle">F (g ∘ f)</text><path d="M455,55 Q525,150 455,245" fill="none" stroke="currentColor" stroke-width="1.1" marker-end="url(#ahk)"/><text x="512" y="157" font-size="18" fill="currentColor" text-anchor="middle">F g ∘ F f</text><line x1="135" y1="48" x2="395" y2="48" stroke="currentColor" stroke-width="1.1" marker-end="url(#ahk)" stroke-dasharray="6 5"/><line x1="135" y1="248" x2="395" y2="248" stroke="currentColor" stroke-width="1.1" marker-end="url(#ahk)" stroke-dasharray="6 5"/></svg></figure>
-<figure><svg viewBox="0 0 460 150" width="460" height="150" style="background:transparent;max-width:100%" font-family="Georgia,'Times New Roman',serif" font-style="italic"><defs><marker id="ahk" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="currentColor"/></marker><marker id="ahb" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#6ea8ff"/></marker><marker id="ahr" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#ff7a6e"/></marker></defs><text x="90" y="120" font-size="20" fill="currentColor" text-anchor="middle">a</text><text x="370" y="120" font-size="20" fill="currentColor" text-anchor="middle">F a</text><path d="M72,100 Q90,35 108,100" fill="none" stroke="#6ea8ff" stroke-width="1.1" marker-end="url(#ahb)"/><text x="90" y="30" font-size="17" fill="#6ea8ff" text-anchor="middle">id_a</text><path d="M340,100 Q370,25 400,100" fill="none" stroke="#ff7a6e" stroke-width="1.1" marker-end="url(#ahr)"/><text x="370" y="20" font-size="17" fill="#ff7a6e" text-anchor="middle">F id_a = id_(F a)</text><line x1="115" y1="112" x2="338" y2="112" stroke="currentColor" stroke-width="1.1" marker-end="url(#ahk)" stroke-dasharray="6 5"/></svg></figure>
-<p>Идентичността отива в идентичност. Композицията отива в композиция, в същия ред, и това е всичко. Няма изискване различните обекти да отиват в различни обекти. Няма изискване всяка стрелка на D да е образ на някоя стрелка от C. Функторът може да слива, може да пропуска, може да свива цялата категория до една точка - като <code>Constant</code>, който праща всичко в един обект и всяка стрелка в неговата идентичност. Такъв функтор се нарича константен и в общия запис се бележи с Δc, където c е обектът, в който всичко се свива.</p>
-<p>Обратното също е позволено: функтор от категория с един обект и една стрелка към произволна категория просто избира един обект в нея. Изборът на обект, видян през функтор, е същото като самия обект. Запомнете този малък факт, той ще се върне, когато говорим за елементи.</p>
-<p>Защо това понятие си струва? Защото функторът е модел на една категория вътре в друга. Когато пренесете C в D, вие получавате опростен изглед на C, нарисуван с материалите на D. Сливането на обекти е абстракция: забравяте различия, които в момента не ви трябват. Пропускането на стрелки е също абстракция: гледате само част от връзките. Цялата теория на категориите, ако трябва да се каже с едно изречение, е изкуството да се строят такива модели и да се сравняват помежду им.</p>
-<p>Функторът от категория към самата нея се нарича ендофунктор. Всички Haskell примери до тук бяха ендофунктори върху категорията на типовете и функциите: <code>Maybe</code>, списъкът, <code>Identity</code>, <code>Constant c</code>. Това е причината Haskell да може да изрази функторите толкова удобно - езикът живее в една категория и пренасянията вътре в нея стават типови конструктори с <code>fmap</code>.</p>
-<p>Два примера от алгебрата, защото заглавието на книгата задължава. Категория с един обект е моноид: стрелките са елементите, композицията е операцията. Функтор между две такива категории е точно хомоморфизъм на моноиди, а ако всяка стрелка е обратима - хомоморфизъм на групи. И още: частична наредба също е категория, с най-много една стрелка между два обекта, и функтор между частични наредби е монотонно изображение - запазва реда. Същото определение, три различни математики.</p>
-<p>Има и функтори, които забравят. Категорията Mon на моноидите и хомоморфизмите между тях се пренася в Set, като на всеки моноид се съпоставя множеството на елементите му, а на всеки хомоморфизъм - същата функция, вече без операцията. Структурата се губи, връзките остават. Такива забравящи функтори ще срещате навсякъде, където една структура се гледа като по-бедна.</p>
-
-<p>За да има какво да пренасяме, трябват ни повече категории от едната, която познаваме. Ето няколко начина да се строят нови категории от стари, и една стара, която стои зад всички.</p>
-<h2><strong>Set: категорията на множествата</strong></h2>
-<p>Най-старата категория в математиката е Set: обектите са множества, стрелките са функции между тях. Почти всичко, което правим с типове, е сянка на нещо в Set. Произведението на типове е сянка на декартовото произведение на множества, сумата - на обединението без пресичане, <code>Bool</code> - на множество с два елемента.</p>
-<p>Но сянката не е оригиналът и разликата е поучителна. В Set функция е просто множество от двойки вход-изход; тя не е длъжна да се изчислява от когото и да било. В програмирането функция без алгоритъм не съществува: някой, компютър или човек, трябва да може да я изпълни стъпка по стъпка. Има несравнимо повече теоретични функции, отколкото програми, и някои програми никога не свършват, което в Set просто не се случва. Затова категорията на типовете прилича на Set, но не е Set, и теорията на категориите е полезна именно защото отделя това, което важи и в двете, от това, което е случайно за едната.</p>
-<p>Има и категория, която е Set, оголена до кокал: вземете обекти и махнете всички стрелки, освен идентичностите. Получава се дискретна категория - обекти без никакви връзки помежду им. Ако стрелките са структура, дискретната категория е структура нула. Крайните случаи пак са поучителни: категория без нито един обект, категория с един обект и само неговата идентичност, категория с два обекта и една стрелка между тях. Малки, почти празни категории, но всяка от тях е шаблон, който функтор може да пренесе в голяма категория и така да посочи в нея точно такава конфигурация.</p>
-<h2><strong>Противоположната категория: Когато всички стрелки са наопаки</strong></h2>
-<p>Вземете категория C и обърнете всяка стрелка. Обектите остават същите, но стрелка f : a -&gt; b става стрелка от b към a. Полученото също е категория, защото композицията се обръща заедно със стрелките: ако в C композирате g след f, в обърнатата категория същата двойка се композира в обратния ред. Тази категория се пише C^op и се нарича противоположна.</p>
-<p>Вече я срещнахте, без да я назоваваме: дуалността от по-ранните глави е точно това. Всяко твърдение за C, прочетено наопаки, е твърдение за C^op. Началният обект на едната е терминален на другата, произведението става сума. Затова всяко доказателство в теорията на категориите идва с безплатно второ, дуалното, стига да обърнете стрелките.</p>
-<p>За функторите противоположната категория е важна, защото функтор от C^op към D е нещо различно от функтор от C към D: той пренася стрелките, но обърнати. Скоро ще видим това в Haskell под името контравариантност.</p>
-<h2><strong>Продуктовата категория: две категории рамо до рамо</strong></h2>
-<p>От две категории C и D се строи категория C × D, чиито обекти са двойки: един обект от C и един от D. Стрелките също са двойки: стрелка в C и стрелка в D, композирани поотделно, всяка в своята категория. Идентичността е двойка идентичности.</p>
-<p>Това изглежда като счетоводство, но е ключът към типовете с два параметъра. Тип като двойката <code>(a, b)</code> или <code>Either a b</code> приема два типа наведнъж. Ако искаме да го видим като функтор, изходната категория трябва да подава два обекта наведнъж - а това е точно C × C. А тип, който приема един аргумент наопаки и един нормално, като функционалния тип <code>a -&gt; b</code>, ще иска категорията C^op × C. Дръжте това, връщаме се към него след малко.</p>
-<h2><strong>Срезови категории: стрелките стават обекти</strong></h2>
-<p>Последната конструкция е най-странната и може би най-красивата. Фиксирайте обект c в категория C и съберете всички стрелки, които сочат към c. Всяка такава стрелка p : e -&gt; c, заедно с началото си e, става обект в нова категория, която се пише C/c и се нарича срезова категория над c. Стрелка между два такива обекта, p : e -&gt; c и p' : e' -&gt; c, е стрелка f : e -&gt; e' в C, която не разваля картината, тоест p' ∘ f = p:</p>
-<figure><svg viewBox="0 0 420 230" width="420" height="230" style="background:transparent;max-width:100%" font-family="Georgia,'Times New Roman',serif" font-style="italic"><defs><marker id="ahk" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="currentColor"/></marker><marker id="ahb" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#6ea8ff"/></marker><marker id="ahr" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#ff7a6e"/></marker></defs><text x="90" y="50" font-size="20" fill="currentColor" text-anchor="middle">e</text><text x="330" y="50" font-size="20" fill="currentColor" text-anchor="middle">e′</text><text x="210" y="205" font-size="20" fill="currentColor" text-anchor="middle">c</text><line x1="115" y1="43" x2="300" y2="43" stroke="currentColor" stroke-width="1.1" marker-end="url(#ahk)"/><text x="210" y="32" font-size="18" fill="currentColor" text-anchor="middle">f</text><line x1="100" y1="65" x2="195" y2="180" stroke="currentColor" stroke-width="1.1" marker-end="url(#ahk)"/><text x="120" y="130" font-size="18" fill="currentColor" text-anchor="middle">p</text><line x1="320" y1="65" x2="225" y2="180" stroke="currentColor" stroke-width="1.1" marker-end="url(#ahk)"/><text x="300" y="130" font-size="18" fill="currentColor" text-anchor="middle">p′</text></svg></figure>
-<p>С други думи, срезовата категория е светът на всички начини да се стигне до c, и на връзките между тези начини. Стрелките на C са станали обекти, а стрелките между тях са триъгълници, които се затварят. От срезовата категория има естествен забравящ функтор към самата C, проекцията C/c -&gt; C: обектът ⟨e, p⟩ отива в e, стрелката f отива в себе си. Той забравя накъде сочеше стрелката и пази само началото ѝ.</p>
-<p>Дуалната конструкция събира стрелките, които излизат от фиксиран обект c. Тя се пише c/C и се нарича косрезова категория под c. Обектите ѝ са стрелки i : c -&gt; a, а стрелките между тях са триъгълници, които се затварят в другата посока.</p>
-<p>Струва си да се отбележи един частен случай. Ако C има терминален обект 1, косрезът 1/C има за обекти стрелките 1 -&gt; a, тоест глобалните елементи на всички обекти - в Haskell, стойностите на всички типове. Така интуицията „типът е множество от стойности“ получава точен смисъл, без да напускаме езика на стрелките: стойностите са стрелки от терминалния обект, а функциите действат върху тях чрез композиция.</p>
-
-<h2><strong>Когато параметрите са два</strong></h2>
-<p>Да се върнем в Haskell. Типове като двойката и <code>Either</code> имат два параметъра и пренасят две стрелки наведнъж. За тях има отделен клас:</p>
-<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">class Bifunctor f where
-  bimap :: (a -&gt; a') -&gt; (b -&gt; b') -&gt; (f a b -&gt; f a' b')</code></pre></figure>
-<p>Това е функтор от C × C към C, записан като Haskell клас: двойка обекти отива в обект, двойка стрелки отива в стрелка. За двойката инстанцията е тази, която очаквате:</p>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
-λ import Data.Bifunctor (Bifunctor(..))
-λ bimap (+1) length (41, "котка")  -- (42,5)</code></pre></figure>
-<p>Първата функция работи върху първата съставка, втората - върху втората, и двете не си пречат. За <code>Either</code> <code>bimap</code> прилага едната функция върху <code>Left</code>, другата върху <code>Right</code>. Законите са същите, само че за всяка съставка поотделно.</p>
-<p>Сега обърнете едната посока. Има типове, които не произвеждат стойности от параметъра си, а ги консумират. Най-чистият пример е предикатът - функция, която отговаря с да или не:</p>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
-λ import Data.Functor.Contravariant (Contravariant(..))
-:{
-newtype Predicate a = Predicate { runPredicate :: a -&gt; Bool }
-instance Contravariant Predicate where
-  contramap g (Predicate p) = Predicate (p . g)
+<h2><strong>Броене: колко функции излизат от Bool</strong></h2>
+<p>Механизмът позволява да броим. Функция от Bool към a е двойка елементи на a, значи броят на функциите е квадратът на броя на елементите. Проверете крайните случаи, те са най-поучителни.</p>
+<p>Функции от Bool към Void: двойки елементи на Void. Такива няма, защото Void няма елементи. Значи и функции няма - което съвпада с това, че от нещо не може да се отиде в нищо.</p>
+<p>Функции от Bool към (): двойки от единствения елемент. Има точно една двойка, значи точно една функция. Това е терминалността на (), видяна от другата страна.</p>
+<p>Функции от Bool към Bool: двойки от True и False. Има четири: (True, True), (True, False), (False, True) и (False, False). Четири функции, нито повече, нито по-малко. Едната е константата True, другата константата False, третата е идентичността, четвъртата е отрицанието:</p>
+<figure class="codeblock"><figcaption><span class="code-label">Пробвайте в GHCi</span><span>Haskell</span></figcaption><pre><code>λ :{
+neg :: Bool -&gt; Bool
+neg b = if b then False else True
 :}
-λ runPredicate (contramap length (Predicate even)) "котка"  -- False</code></pre></figure>
-<p>Трябва да разберете посоката, това е цялата работа. Имате предикат върху числа: четно ли е. Искате предикат върху низове: дължината четна ли е. Функцията, която имате, е <code>length :: String -&gt; Int</code> - от новия тип към стария. При производителя, обикновения функтор, функцията върви от стария тип към новия и преобразува продукцията. При потребителя функцията трябва да върви обратно, защото първо превеждате входа на езика, който потребителят разбира, и чак после го подавате. Затова класът се казва <code>Contravariant</code>, а методът - <code>contramap</code>:</p>
-<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">class Contravariant f where
-  contramap :: (b -&gt; a) -&gt; (f a -&gt; f b)</code></pre></figure>
-<p>В езика на категориите това е функтор от C^op: стрелките се пренасят обърнати. Обикновеният функтор, за контраст, понякога се нарича ковариантен - стрелките запазват посоката си.</p>
-<p>Как да познаете, гледайки дефиниция на тип, дали параметърът е ковариантен или контравариантен? Гледайте позицията му. Във функционален тип резултатът е положителна позиция, аргументът - отрицателна. Всяко минаване през аргумент на функция обръща знака. Параметър на положителна позиция е ковариантен, на отрицателна - контравариантен, а ако се среща и на двете, типът не е нито едното, нито другото.</p>
-<p>Проверете с пример, който на пръв поглед лъже:</p>
-<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">newtype Tester a = Tester ((a -&gt; Bool) -&gt; Bool)</code></pre></figure>
-<p>Тук a стои вътре в аргумент на функция, но този аргумент сам е функция, в която a отново е аргумент. Две обръщания на знака дават плюс: позицията е положителна и <code>Tester</code> е обикновен ковариантен функтор. Инстанцията се пише, като се проследи къде отива функцията:</p>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
-:{
-newtype Tester a = Tester { runTester :: (a -&gt; Bool) -&gt; Bool }
-instance Functor Tester where
-  fmap g (Tester t) = Tester (\h -&gt; t (h . g))
-:}
-λ runTester (fmap length (Tester (\p -&gt; p "куче"))) even  -- True</code></pre></figure>
-<p>Сравнете с типа <code>a -&gt; Bool -&gt; Bool</code>, без скобите. Там a е аргумент веднъж, позицията е отрицателна и типът е контравариантен. Скобите не са украса, те сменят знака.</p>
-<p>Накрая, тип може да консумира по единия параметър и да произвежда по другия. Такъв е самият функционален тип: <code>a -&gt; b</code> консумира a и произвежда b. Класът за това се нарича <code>Profunctor</code>, а методът му адаптира функцията от двете страни наведнъж:</p>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
-:{
-class Profunctor p where
-  dimap :: (a' -&gt; a) -&gt; (b -&gt; b') -&gt; (p a b -&gt; p a' b')
-instance Profunctor (-&gt;) where
-  dimap g h f = h . f . g
-:}
-λ dimap length show even "котка"  -- "False"</code></pre></figure>
-<p>Прочетете примера: <code>even</code> чака число и връща <code>Bool</code>. Отпред слагаме преводач <code>length</code>, който от низ прави число. Отзад слагаме <code>show</code>, който от <code>Bool</code> прави низ. Получаваме функция от низ към низ, без да сме пипали самата <code>even</code>. Това е адаптерът от програмирането, но с точна теория зад гърба си: профункторът е функтор от C^op × C, първата съставка обърната, втората нормална.</p>
+λ map neg [True, False]
+[False,True]
+λ map id [True, False]
+[True,False]</code></pre></figure>
+<p>Аритметиката се затваря красиво. Обектът Bool е 2, функциите от него към a са a на степен 2, а 2 на степен 2 е 4. В училище степените изглеждаха като запис. Тук те са броене на стрелки и записът се оказва буквален.</p>
 
-<h2><strong>Хом-функторът: категорията през очите на един обект</strong></h2>
-<p>Сега най-важният пример в тази глава, защото той свързва всичко. За два обекта a и b на категория C разгледайте съвкупността от всички стрелки от a към b. Пише се C(a, b) и се нарича хом-множество - с уговорката, че е наистина множество, когато категорията е локално малка, тоест стрелките между два обекта образуват множество. Това е същата грижа за размера, която ще срещнем при Cat. Досега го ползвахме мълчаливо. Сега го погледнете като пренасяне: на всяка двойка обекти то съпоставя множество, тоест обект на Set. Дали това съпоставяне е функтор?</p>
-<p>Проверете. Нека имаме стрелка h : a -&gt; b и искаме да я пренесем, когато обектите се променят. Ако целта се премести по стрелка g : b -&gt; b', композираме отзад: g ∘ h : a -&gt; b'. Ако началото се премести по стрелка g' : a' -&gt; a, композираме отпред: h ∘ g' : a' -&gt; b. Двете заедно: g ∘ h ∘ g'. Композицията е асоциативна, затова редът на пренасянето няма значение; законът за композицията следва от асоциативността, а законът за идентичността - от аксиомите за единица, че композицията с <code>id</code> не променя стрелката. Хом-множеството е профунктор от C^op × C към Set - същата форма като функционалния тип, и това не е съвпадение, защото функционалният тип е хом-множеството на категорията на типовете.</p>
-<p>По-често се фиксира единият обект и се гледа само другият. Фиксирайте началото a и оставете целта да се движи. Получавате функтор C(a, -) от C към Set: на всеки обект x той дава множеството от стрелките от a към x, а на всяка стрелка - посткомпозицията с нея. Това е категорията, видяна от гледната точка на a: за всеки обект знаете по колко начина се стига до него от a, и тези начини се пренасят заедно със стрелките.</p>
-<p>Фиксирайте целта b и оставете началото да се движи. Получавате контравариантен функтор C(-, b): на всеки обект x той дава стрелките от x към b, а пренасянето е предкомпозиция. Това е картината на b, видяна от света: кой може да стигне до b и как.</p>
-<p>Двете гледни точки заедно казват нещо силно. Ако два обекта са изоморфни, гледните точки от тях и към тях са неразличими: C(a, x) и C(b, x) са в биекция за всяко x, и същото важи за C(x, a) и C(x, b). Обратното твърдение е по-силно и тук само го назоваваме: ако гледните точки C(a, -) и C(b, -) са свързани с естествена биекция, то a и b са изоморфни. Без думата „естествена“ това не е вярно, и точно тя носи тежестта. Това е лемата на Йонеда, и тя идва по-нататък в книгата, заедно с естествеността. Мисълта зад нея - че нещото е това, което прави с останалите неща - е може би най-дълбоката в цялата теория.</p>
-
-<h2><strong>Композиция на функтори и категорията Cat</strong></h2>
-<p>Функторите се композират като функциите: ако F пренася C в D, а G пренася D в E, то G след F пренася C в E, обект по обект и стрелка по стрелка. За ендофунктори композицията винаги е възможна, защото началото и краят са една и съща категория.</p>
-<p>В Haskell композицията на два конструктора е нов конструктор, който увива единия в другия:</p>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
-:{
-newtype Compose g f a = Compose { getCompose :: g (f a) }
-instance (Functor g, Functor f) =&gt; Functor (Compose g f) where
-  fmap h (Compose x) = Compose (fmap (fmap h) x)
+<h2><strong>Изброявания: малки и големи</strong></h2>
+<p>След 2 идват 3, 4 и нататък: обекти с няколко конструктора без товар. Сезоните са удобен пример с четири, защото никой не спори колко са:</p>
+<figure class="codeblock"><figcaption><span class="code-label">Пробвайте в GHCi</span><span>Haskell</span></figcaption><pre><code>λ :{
+data Season = Spring | Summer | Autumn | Winter deriving (Show, Eq)
+warm :: Season -&gt; Bool
+warm Spring = True
+warm Summer = True
+warm Autumn = False
+warm Winter = False
 :}
-λ getCompose (fmap (+1) (Compose [Just 1, Nothing, Just 3]))
--- [Just 2,Nothing,Just 4]</code></pre></figure>
-<p>Прочетете инстанцията: за да стигнете до стойностите, минавате през външната структура с едно <code>fmap</code> и през вътрешната с второ. Ограниченията <code>(Functor g, Functor f)</code> казват условието: и двата конструктора трябва да знаят да пренасят, иначе композицията им няма как да пренася. Примерът е списък от незадължителни числа - контейнер в контейнер - и едно <code>fmap</code> стига до дъното.</p>
-<p>Тук се вижда и защо в Haskell се говори за видове (kinds). Обикновеният тип, като <code>Int</code>, има вид <code>Type</code>. Конструктор като <code>Maybe</code>, който чака тип и връща тип, има вид <code>Type -&gt; Type</code>. А <code>Compose</code> чака два конструктора и връща конструктор, така че видът му е:</p>
-<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">import Data.Kind (Type)
+λ warm Summer
+True
+λ warm Winter
+False</code></pre></figure>
+<p>Функция от Season е четворка стойности, по една за всеки конструктор. Pattern matching-ът е просто запис на тази четворка, ред по ред. Същото може да се напише и с case, когато стойността вече е в ръцете ни:</p>
+<figure class="codeblock"><figcaption><span class="code-label">Пробвайте в GHCi</span><span>Haskell</span></figcaption><pre><code>λ :{
+warmCase :: Season -&gt; Bool
+warmCase s = case s of
+  Spring -&gt; True
+  Summer -&gt; True
+  _      -&gt; False
+:}
+λ warmCase Autumn
+False</code></pre></figure>
+<p>Долната черта е wildcard: хваща всичко останало. Тя е удобна и опасна в еднаква степен. Удобна, защото не изброяваме случаи, които се държат еднакво. Опасна, защото ако утре добавим пети сезон, компилаторът няма да ни предупреди, че сме го забравили - wildcard-ът мълчаливо ще го погълне. Затова тя стои последна и се ползва с мярка.</p>
+<p>Изброяването може да е голямо. Цифрите са десет конструктора. Символите Char са над милион конструктора, всеки със собствен запис в кавички. Типът Int е огромно, но крайно изброяване. А Integer е безкраен: конструкторите му не свършват и pattern matching върху него никога не може да е изчерпателен по изброяване, затова там се работи с гардове и сравнения, не със случаи.</p>
+<p>Границата е важна. Докато типът е крайна сума от конструктори, елиминацията по случаи е пълна и компилаторът може да провери дали сме покрили всичко. За Int и Char това не важи по същия начин: GHC не третира литералите като изчерпателно покритие и там винаги трябва wildcard. Щом сумата стане безкрайна, гаранцията изчезва съвсем и отговорността се връща при програмиста.</p>
 
-newtype Compose :: (Type -&gt; Type) -&gt; (Type -&gt; Type) -&gt; (Type -&gt; Type) where
-  Compose :: { getCompose :: g (f a) } -&gt; Compose g f a</code></pre></figure>
-<p>Това е същата декларация като по-горе, само че с изрично записан вид; тя е илюстрация, не втора дефиниция. Видът <code>Type -&gt; Type</code> вече го срещнахте при класа <code>Functor</code>. Разширението за видови сигнатури в новите GHC е включено по подразбиране чрез GHC2021. Видовата сигнатура е типова сигнатура едно ниво нагоре: тя описва не стойности, а типове и конструктори. Компилаторът обикновено я извежда сам от употребата, но когато я напишете, намерението става явно и грешките се хващат по-рано.</p>
-<p>Остава една крачка назад. Ако функторите се композират асоциативно и всяка категория има идентичен функтор, който пренася всичко в себе си без промяна, тогава самите категории образуват категория: обектите са категории, стрелките са функтори. Тя се нарича Cat. Тук математиците предупреждават за размер: категорията на всички категории води до парадокси от същия род като множеството на всички множества, затова Cat се разбира като категория на малките категории. За нашите цели предупреждението стига: идеята е здрава, само трябва да се внимава колко голяма е вселената, в която я прилагате.</p>
-<p>Погледнете пътя, който изминахме. Започнахме от карта на метрото и <code>fmap</code> върху <code>Maybe</code>. Стигнахме до категория, чиито обекти са категории. Това не е раздуване на понятията, а един и същ жест, повторен на няколко нива: пренасяй структурата, пази композицията, не лъжи за връзките.</p>
+<h2><strong>Общата сума: Either и универсалното свойство</strong></h2>
+<p>Сега заменете единиците в 1 + 1 с произволни типове a и b. Получавате a + b, в Haskell Either a b. Конструкторите вече носят товар:</p>
+<figure class="codeblock"><figcaption><span class="code-label">Запис</span><span>Haskell</span></figcaption><pre><code>data Either a b where
+  Left  :: a -&gt; Either a b
+  Right :: b -&gt; Either a b</code></pre></figure>
+<p>И този запис е картина, не истинската декларация на Either от библиотеката. Left е стрелка от a към сумата, Right е стрелка от b към сумата. Те се наричат инекции, защото влагат стойност в сумата, без да я променят и без да губят информация откъде идва. Етикетът е част от стойността завинаги. Името инекция внушава инективност и в Set и Haskell е така, но в произволна категория инекциите на копроизведение не са задължително мономорфизми - договорът не го обещава.</p>
+<p>Елиминацията е същата като при Bool, само че двойката вече е двойка функции. Стрелка h от a + b към c, композирана с Left, дава стрелка f от a към c. Композирана с Right, дава g от b към c. Обратно, двойка стрелки f и g определя еднозначно h: върху лява стойност действа f, върху дясна действа g, трети случай няма.</p>
+<figure><svg viewBox="0 0 590 350" width="590" height="350" style="background:transparent;max-width:100%" font-family="Georgia,'Times New Roman',serif" font-style="italic"><defs><marker id="u1k" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="currentColor"/></marker><marker id="u1b" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#6ea8ff"/></marker><marker id="u1r" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#ff7a6e"/></marker></defs><text x="80" y="60" font-size="20" fill="currentColor" text-anchor="middle">a</text><text x="80" y="285" font-size="20" fill="currentColor" text-anchor="middle">b</text><text x="300" y="178" font-size="20" fill="currentColor" text-anchor="middle">a + b</text><text x="530" y="178" font-size="20" fill="currentColor" text-anchor="middle">c</text><line x1="108" y1="72" x2="252" y2="152" stroke="currentColor" stroke-width="1.1" marker-end="url(#u1k)"/><text x="158" y="96" font-size="16" fill="currentColor" text-anchor="middle">Left</text><line x1="108" y1="273" x2="252" y2="198" stroke="currentColor" stroke-width="1.1" marker-end="url(#u1k)"/><text x="158" y="262" font-size="16" fill="currentColor" text-anchor="middle">Right</text><line x1="352" y1="170" x2="492" y2="170" stroke="#ff7a6e" stroke-width="1.1" marker-end="url(#u1r)"/><text x="422" y="150" font-size="18" fill="#ff7a6e" text-anchor="middle">h</text><path d="M100,44 Q310,2 500,142" fill="none" stroke="#6ea8ff" stroke-width="1.1" marker-end="url(#u1b)"/><text x="300" y="26" font-size="18" fill="#6ea8ff" text-anchor="middle">f</text><path d="M100,301 Q310,343 500,203" fill="none" stroke="#6ea8ff" stroke-width="1.1" marker-end="url(#u1b)"/><text x="300" y="332" font-size="18" fill="#6ea8ff" text-anchor="middle">g</text></svg></figure>
+<p>Диаграмата казва всичко: триъгълниците се затварят, тоест h след Left е f, а h след Right е g. И h е единствената стрелка с това свойство. Това се нарича универсално свойство на сумата и то е дефиницията ѝ. Не конструкторите, не името Either, а точно този договор: стрелките, излизащи от сумата, са в биекция с двойките стрелки, излизащи от съставките.</p>
+<p>Биекцията е естествена по c: ако сменим фокуса от c към друг обект с посткомпозиция, двете страни на биекцията се местят еднакво. Тази естественост не е украса, тя ще ни трябва след малко при аритметиката.</p>
+<p>Оттук идва и обещаната еднозначност. Ако S и S′ са две суми на a и b, тоест и двете изпълняват договора, универсалното свойство на S дава единствена стрелка от S към S′, която пази инекциите, а това на S′ дава единствена стрелка обратно. Композицията на двете е стрелка от S към S, която пази инекциите, а такава е и идентичността - по единствеността те съвпадат. Същото в другата посока. Значи S и S′ са изоморфни: договорът определя сумата еднозначно, с точност до изоморфизъм.</p>
+<p>В Haskell договорът е функцията either, която вече видяхме. Тя взима двойката (f, g) и връща h. Обратната посока е композиция с конструкторите. Двете посоки се съкращават взаимно, което е правилото за пресмятане от раздела за Bool, само че в общ вид.</p>
+<p>Забележете посоката на стрелките. Сумата се дефинира чрез стрелките, които излизат от нея. Това ще е огледално на произведението от Глава 13, което се дефинира чрез стрелките, които влизат в него. Който разбере тази огледалност, е разбрал половината теория на категориите. В Глава 13 ще видим универсалното свойство на произведението и дуалността ще стане буквална: всяка диаграма от тази глава, с обърнати стрелки, е диаграма от Глава 13.</p>
+
+<h2><strong>Maybe: сумата с единица отляво</strong></h2>
+<p>Типът Maybe a е сума 1 + a: една възможност без товар и всички възможности на a. Nothing е лявата инекция от (), Just е дясната инекция от a. Той е изоморфен на Either () a и разликата е само в имената.</p>
+<p>Смисълът му е частична функция, казана направо. Функция, която понякога няма отговор, вместо да гърми или да връща измислена стойност, връща Nothing и типът принуждава извикващия да се справи със случая. Търсене в списък, деление, четене на число от низ - навсякъде, където отговорът може да липсва, Maybe е точният тип.</p>
+<figure class="codeblock"><figcaption><span class="code-label">Пробвайте в GHCi</span><span>Haskell</span></figcaption><pre><code>λ :{
+firstEven :: [Int] -&gt; Maybe Int
+firstEven [] = Nothing
+firstEven (x:xs)
+  | even x    = Just x
+  | otherwise = firstEven xs
+:}
+λ firstEven [1, 3, 4, 7]
+Just 4
+λ firstEven [1, 3, 7]
+Nothing</code></pre></figure>
+<p>Сравнете с Either. Maybe казва само че отговор няма. Either String Int казва и защо няма. Изборът между тях е избор колко информация да пазим при провал. Нито единият е по-добър изобщо; въпросът е какво трябва на извикващия. Запомнете и това: Maybe a като 1 + a и Either e са точно монадите, към които води книгата - сумата днес е избор, по-нататък ще стане и начин да се верижат изчисления, които могат да се провалят.</p>
+
+<h2><strong>Сумата в логиката</strong></h2>
+<p>В логиката a + b е твърдението „A или B“. Да го докажете означава да представите доказателство за едното от двете и да кажете кое е. Точно това правят Left и Right: стойност плюс етикет.</p>
+<p>Елиминацията също съвпада. За да използвате доказателство за „A или B“ и да стигнете до C, трябва да сте готови и за двата случая: от A да извеждате C и от B да извеждате C. Това е двойката функции (f, g) от универсалното свойство, преведена на езика на логиката. Програма, доказателство и стрелка от сума са едно и също нещо, гледано от три страни.</p>
+<p>Тук се крие и разликата с класическата логика от училище. Там „A или не A“ е винаги вярно, без да се казва кое. Тук етикетът е задължителен: не е достатъчно да знаете, че едното е вярно, трябва да посочите кое и да дадете доказателството. Това е интуиционистката логика, логиката на конструктивните доказателства, и точно тя живее в типовете. Затова типовете суми носят информация, а не само истинност.</p>
+
+<h2><strong>Аритметика на сумите</strong></h2>
+<p>Щом сумата е събиране, тя трябва да се държи като събиране. И се държи, с точност до изоморфизъм:</p>
+<p>a + 0 е изоморфно на a, а 1 + 0 ≅ 1 е частният му случай при a = 1. a + b е изоморфно на b + a. (a + b) + c е изоморфно на a + (b + c).</p>
+<p>Как се доказват такива неща? С трика на Йонеда, който ще срещнем отново при функторите в Глава 12. Лемата на Йонеда казва, че два обекта са изоморфни, ако стрелките, излизащи от тях към произволен обект, са в естествена биекция: C(a, -) ≅ C(b, -) като естествена биекция влече a ≅ b, и без думата естествена това не е вярно. А стрелките, излизащи от сума, по универсалното свойство са двойки. Затова всяка от тези формули се доказва, като се построи биекция между двойки, тройки и така нататък - не се брои, строи се.</p>
+<p>Вземете a + 0. Стрелка от него към x е двойка: стрелка от a към x и стрелка от 0 към x. Втората е единствена, защото от началния обект към всеки друг има точно една стрелка - празната, тази, която никога не се извиква. Значи двойката се определя изцяло от първата си съставка и биекцията със стрелките от a към x е налице. Естествеността се проверява с посткомпозиция, както при хом-функтора: двете страни на биекцията се местят еднакво, когато сменим фокуса от x към друг обект.</p>
+<p>В Haskell изоморфизмът a + 0 ≅ a се пише с две функции, които са обратни една на друга. Типът Void е 0, а функцията absurd елиминира стойност от Void към каквото и да е, защото такава стойност никога не идва:</p>
+<figure class="codeblock"><figcaption><span class="code-label">Пробвайте в GHCi</span><span>Haskell</span></figcaption><pre><code>λ import Data.Void (Void, absurd)
+λ :{
+fromSum :: Either Int Void -&gt; Int
+fromSum (Left n)  = n
+fromSum (Right v) = absurd v
+toSum :: Int -&gt; Either Int Void
+toSum n = Left n
+:}
+λ fromSum (toSum 7)
+7
+λ toSum (fromSum (Left 7))
+Left 7</code></pre></figure>
+<p>Втората клауза на fromSum не се изпълнява за никоя истинска стойност, защото стойност от Void няма. Компилаторът не я иска задължително - без нея само ще предупреди за непълен pattern matching (-Wincomplete-patterns), няма да отхвърли програмата. Но е добре да я напишете: така функцията е пълна и точна за всеки вход, който типът допуска. Строго погледнато, клаузата дори се изпълнява при fromSum (Right undefined) и тогава се разминава, защото undefined е ⊥, а не стойност. absurd е точно елиминацията на началния обект: от нищо следва всичко, защото случаят е празен.</p>
+<p>Комутативността е размяна на етикетите. Стрелка от a + b е двойка (f, g), стрелка от b + a е двойка (g, f) и биекцията е размяна на съставките. В код това е функция, която е собствената си обратна:</p>
+<figure class="codeblock"><figcaption><span class="code-label">Пробвайте в GHCi</span><span>Haskell</span></figcaption><pre><code>λ :{
+swapSum :: Either a b -&gt; Either b a
+swapSum (Left x)  = Right x
+swapSum (Right y) = Left y
+:}
+λ swapSum (Left 7)
+Right 7
+λ swapSum (swapSum (Left 7))
+Left 7</code></pre></figure>
+<p>Асоциативността е прегрупиране на вложени етикети. Стойност от (a + b) + c е един от три случая: Left (Left a), Left (Right b) или Right c. Стойност от a + (b + c) е същите три случая с други скоби: Left a, Right (Left b) или Right (Right c). Стрелките, излизащи от двете страни, са тройки функции и биекцията е пренареждане на тройката. Вложените pattern-и като Left (Right b) са точно записът на тези тройки в код.</p>
+
+<h2><strong>Функториалност: сума вътре, преобразуване отвън</strong></h2>
+<p>Остава един въпрос: какво става, когато съставките на сумата се преобразуват? Нека f е стрелка от a към a′, а g е стрелка от b към b′. Искаме стрелка от a + b към a′ + b′, която преобразува стойността вътре, без да пипа етикета.</p>
+<p>Универсалното свойство я дава веднага. Трябва двойка стрелки: от a към a′ + b′ и от b към a′ + b′. Първата е Left след f, втората е Right след g. Двойката определя единствена стрелка от сумата и тя се записва f + g като действие върху сумата. Записът (f, g) пазим за двойката функции, която подаваме на either, за да не се бъркат двете неща.</p>
+<figure><svg viewBox="0 0 600 320" width="600" height="320" style="background:transparent;max-width:100%" font-family="Georgia,'Times New Roman',serif" font-style="italic"><defs><marker id="ahk" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="currentColor"/></marker><marker id="ahb" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#6ea8ff"/></marker><marker id="ahr" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#ff7a6e"/></marker></defs><text x="90" y="55" font-size="20" fill="currentColor" text-anchor="middle">a</text><text x="90" y="265" font-size="20" fill="currentColor" text-anchor="middle">b</text><text x="300" y="165" font-size="20" fill="currentColor" text-anchor="middle">a + b</text><text x="520" y="55" font-size="20" fill="currentColor" text-anchor="middle">a′</text><text x="520" y="265" font-size="20" fill="currentColor" text-anchor="middle">b′</text><text x="520" y="165" font-size="20" fill="currentColor" text-anchor="middle">a′ + b′</text><line x1="115" y1="68" x2="258" y2="140" stroke="currentColor" stroke-width="1.1" marker-end="url(#ahk)"/><text x="165" y="88" font-size="16" fill="currentColor" text-anchor="middle">Left</text><line x1="115" y1="252" x2="258" y2="190" stroke="currentColor" stroke-width="1.1" marker-end="url(#ahk)"/><text x="165" y="248" font-size="16" fill="currentColor" text-anchor="middle">Right</text><line x1="350" y1="158" x2="468" y2="158" stroke="#ff7a6e" stroke-width="1.1" marker-end="url(#ahr)"/><text x="409" y="140" font-size="17" fill="#ff7a6e" text-anchor="middle">f + g</text><line x1="140" y1="48" x2="468" y2="48" stroke="#6ea8ff" stroke-width="1.1" marker-end="url(#ahb)"/><text x="304" y="36" font-size="18" fill="#6ea8ff" text-anchor="middle">f</text><line x1="140" y1="272" x2="468" y2="272" stroke="#6ea8ff" stroke-width="1.1" marker-end="url(#ahb)"/><text x="304" y="298" font-size="18" fill="#6ea8ff" text-anchor="middle">g</text><line x1="505" y1="78" x2="505" y2="132" stroke="currentColor" stroke-width="1.1" marker-end="url(#ahk)"/><text x="528" y="112" font-size="15" fill="currentColor" text-anchor="middle">Left</text><line x1="505" y1="242" x2="505" y2="198" stroke="currentColor" stroke-width="1.1" marker-end="url(#ahk)"/><text x="528" y="228" font-size="15" fill="currentColor" text-anchor="middle">Right</text></svg></figure>
+<p>Това е функториалността на сумата: тя повдига двойка стрелки до стрелка между сумите. В Haskell същото прави bimap, който ще видим при бифункторите в Глава 12, защото Either е бифунктор:</p>
+<figure class="codeblock"><figcaption><span class="code-label">Пробвайте в GHCi</span><span>Haskell</span></figcaption><pre><code>λ import Data.Bifunctor (bimap)
+λ bimap (+1) length (Left 41)
+Left 42
+λ bimap (+1) length (Right "котка")
+Right 5</code></pre></figure>
+<p>Етикетът оцелява, товарът се преобразува. И законите на функторите, които Глава 12 ще формулира, важат и тук: повдигането на идентичности дава идентичност, повдигането на композиции е композиция на повдиганията. Доказателството е пак универсалното свойство: двете страни на равенството са стрелки от сума, които съвпадат върху двете съставки, значи са една и съща стрелка.</p>
+<p>Тук кръгът се затваря. Сумата не е само тип данни, тя е функтор от продуктовата категория, точно както бифункторите от Глава 12 ще обещаят. Конструкцията и функториалността ѝ идват от един и същ договор.</p>
+
+<h2><strong>Кокартезианска и моноидална категория</strong></h2>
+<p>Категория, в която всеки два обекта имат сума и има начален обект, се нарича кокартезианска, а сумата в нея - копроизведение. Представката „ко-“ означава, че стрелките в дефиницията са обърнати спрямо произведението, което идва в Глава 13.</p>
+<p>Копроизведението зависи от категорията, защото договорът е един, а изпълнението му е различно. В Set то е несвързаното обединение на множества. В категорията на групите е свободното произведение, което е много по-голямо от обединение. В абелевите групи е директната сума. Ето връзката със заглавието на тази книга: „сума“ не е конкретна конструкция, а договор, и всяка категория го изпълнява по свой начин.</p>
+<p>Съберете свойствата: операцията + има неутрален елемент 0, комутативна е, асоциативна е и е функториална. Категория с такава операция се нарича симетрична моноидална, когато изоморфизмите за асоциативност, неутрален елемент и комутативност са естествени и удовлетворяват условията за кохерентност - петоъгълника, триъгълника и шестоъгълника. Тук кохерентността не я проверяваме, само я назоваваме, за да знаете, че името моноидална обещава повече от списъка свойства. Когато операцията е сумата, моноидалната структура се нарича кокартезианска.</p>
+<p>Името е тежко, съдържанието е детско: това е събирането от училище, пренесено върху обекти. Нулата не променя нищо, редът на събираемите не променя резултата, скобите не променят резултата. Разликата е само че тук равенствата са изоморфизми, а не буквални равенства, защото етикетите се местят и трябва да помним как.</p>
+<p>В Глава 13, след функторите, ще видим огледалната конструкция: произведение, двойки и проекции. Там операцията ще е умножение, неутралният елемент ще е 1, а стрелките в дефиницията ще влизат, вместо да излизат. Който е разбрал сумата, вече знае произведението - трябва само да обърне всяка стрелка.</p>
 
 <h2><strong>Упражнения</strong></h2>
-<div class="exercise"><p><strong>Упражнение 1.</strong> Дефинирайте тип <code>data Box a = Box a</code> и напишете инстанция на <code>Functor</code> за него. После проверете двата закона върху конкретна стойност и конкретни функции.</p></div>
-<div class="exercise"><p><strong>Упражнение 2.</strong> Типът <code>data Tagged a = Tagged String a</code> носи етикет и стойност. Напишете <code>fmap</code> за него така, че етикетът да не се пипа. Покажете, че този тип е произведение на двата полюса от главата - <code>Constant String</code> и <code>Identity</code> - и обяснете защо законите пак се изпълняват.</p></div>
-<div class="exercise"><p><strong>Упражнение 3.</strong> Покажете, че <code>Identity</code> и <code>Constant c</code> изпълняват и двата закона, за идентичността и за композицията. За <code>Constant</code> обяснете с думи защо там няма какво да се обърка.</p></div>
-<div class="exercise"><p><strong>Упражнение 4.</strong> Напишете инстанция на <code>Bifunctor</code> за <code>Either</code>, без да гледате библиотеката. Внимание: ако сте внесли <code>Data.Bifunctor</code> без ограничение, инстанцията вече съществува и GHCi ще се оплаче от дублиране - внесете само класа с <code>import Data.Bifunctor (Bifunctor(..))</code> или пробвайте в чист модул. Проверете я върху <code>Left</code> и върху <code>Right</code> поотделно.</p></div>
-<div class="exercise"><p><strong>Упражнение 5.</strong> Имате предикат <code>Predicate (\n -&gt; n &gt; 100)</code> върху числа. С <code>contramap</code> направете от него предикат върху списъци, който отговаря дали списъкът има повече от сто елемента. Коя функция подадохте на <code>contramap</code> и в коя посока върви тя?</p></div>
-<div class="exercise"><p><strong>Упражнение 6.</strong> Определете полярността на a в типовете <code>(a -&gt; Int) -&gt; Int</code>, <code>Int -&gt; a -&gt; Int</code>, <code>((a -&gt; Bool) -&gt; a)</code> и <code>a -&gt; a</code>. За кой от тях може да се напише <code>Functor</code>, за кой <code>Contravariant</code> и за кой нито едното?</p></div>
-<div class="exercise"><p><strong>Упражнение 7.</strong> С <code>Compose</code> направете стойност от тип <code>Compose Maybe [] Int</code> и приложете <code>fmap (*2)</code> върху нея. После разменете реда: <code>Compose [] Maybe Int</code>. Какво се промени в смисъла на структурата?</p></div>
-<div class="exercise"><p><strong>Упражнение 8.</strong> В срезовата категория C/c вземете два обекта p : e -&gt; c и p' : e' -&gt; c и стрелка f : e -&gt; e' между тях. Покажете, че идентичността на e е стрелка в C/c и че композицията на две такива стрелки пак затваря триъгълника. С други думи, проверете, че C/c наистина е категория.</p></div>
-<div class="summary-box"><p><strong>Накратко.</strong> Функторът пренася обекти и стрелки между категории, като пази идентичностите и композицията. В Haskell това са типовите конструктори с <code>fmap</code> и двата закона. Функторът може да слива и да пропуска, както показват <code>Identity</code> и <code>Constant</code>. Два параметъра дават бифунктор, обърната посока дава контравариантен функтор, двете заедно - профунктор. Хом-множеството C(a, b) е профунктор и дава двете гледни точки C(a, -) и C(-, b). Функторите се композират чрез <code>Compose</code>, а категориите с функторите между тях образуват Cat.</p></div>
+<p><strong>Упражнение 1.</strong> Дефинирайте тип за посока на света с четири конструктора и функция, която за всяка посока връща обратната ѝ. Колко е този тип като сума от единици и колко функции от него към Bool съществуват?</p>
+<p><strong>Упражнение 2.</strong> Напишете четирите функции от Bool към Bool като pattern matching, без if. Коя от тях е идентичността и коя е отрицанието?</p>
+<p><strong>Упражнение 3.</strong> Типът за резултат от търсене в телефонен указател е или намерен номер, или съобщение, че името липсва. Запишете го като Either с подходящи типове и напишете функция, която превръща резултата в низ за показване, чрез either.</p>
+<p><strong>Упражнение 4.</strong> Колко стойности има Either Bool Season, където Season е типът от главата? Колко стойности има Maybe Season? Обяснете броенето чрез аритметиката на сумите.</p>
+<p><strong>Упражнение 5.</strong> Напишете двете функции на изоморфизма между Either a Void и a за произволно a. Защо втората клауза на едната от тях не се изпълнява за истинска стойност, защо е добре въпреки това да я напишете и какво прави тя при Right undefined?</p>
+<p><strong>Упражнение 6.</strong> Покажете, че swapSum, приложена два пъти, е идентичността. После кажете с думи защо това прави swapSum изоморфизъм, а не просто функция.</p>
+<p><strong>Упражнение 7.</strong> С bimap преобразувайте Either Int String, като числото се удвои, а низът се превърне в дължината му. Какъв е типът на резултата? Какво става с етикетите?</p>
+<p><strong>Упражнение 8.</strong> По-трудно. С лемата на Йонеда покажете, че (a + b) + c е изоморфно на a + (b + c): опишете стрелките, излизащи от двете страни, като тройки и посочете биекцията между тях. Къде в аргумента се ползва универсалното свойство?</p>
 
-<div class="lesson-link"><span>Haskell пътечка към тази глава: </span><span><a href="https://359haskelljunkie.github.io/na-grupi-i-monadi/h10.html">H10. Functor на практика: fmap</a></span></div>
-<nav class="pager" aria-label="Навигация между страници"><a href="chapter-01-ciphers.html"><small>Предишна</small>Глава 1. Шифри в Haskell</a><a class="next" href="chapter-12.html"><small>Следваща</small>Типове суми: или това, или онова</a></nav>
+<div class="summary-box"><p><strong>Накратко.</strong> Типът сума a + b събира две възможности с етикет коя е избрана. Влиза се с инекциите Left и Right, излиза се с двойка функции, по една за всеки случай, и тази биекция е универсалното свойство, което дефинира сумата. Bool е 1 + 1, Maybe a е 1 + a, Either a b е общата сума. В логиката сумата е „или“ с посочено доказателство. Аритметиката ѝ е като на събирането: 0 е неутрален елемент, редът и скобите не променят резултата с точност до изоморфизъм, а преобразуването на съставките се повдига чрез bimap. Категория с всички суми е кокартезианска и симетрична моноидална.</p></div>
+
+<div class="lesson-link"><span>Haskell пътечка към тази глава: </span><span><a href="https://359haskelljunkie.github.io/na-grupi-i-monadi/h05.html">H5. Maybe и Either на практика</a></span></div>
+<nav class="pager" aria-label="Навигация между страници"><a href="chapter-01-ciphers.html"><small>Предишна</small>Глава 1. Шифри в Haskell</a><a class="next" href="chapter-12.html"><small>Следваща</small>Функтори</a></nav>
 </article></main>
 <footer>Intus - черната книга на Haskell - <span style="font-size:.85em">haskell junkie</span></footer>
 <script>(function(){var b=document.querySelector('.theme-toggle');function sync(){var l=document.documentElement.classList.contains('light');b.textContent=l?'Черна тема':'Светла тема';b.setAttribute('aria-pressed',l?'true':'false')}b.addEventListener('click',function(){var l=document.documentElement.classList.toggle('light');try{localStorage.setItem('intus-theme',l?'light':'dark')}catch(e){}sync()});sync()})();</script>
