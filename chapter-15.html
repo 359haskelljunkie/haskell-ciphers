@@ -100,123 +100,158 @@ html.light .theme-toggle:hover{background:#fdeef6;color:#d63384;border-color:#d6
 <main class="wrap"><article class="reading">
 <p class="chapter-kicker">Глава 15</p><h1>Функционални типове: стрелки като неща</h1>
 
-<p>Досега стрелките бяха пътища между обекти. Функцията водеше от тип към тип, композицията слепваше пътища, а ние гледахме къде се стига.</p>
-<p>Сега идва една тиха, но голяма промяна на гледната точка: самата стрелка може да стане нещо. Може да я подадем като аргумент. Може да я върнем като резултат. Може да я сложим в списък, да я изберем според условие, да я запомним за по-късно.</p>
-<p>Това е сърцето на функционалното програмиране. Не защото е модерно, а защото е естествено: ако функцията е начин да се мине от едно нещо към друго, защо този начин да не бъде също нещо, с което работим?</p>
-<h2><strong>Функция като аргумент</strong></h2>
-<p>Представете си, че искаме да удвоим всяко число в списък. После искаме да го увеличим с едно. После да проверим дали е четно. Машината е една и съща: минаваме през списъка и прилагаме нещо към всеки елемент. Различно е само това „нещо“.</p>
-<p>В Haskell това се казва направо:</p>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
-map (*2) [1, 2, 3]
--- [2, 4, 6]
-map (+1) [1, 2, 3]
--- [2, 3, 4]
-map even [1, 2, 3]
--- [False, True, False]</code></pre></figure>
-<p>Функцията map приема друга функция като аргумент. Такава функция се нарича функция от по-висок ред. Името звучи тежко, идеята е проста: една машина приема друга, по-малка машина като сменяема част.</p>
-<p>Същото става при сортиране. Сортирането не трябва да знае дали сравняваме числа, думи или хора по възраст. То трябва само да може да пита: „това преди онова ли е?“ Отговорът на този въпрос е функция, която му подаваме отвън.</p>
-<h2><strong>Типът на функцията</strong></h2>
-<p>Ако f превръща a в b, пишем:</p>
-<figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Само за четене
-f :: a -&gt; b</code></pre></figure>
-<p>Тук a -&gt; b е тип. Не стойност, не стрелка между типове в стария смисъл, а тип, чиито стойности са функции. Математиците го наричат експоненциален обект и го пишат b^a. Името идва от броенето: ако a има няколко възможности, а b има няколко възможности, функциите от a към b са много повече, защото за всеки вход трябва да изберем изход.</p>
-<p>За начинаещия е достатъчно това: a -&gt; b е типът на начините да се мине от a към b.</p>
-<p>И щом е тип, можем да имаме стойности от него. Например:</p>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
-:{
-double :: Int -&gt; Int
-double n = n * 2
-:}
-:{
-applyTwice :: (Int -&gt; Int) -&gt; Int -&gt; Int
-applyTwice f n = f (f n)
-:}
-applyTwice double 3
--- 12</code></pre></figure>
-<p>Тук double не е извикана. Тя е подадена като нещо. Скобите в (Int -&gt; Int) казват: първият аргумент не е число, а функция от число към число.</p>
-<h2><strong>Как се използва функция</strong></h2>
-<p>С функция се прави едно нещо: прилага се към аргумент.</p>
-<p>Ако имаме функция f :: a -&gt; b и стойност x :: a, получаваме f x :: b. Това е цялата ѝ употреба. Не можем да я отворим и да погледнем вътре. Не можем да я сравним с друга функция, за да видим дали са еднакви във всички случаи. Можем само да я пробваме с входове и да гледаме изходите.</p>
-<p>В теорията на категориите това прилагане се записва като стрелка:</p>
-<figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Само за четене
-apply :: (a -&gt; b, a) -&gt; b
-apply (f, x) = f x</code></pre></figure>
-<p>Тоест: дайте ми двойка от функция и аргумент, ще ви върна резултата. В Haskell прилагането е вградено в езика и обикновено не пишем apply. Пишем просто f x. Но идеята е същата и е добре да се види веднъж гола.</p>
-<p>Има и оператор $, който прави същото, но се чете по-удобно в дълги изрази:</p>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
-double $ 3 + 4
--- 14</code></pre></figure>
-<p>Без $ щяхме да напишем double (3 + 4). Малка разлика, но в дълъг код спестява скоби и главоболие.</p>
-<h2><strong>Две функции наведнъж: кариране</strong></h2>
-<p>Функция на два аргумента може да се запише по два начина.</p>
-<p>Първият начин приема двойка:</p>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
-:{
-addPair :: (Int, Int) -&gt; Int
-addPair (x, y) = x + y
-:}
-addPair (3, 4)
--- 7</code></pre></figure>
-<p>Вторият начин приема първото число и връща функция, която чака второто:</p>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
-:{
-add :: Int -&gt; Int -&gt; Int
-add x y = x + y
-:}
-add 3 4
--- 7</code></pre></figure>
-<p>Типът Int -&gt; Int -&gt; Int се чете като Int -&gt; (Int -&gt; Int): дай ми едно число и ще ти върна функция, която очаква второ число. Това се нарича кариране, по името на логика Хаскел Къри, на когото е кръстен и езикът.</p>
-<p>Карирането не е трик за пестене на скоби. То позволява частично прилагане: да дадем част от аргументите сега и да запазим останалата функция за после.</p>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
-:{
-addTen :: Int -&gt; Int
-addTen = add 10
-:}
-addTen 5
--- 15</code></pre></figure>
-<p>addTen е нова функция, направена от старата, като сме ѝ дали първия аргумент предварително. Това е като да настроим машина и да я оставим готова за работа.</p>
-<p>Между двата записа има изоморфизъм, в смисъла на Глава 10: можем да минаваме напред и назад, без да губим информация. В Haskell тези преходи вече съществуват и се казват curry и uncurry. Не ги дефинирайте наново, те са готови:</p>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi: curry и uncurry вече съществуват
-curry addPair 3 4
--- 7
-uncurry add (3, 4)
--- 7</code></pre></figure>
-<h2><strong>Функция, която помни: затваряне</strong></h2>
-<p>Понякога функцията носи със себе си стойности от мястото, където е създадена.</p>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
-:{
-makeAdder :: Int -&gt; (Int -&gt; Int)
-makeAdder n = \x -&gt; x + n
-:}
-addFive = makeAdder 5
-addFive 10
--- 15</code></pre></figure>
-<p>Тук \x -&gt; x + n е функция без име, ламбда. Когато makeAdder 5 я създаде, тя запомня, че n е 5. После, където и да я извикаме, тя носи тази петица със себе си. Такава функция се нарича затваряне, защото е затворила в себе си част от средата, в която е родена.</p>
-<p>Това е много практично. Така правим функции по поръчка: една за добавяне на пет, друга за добавяне на десет, трета за проверка дали текст започва с дадена дума. Машината се настройва веднъж и после работи сама.</p>
-<p>В езика на категориите средата е обект, от който идват запомнените стойности. Функцията с памет е стрелка от тази среда към функционалния тип. За Част I е достатъчно да се види идеята: функцията може да носи контекст.</p>
-<h2><strong>Ламбда: функция без име</strong></h2>
-<p>Обратната черта \ в Haskell е ламбда, изписана с клавиатура. Записът:</p>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
-(\x -&gt; x + 1) 41
--- 42</code></pre></figure>
-<p>означава: вземи x, върни x + 1, и веднага приложи това към 41.</p>
-<p>Ламбдата е полезна, когато функцията е малка и ни трябва само на едно място. Не е нужно да ѝ даваме име и да я описваме отделно. Но ако функцията стане дълга или се използва на няколко места, име е по-добре. Кодът се чете от хора.</p>
-<p>Има едно просто правило за ламбдите: прилагането отменя ламбдата. Ако напишем (\x -&gt; x + 1) 41, резултатът е 41 + 1. Заместваме x с 41 и продължаваме. Математиците наричат това бета редукция. Името е страшно, действието е заместване, което сте правили в училище.</p>
-<h2><strong>Функцията като импликация</strong></h2>
-<p>В логиката функционалният тип A -&gt; B съответства на твърдението „ако A, то B“. Функцията е доказателство, че от A можем да стигнем до B. Прилагането ѝ към доказателство за A дава доказателство за B.</p>
-<p>Логиците наричат това modus ponens: ако имаме „ако вали, земята е мокра“ и имаме „вали“, получаваме „земята е мокра“.</p>
-<p>Не е нужно да ставате логик, за да използвате това. Полезно е като гледна точка: типът е твърдение, програмата е доказателство, а функцията е път от едно твърдение към друго. Книгата вече няколко пъти мина покрай тази идея. Тук тя се вижда най-ясно.</p>
-<h2><strong>Какво следва от това</strong></h2>
-<p>Когато функциите станат неща, езикът става много по-силен. Можем да подаваме поведение като аргумент, вместо да копираме код. Можем да връщаме настроени машини. Можем да описваме какво да се направи, отделно от това кога да се направи.</p>
-<p>Това е и причината Haskell да изглежда странен в началото. В много езици функцията е команда, която се изпълнява. Тук тя е стойност, която се пренася, комбинира и прилага, когато потрябва.</p>
-<p>Стрелката вече не е само път. Тя е и пътник.</p>
+<p>В Глава 11 събирахме обекти, в Глава 12 ги умножавахме, а в Глави 13 и 14 пренасяхме цели категории и сравнявахме пренасянията. Сега идва операцията, която прави функционалното програмиране възможно: самата стрелка става обект. Функцията може да бъде аргумент, резултат, елемент на списък и стойност, която избирате според условие и прилагате по-късно.</p>
+<p>Ето три правила за цена, държани в един списък. Никое от тях не е приложено, докато не го извадите и не му подадете число:</p>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ rules = [(* 2), (+ 5), \n -&gt; n * n] :: [Int -&gt; Int]
+λ map (\rule -&gt; rule 3) rules
+[6,8,9]</code></pre></figure>
+<p>Типът <code>Int -&gt; Int</code> не е стрелка между типове в стария смисъл. Той е тип, чиито стойности са стрелки. В теорията на категориите обектът на стрелките от <code>a</code> към <code>b</code> се нарича експоненциален обект и се пише b<sup>a</sup>. В Haskell същият обект се пише <code>a -&gt; b</code>. Показателят стои отляво, основата отдясно, точно както при числата: първо се чете резултатът, после входът, от който зависи.</p>
+<p>Както при сумата и произведението, няма да дефинираме експоненциала с вътрешно устройство. Ще го дефинираме с договор: как се използва една негова стойност и как се построява такава стойност отвън. Тези две правила - елиминиране и въвеждане - са цялата глава.</p>
+
+<h2><strong>Елиминиране: прилагането като стрелка eval</strong></h2>
+<p>С функция се прави едно нещо: прилага се към аргумент. Не можете да я отворите, да сравните две функции за равенство във всички случаи или да извадите от нея формула. Можете само да ѝ дадете вход и да получите изход. Затова елиминирането на функционалния тип е прилагането, записано като една стрелка от произведение:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>eval : b^a × a -&gt; b</code></pre></figure>
+<p>Входът е двойка: първо самата функция като елемент на b<sup>a</sup>, после аргументът от тип <code>a</code>. Изходът е резултатът от тип <code>b</code>. В Haskell това е:</p>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ eval (f, x) = f x
+λ eval ((* 2), 21)
+42
+λ :type eval
+eval :: (a -&gt; b, a) -&gt; b</code></pre></figure>
+<p>Тук <code>eval</code> е ваша локална дефиниция в сесията, не библиотечна функция, която трябва да внасяте. Езикът вече има вградено прилагане: записът <code>f x</code> прави същото без двойка. Има и операторът <code>$</code> от Prelude, който е карираната форма на същото действие:</p>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ :type ($)
+($) :: (a -&gt; b) -&gt; a -&gt; b
+λ (* 2) $ 20 + 1
+42</code></pre></figure>
+<p>Разликата е само в свързването: обикновеното прилагане свързва най-силно и наляво, а <code>$</code> свързва слабо и надясно, затова спестява скоби в дълги изрази. Категоричното съдържание е едно: <code>eval</code> е единственият начин да се консумира елемент на експоненциала.</p>
+<p>Забележете и ролята на произведението от Глава 12. Елемент на b<sup>a</sup> е стрелка 1 -&gt; b<sup>a</sup>, елемент на <code>a</code> е стрелка 1 -&gt; a, а двойката им е стрелка 1 -&gt; b<sup>a</sup> × a. След <code>eval</code> получавате елемент на <code>b</code>. Така прилагането, което преди беше външна операция върху стрелки, става стрелка вътре в категорията.</p>
+
+<h2><strong>Въвеждане: универсалното свойство</strong></h2>
+<p>Обратният въпрос е по-интересен. Кога една стрелка построява функции? Нека <code>c</code> е обект на параметрите: настройка, среда, контекст. Стрелка h : c -&gt; b<sup>a</sup> означава, че всеки параметър определя една функция от <code>a</code> към <code>b</code>. Как да проверим такава стрелка? Даваме ѝ и параметър, и аргумент, тоест минаваме през c × a, превръщаме първата съставка с h, а втората оставяме непокътната, и накрая прилагаме получената функция:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>eval ∘ (h × id_a) : c × a -&gt; b</code></pre></figure>
+<p>Тук h × id<sub>a</sub> е повдигането на двойка стрелки върху произведение, което познавате от Глава 12 чрез <code>bimap</code>: първата съставка се преобразува, втората се пази. Универсалното свойство на експоненциала казва, че този път е обратим по единствен начин. За всяка стрелка f : c × a -&gt; b съществува точно една стрелка h : c -&gt; b<sup>a</sup>, за която триъгълникът комутира:</p>
+<figure><svg viewBox="0 0 480 220" width="480" height="220" style="background:transparent;max-width:100%" font-family="Georgia,'Times New Roman',serif" font-style="italic"><defs><marker id="f15k1" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="currentColor"/></marker><marker id="f15b1" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#6ea8ff"/></marker><marker id="f15r1" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#ff7a6e"/></marker></defs><text x="105" y="48" font-size="20" fill="currentColor" text-anchor="middle">c × a</text><text x="105" y="188" font-size="20" fill="currentColor" text-anchor="middle">b<tspan dy="-8" font-size="14">a</tspan><tspan dy="8"> × a</tspan></text><text x="395" y="118" font-size="20" fill="currentColor" text-anchor="middle">b</text><line x1="105" y1="62" x2="105" y2="158" stroke="currentColor" stroke-width="1.1" marker-end="url(#f15k1)"/><text x="72" y="115" font-size="17" fill="currentColor" text-anchor="middle">h × id</text><line x1="175" y1="181" x2="365" y2="125" stroke="#ff7a6e" stroke-width="1.1" marker-end="url(#f15r1)"/><text x="270" y="178" font-size="17" fill="#ff7a6e" text-anchor="middle">eval</text><line x1="150" y1="45" x2="365" y2="105" stroke="#6ea8ff" stroke-width="1.1" marker-end="url(#f15b1)"/><text x="265" y="58" font-size="17" fill="#6ea8ff" text-anchor="middle">f</text></svg></figure>
+<p>Синята стрелка е дадената зависимост от параметър и аргумент заедно. Червената е прилагането. Черната е единствената стрелка, която опакова параметъра във функция така, че двата маршрута от c × a към b да съвпадат. Съществуването казва, че всяка зависимост от двойка може да се опакова. Единствеността казва, че опаковката не добавя и не губи нищо: функцията е определена от всичките си стойности.</p>
+<p>Това е същият вид договор като при сумата и произведението, но с нова посока на четене. Произведението се дефинираше чрез стрелките, които влизат в него. Сумата - чрез стрелките, които излизат от нея. Експоненциалът се дефинира чрез стрелките, които влизат в него, но проверката минава през произведение с <code>a</code> и през <code>eval</code>. Затова той не съществува сам: трябват му произведение и терминален обект, за да има смисъл въпросът.</p>
+<p>Частният случай c = 1 е поучителен. Тогава f : 1 × a -&gt; b е, с точност до изоморфизма 1 × a ≅ a от Глава 12, просто стрелка a -&gt; b. А h : 1 -&gt; b<sup>a</sup> е елемент на експоненциала. Универсалното свойство става биекция между стрелките a -&gt; b и елементите на обекта b<sup>a</sup>. Стрелките и елементите на обекта на стрелките са две записи на едно и също нещо. Категория, в която хом-множествата са представени от обекти вътре в нея, се нарича затворена спрямо тази операция, и оттук идва името по-долу.</p>
+
+<h2><strong>Кариране: биекцията с име</strong></h2>
+<p>В Haskell универсалното свойство има две готови имена. Стрелката f : c × a -&gt; b е функция на двойка, а h : c -&gt; b<sup>a</sup> е функция, която връща функция. Преходът между тях е карирането:</p>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ :type curry
+curry :: ((a, b) -&gt; c) -&gt; a -&gt; b -&gt; c
+λ :type uncurry
+uncurry :: (a -&gt; b -&gt; c) -&gt; (a, b) -&gt; c
+λ :{
+λ area :: (Int, Int) -&gt; Int
+λ area (w, h) = w * h
+λ :}
+λ curry area 6 7
+42
+λ uncurry (*) (6, 7)
+42</code></pre></figure>
+<p><code>curry</code> и <code>uncurry</code> вече съществуват в Prelude. Не ги дефинирайте наново, защото ще засенчите библиотечните и ще се объркате кой вариант използвате. Типът <code>a -&gt; b -&gt; c</code> се чете като <code>a -&gt; (b -&gt; c)</code>, защото стрелката на типа свързва надясно. Затова функция на два аргумента в Haskell почти винаги е функция на един аргумент, която връща функция. Частичното прилагане е директна последица: давате първия аргумент сега и запазвате останалата функция за после.</p>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ strip6 = curry area 6
+λ :type strip6
+strip6 :: Int -&gt; Int
+λ map strip6 [1, 2, 3]
+[6,12,18]</code></pre></figure>
+<p>Биекцията не е просто размяна на скоби. Тя е естествена в смисъла на Глава 14: съгласува се с преобразуване на параметрите и на резултата. Ако u : c' -&gt; c сменя параметъра преди опаковането, редът няма значение:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>curry (f ∘ (u × id_a))  =  curry f ∘ u
+curry (v ∘ f)           =  (v ∘ -) ∘ curry f        за v : b -&gt; b'</code></pre></figure>
+<figure><svg viewBox="0 0 520 220" width="520" height="220" style="background:transparent;max-width:100%" font-family="Georgia,'Times New Roman',serif" font-style="italic"><defs><marker id="f15k2" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="currentColor"/></marker><marker id="f15b2" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#6ea8ff"/></marker></defs><text x="130" y="48" font-size="19" fill="currentColor" text-anchor="middle">C(c × a, b)</text><text x="390" y="48" font-size="19" fill="currentColor" text-anchor="middle">C(c, b<tspan dy="-8" font-size="13">a</tspan><tspan dy="8">)</tspan></text><text x="130" y="188" font-size="19" fill="currentColor" text-anchor="middle">C(c' × a, b)</text><text x="390" y="188" font-size="19" fill="currentColor" text-anchor="middle">C(c', b<tspan dy="-8" font-size="13">a</tspan><tspan dy="8">)</tspan></text><line x1="215" y1="41" x2="305" y2="41" stroke="#6ea8ff" stroke-width="1.1" marker-end="url(#f15b2)"/><text x="260" y="30" font-size="16" fill="#6ea8ff" text-anchor="middle">curry</text><line x1="215" y1="181" x2="305" y2="181" stroke="#6ea8ff" stroke-width="1.1" marker-end="url(#f15b2)"/><text x="260" y="205" font-size="16" fill="#6ea8ff" text-anchor="middle">curry</text><line x1="130" y1="62" x2="130" y2="160" stroke="currentColor" stroke-width="1.1" marker-end="url(#f15k2)"/><text x="82" y="115" font-size="15" fill="currentColor" text-anchor="middle">- ∘ (u × id)</text><line x1="390" y1="62" x2="390" y2="160" stroke="currentColor" stroke-width="1.1" marker-end="url(#f15k2)"/><text x="442" y="115" font-size="15" fill="currentColor" text-anchor="middle">- ∘ u</text></svg></figure>
+<p>Квадратът казва: първо сменете параметъра и после опаковайте, или първо опаковайте и после сменете параметъра на получената функция - резултатът е същият. Това е точно условието биекцията да не зависи от произволен избор на представяне. По-късно тази двойка операции, умножение с <code>a</code> отляво и степенуване с <code>a</code> отдясно, ще получи общото име спрегнати функтори. Тук е достатъчно да видите квадрата.</p>
+
+<h2><strong>Ламбда, среда и затваряне</strong></h2>
+<p>Обектът <code>c</code> от универсалното свойство има и програмно име: среда. Когато пишете израз със свободни променливи, те идват от средата. Ламбда абстракцията опакова израза заедно със средата му и така построява елемент на функционалния тип. Такава функция със запомнена среда се нарича затваряне.</p>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ :{
+λ discount :: Int -&gt; Int -&gt; Int
+λ discount percent = \price -&gt; price - price * percent `div` 100
+λ :}
+λ sale = discount 25
+λ map sale [100, 200, 40]
+[75,150,30]</code></pre></figure>
+<p>Тук средата е едно число, процентът. В общия случай средата е произведение на типовете на всички свободни променливи, както произведението от Глава 12 събира няколко съставки в една. Празната среда е терминалният обект 1: функция без свободни променливи не запомня нищо и затова е просто стрелка a -&gt; b, опакована като елемент на b<sup>a</sup>.</p>
+<p>Типовата теория записва същите две правила като правила за извод. Въвеждането е ламбда абстракцията: ако в среда с x : A изразът t има тип B, то \x -&gt; t има тип A -&gt; B. Елиминирането е прилагането: от f : A -&gt; B и x : A получавате f x : B. А изчислението, което ги свързва, е бета редукцията: прилагането отменя абстракцията чрез заместване.</p>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ (\x -&gt; x * x + 1) 4
+17
+λ (\f x -&gt; f (x + 1)) (* 3) 4
+15</code></pre></figure>
+<p>В първия ред x се замества с 4 и получавате 4 * 4 + 1. Във втория заместването става два пъти: първо f става (* 3), после x става 4, и остава (4 + 1) * 3. При заместване внимавайте имената да не се сблъскат: свободна променлива не бива да бъде уловена от вътрешна ламбда със същото име. Преименуването на свързана променлива, алфа конверсията, не променя функцията.</p>
+<p>Обратната посока е ета конверсията: \x -&gt; f x и f описват една и съща функция, защото върху всеки вход дават еднакъв изход. В чистия тотален свят това е равенство. В Haskell има уговорка: ако f е ⊥, ламбдата е стойност, която чака аргумент, а самата f не е, и <code>seq</code> може да различи двете. Затова ета равенството важи за поведението върху аргументи, не за всяка проверка на дефинираност.</p>
+<p>В логиката същата конструкция е импликацията. Типът A -&gt; B е твърдението „ако A, то B“, а функцията е доказателство, че от доказателство за A се строи доказателство за B. Прилагането <code>eval</code> е modus ponens: от доказателство за A -&gt; B и доказателство за A получавате доказателство за B. Карирането е познатата логическа еквивалентност между „C и A заедно дават B“ и „C дава, че A дава B“. Трите езика - категории, типове и логика - описват един договор с различни думи.</p>
+
+<h2><strong>Сума и произведение, прочетени отново</strong></h2>
+<p>Щом функциите са стойности, договорите от Глави 11 и 12 стават функции от по-висок ред. Договорът на сумата казваше, че двойка стрелки f : a -&gt; c и g : b -&gt; c определя точно една стрелка Either a b -&gt; c. В Haskell това е <code>either</code> от Prelude, а обратната посока се получава с композиция с инекциите:</p>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ describe = (either show (\ok -&gt; if ok then "yes" else "no") :: Either Int Bool -&gt; String)
+λ map describe [Left 7, Right True, Right False]
+["7","yes","no"]
+λ splitEither h = (h . Left, h . Right)
+λ fst (splitEither describe) 7
+"7"</code></pre></figure>
+<p>Типът на <code>describe</code> е <code>Either Int Bool -&gt; String</code>, а <code>splitEither</code> връща двойката функции, от която <code>either</code> би построила същата стрелка. Това е биекцията C(a + b, c) ≅ C(a, c) × C(b, c), записана като код.</p>
+<p>Дуално, договорът на произведението казва, че двойка стрелки f : c -&gt; a и g : c -&gt; b определя точно една стрелка c -&gt; a × b. Ето я с ново име, за да не разчитате на внос:</p>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ fanout f g x = (f x, g x)
+λ fanout length sum [10, 20, 30]
+(3,60)
+λ splitPair h = (fst . h, snd . h)
+λ snd (splitPair (fanout length sum)) [10, 20, 30]
+60</code></pre></figure>
+<p>Библиотеката има същата операция под името <code>(&amp;&amp;&amp;)</code> в модула <code>Control.Arrow</code>. Не е нужно да я внасяте тук: важното е, че <code>fanout</code> и <code>splitPair</code> са двете посоки на биекцията C(c, a × b) ≅ C(c, a) × C(c, b).</p>
+<p>И функториалността от Глави 11 и 12 става видима. <code>bimap</code> повдига двойка функции върху сума и върху произведение:</p>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ import Data.Bifunctor (bimap)
+λ bimap (+ 1) not (Right True)
+Right False
+λ bimap (+ 1) reverse (3, "ab")
+(4,"ba")</code></pre></figure>
+<p>Инстанциите на <code>Bifunctor</code> за <code>Either</code> и за двойката вече съществуват в библиотеката. Ако напишете свои със същите типове, GHCi ще се оплаче от дублирана инстанция. Тук само ги използвате, не ги предефинирате.</p>
+
+<h2><strong>Функториалност на функционалния тип: dimap</strong></h2>
+<p>Остава да попитаме дали самият експоненциал е функториален. В Глава 13 хом-множеството C(a, b) беше профунктор: контравариантно по първия аргумент и ковариантно по втория. Функционалният тип наследява точно това поведение, защото е обектната версия на хом-множеството.</p>
+<p>Нека имате h : a -&gt; b и искате функция c -&gt; d. Преди h трябва да превърнете входа от c в a, а след h трябва да превърнете изхода от b в d. Първата стрелка върви срещу посоката на типа, втората - по посоката:</p>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ adapt before after h = after . h . before
+λ :type adapt
+adapt :: (c -&gt; a) -&gt; (b -&gt; d) -&gt; (a -&gt; b) -&gt; c -&gt; d
+λ adapt length show (* 2) "abcd"
+"8"</code></pre></figure>
+<p>Тук <code>length</code> превръща низа в число, (* 2) удвоява, а <code>show</code> превръща резултата обратно в низ. Операцията се нарича <code>dimap</code> и е методът на класа <code>Profunctor</code> от пакета <code>profunctors</code>, където инстанцията за <code>(-&gt;)</code> вече съществува. В чистия Prelude този клас го няма, затова тук дефинирате локалното <code>adapt</code> със същото тяло, вместо да внасяте пакет заради един пример.</p>
+<p>Двата частни случая вече познавате. Ако фиксирате входа <code>a</code> и преобразувате само изхода, получавате посткомпозиция, и това е <code>fmap</code> за функтора ((-&gt;) a), чиято инстанция също вече съществува в Prelude:</p>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ fmap show (* 2) 21
+"42"
+λ adapt id show (* 2) 21
+"42"</code></pre></figure>
+<p>Ако фиксирате изхода и преобразувате само входа, получавате предкомпозиция, контравариантната посока от Глава 13. Законите са същите като при всеки профунктор: <code>adapt id id</code> не променя функцията, а две последователни адаптации се сливат в една, защото композицията на стрелки е асоциативна.</p>
+
+<h2><strong>Броене, дистрибутивност и бикартезианска затвореност</strong></h2>
+<p>Името „експоненциален“ идва от броенето. Броим в Set, тоест без ⊥, както в Глави 11 и 12. Ако <code>a</code> има m стойности, а <code>b</code> има n, функцията избира изход за всеки вход независимо, затова броят е n<sup>m</sup>. Функциите Bool -&gt; Bool са 2<sup>2</sup> = 4: двете константи, идентичността и отрицанието. Функциите от едноелементен тип са n<sup>1</sup> = n, което е изоморфизмът a<sup>1</sup> ≅ a. Функциите към едноелементен тип са 1<sup>m</sup> = 1. Функциите от празен тип са n<sup>0</sup> = 1: празната функция съществува и е единствена, включително 0<sup>0</sup> = 1 за Void -&gt; Void. А функции от непразен тип към празен няма: 0<sup>m</sup> = 0 при m &gt; 0.</p>
+<p>Уговорката за ⊥ тук е съществена. Haskell не е Set: Bool има и ⊥, функцията може да е ⊥, може да не завършва върху част от входовете, а <code>seq</code> различава неща, които в Set са еднакви. Затова броенето описва тоталния идеален свят, а не броя на програмите, които можете да напишете. Същата уговорка важеше за сумата и произведението, но при функциите разликата е най-голяма, защото ⊥ се крие и в самата функция, и във всеки неин изход.</p>
+<p>Аритметиката продължава да важи с точност до изоморфизъм. Функция от сума е двойка функции, затова b<sup>a + c</sup> ≅ b<sup>a</sup> × b<sup>c</sup>. Кариране на два пъти дава (b<sup>a</sup>)<sup>c</sup> ≅ b<sup>c × a</sup>. А умножението се разпределя върху събирането:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>(b + c) × a  ≅  b × a + c × a</code></pre></figure>
+<figure><svg viewBox="0 0 520 200" width="520" height="200" style="background:transparent;max-width:100%" font-family="Georgia,'Times New Roman',serif" font-style="italic"><defs><marker id="f15b3" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#6ea8ff"/></marker><marker id="f15r3" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#ff7a6e"/></marker></defs><text x="150" y="105" font-size="20" fill="currentColor" text-anchor="middle">b × a + c × a</text><text x="385" y="105" font-size="20" fill="currentColor" text-anchor="middle">(b + c) × a</text><line x1="245" y1="82" x2="315" y2="82" stroke="#6ea8ff" stroke-width="1.1" marker-end="url(#f15b3)"/><text x="280" y="68" font-size="16" fill="#6ea8ff" text-anchor="middle">gather</text><line x1="315" y1="122" x2="245" y2="122" stroke="#ff7a6e" stroke-width="1.1" marker-end="url(#f15r3)"/><text x="280" y="148" font-size="16" fill="#ff7a6e" text-anchor="middle">scatter</text></svg></figure>
+<p>Синята стрелка събира общата съставка <code>a</code> отвън, червената я връща вътре при избраната възможност. В Haskell двете посоки са кратки:</p>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ :{
+λ gather (Left (x, a)) = (Left x, a)
+λ gather (Right (y, a)) = (Right y, a)
+λ scatter (Left x, a) = Left (x, a)
+λ scatter (Right y, a) = Right (y, a)
+λ :}
+λ gather (Left (3, True))
+(Left 3,True)
+λ scatter (gather (Right ('q', False)))
+Right ('q',False)</code></pre></figure>
+<p>Етикетът на избора не се губи, а общата съставка просто сменя мястото си. Проверка с броене: ако b, c и a имат съответно 2, 3 и 4 стойности, лявата страна има (2 + 3) × 4 = 20, а дясната 2 × 4 + 3 × 4 = 20. Посоката <code>gather</code> се строи само от договорите на сумата и произведението. Обратната посока в абстрактна категория използва експоненциала, защото трябва да се реши според етикета, преди общата съставка да се върне вътре. В Haskell това решение е вградено в pattern matching и затова изглежда безплатно.</p>
+<p>Сега можете да съберете цялата структура. Категория с терминален обект, произведения и експоненциали се нарича картезиански затворена: тя е затворена спрямо образуването на обекти на стрелките. Ако има и начален обект и суми, тя е бикартезиански затворена. Това е минималната сцена, на която език за програмиране може да се моделира: събиране, умножение и степенуване на типове, с познатите закони на аритметиката, но с точност до изоморфизъм вместо равенство. Типовете, построени с тези операции, са алгебричните типове данни. Няма изваждане и деление, и точно затова законите са толкова чисти.</p>
+<p>Стрелката вече не е само път между обекти. Тя е обект със собствен договор: въвежда се с ламбда и кариране, елиминира се с прилагане, брои се като степен и се преобразува от двете страни като профунктор. В следващата глава, Глава 16, ще поискаме от стрелките още нещо: всяка стъпка да може да се върне назад.</p>
+
 <h2><strong>Упражнения</strong></h2>
-<div class="exercise"><p><strong>Упражнение 15.1.</strong> Напишете функция twice, която приема функция от Int към Int и число, и прилага функцията два пъти. Пробвайте я с (+1) и с (*2).</p></div>
-<div class="exercise"><p><strong>Упражнение 15.2.</strong> Какъв е типът на map? Напишете го с думи: какво приема и какво връща? После проверете с :type map в GHCi.</p></div>
-<div class="exercise"><p><strong>Упражнение 15.3.</strong> Напишете addPair и add от главата и покажете с примери, че curry addPair се държи като add, а uncurry add се държи като addPair.</p></div>
-<div class="exercise"><p><strong>Упражнение 15.4.</strong> Направете функция makeMultiplier, която приема число и връща функция, умножаваща по него. Направете triple от нея и я пробвайте.</p></div>
-<div class="exercise"><p><strong>Упражнение 15.5.</strong> Пресметнете на ръка, стъпка по стъпка: (\f x -&gt; f (f x)) (+3) 10. Къде става заместването?</p></div>
-<div class="exercise"><p><strong>Упражнение 15.6.</strong> Обяснете с едно изречение разликата между f :: Int -&gt; Int като стрелка и f като стойност от тип Int -&gt; Int, която подаваме на друга функция.</p></div>
+<div class="exercise"><p><strong>Упражнение 1.</strong> В Set, без ⊥, пребройте функциите Bool -&gt; Ordering и функциите Ordering -&gt; Bool. После избройте четирите функции Bool -&gt; Bool и кажете коя от тях е <code>id</code> и коя е <code>not</code>. Защо в Haskell броенето не е буквално?</p></div>
+<div class="exercise"><p><strong>Упражнение 2.</strong> Дефинирайте <code>hypotSq (x, y) = x * x + y * y</code>. С <code>curry</code> направете от нея функция на два аргумента, частично я приложете към 3 и пробвайте резултата върху 4. После с <code>uncurry</code> върнете карираната форма към двойка и проверете, че получавате същата стойност.</p></div>
+<div class="exercise"><p><strong>Упражнение 3.</strong> Пресметнете на ръка, стъпка по стъпка, израза <code>(\f x -&gt; f (x + 1) + f x) (* 2) 5</code>. На всяка стъпка кажете кое заместване правите. После обяснете защо <code>\x -&gt; even x</code> и <code>even</code> съвпадат върху всеки аргумент, но <code>seq</code> може да различи <code>\x -&gt; undefined x</code> от <code>undefined</code>.</p></div>
+<div class="exercise"><p><strong>Упражнение 4.</strong> С <code>either</code> напишете функция <code>label :: Either Int Int -&gt; String</code>, която за <code>Left n</code> дава <code>"L"</code> и числото, а за <code>Right n</code> дава <code>"R"</code> и числото. После с композиция с <code>Left</code> и <code>Right</code> извадете двете съставни функции и ги пробвайте поотделно. Какво показва това за биекцията при сумата?</p></div>
+<div class="exercise"><p><strong>Упражнение 5.</strong> С <code>adapt</code> от главата постройте функция <code>String -&gt; Bool</code>, която отговаря дали дължината на низа е нечетна, като използвате <code>length</code>, <code>even</code> и <code>not</code>. Кажете коя стрелка е предкомпозиция и коя е посткомпозиция и пробвайте функцията върху два низа с различна дължина.</p></div>
+<div class="exercise"><p><strong>Упражнение 6.</strong> Покажете, че <code>gather</code> и <code>scatter</code> от главата са обратни една на друга, като разгледате двата случая на етикета. После проверете дистрибутивността с броене за типове с 1, 4 и 3 стойности и обяснете къде в абстрактната категория обратната посока използва експоненциала.</p></div>
+<div class="exercise"><p><strong>Упражнение 7.</strong> В GHCi дефинирайте <code>f (c, a) = c + a</code> и <code>u = (* 10)</code>. Проверете естествеността на карирането върху конкретни числа: пресметнете <code>curry (f . \(c, a) -&gt; (u c, a)) 2 3</code> и <code>(curry f . u) 2 3</code>. После запишете общото равенство за произволни f и u и кажете кой квадрат от главата е това.</p></div>
+<div class="exercise"><p><strong>Упражнение 8.</strong> По-трудно. Покажете изоморфизма (b<sup>a</sup>)<sup>c</sup> ≅ b<sup>c × a</sup>, като напишете двете посоки в Haskell с типове <code>(c -&gt; a -&gt; b) -&gt; (c, a) -&gt; b</code> и обратно, без да използвате готовите <code>curry</code> и <code>uncurry</code> в телата. Къде в доказателството използвате единствеността от универсалното свойство?</p></div>
+<div class="summary-box"><p><strong>Накратко.</strong> Функционалният тип a -&gt; b е експоненциалният обект b<sup>a</sup>: обект, чиито елементи са стрелките от a към b. Елиминира се с прилагането eval : b<sup>a</sup> × a -&gt; b, въвежда се с ламбда абстракция и кариране, а универсалното свойство казва, че стрелките c × a -&gt; b и c -&gt; b<sup>a</sup> си съответстват единствено и естествено. Бета редукцията е изчислението, ета е единствеността, в логиката това е импликация с modus ponens. Сумата и произведението се четат отново чрез either и fanout, функционалният тип е профунктор чрез dimap, а категория с произведения, суми и експоненциали е бикартезиански затворена, с аритметика на типовете и дистрибутивност, всичко с точност до изоморфизъм и с уговорка за ⊥ при броенето.</p></div>
+
 <div class="lesson-link"><span>Haskell пътечка към тази глава: </span><span><a href="https://359haskelljunkie.github.io/na-grupi-i-monadi/h03.html">H3. Композиция и частично прилагане</a></span></div>
 <nav class="pager" aria-label="Навигация между страници"><a href="chapter-14.html"><small>Предишна</small>Естествени трансформации</a><a class="next" href="chapter-16.html"><small>Следваща</small>Групи: когато всяка стъпка може да се върне назад</a></nav>
 </article></main>
