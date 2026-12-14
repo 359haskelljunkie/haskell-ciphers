@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Глава 24. Tambara модули | Intus - черната книга на Haskell</title>
+<style>
+body{margin:0;background:#000;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);color:#f2f2f2;font-family:"Courier New",Courier,monospace;font-size:14px;line-height:1.7;letter-spacing:.02em;text-shadow:0 0 6px rgba(255,255,255,.18)}
+main{max-width:760px;margin:0 auto;padding:2.2rem 1.2rem 1rem}
+h1,h2,h3,h4{font-family:"Courier New",Courier,monospace;color:#fff;line-height:1.3}
+h1{font-size:1.35rem;letter-spacing:.08em} h2{font-size:1.15rem;margin-top:2.2rem} h3{font-size:1rem}
+a{color:#fff;text-decoration:none;border-bottom:1px dotted #888}
+a:hover{border-bottom-color:#fff}
+.welcome{font-size:1.35rem;letter-spacing:.14em;color:#fff;margin:0 0 1.8rem;text-transform:none}
+.chapter-kicker{color:#999;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase}
+.goal-box,.summary-box,.exercise,.warning-text,.rune-tool{border:1px solid #333;padding:.9rem 1rem;margin:1.1rem 0;background:#050505}
+code{color:#fff}
+.codeblock{border:1px solid #333;margin:1.1rem 0;background:#050505}
+.codeblock figcaption{border-bottom:1px solid #333;padding:.35rem .7rem;color:#999;font-size:.78rem}
+.code-label{margin-right:.8rem;color:#ddd}
+.codeblock pre,.decode-steps{margin:0;padding:.8rem .9rem;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.86rem;line-height:1.55}
+.decode-steps{border:1px solid #333;background:#050505;margin:1.1rem 0}
+.decode-table{width:100%;border-collapse:collapse;font-size:.82rem;margin:1.1rem 0}
+.decode-table th,.decode-table td{border-bottom:1px solid #2a2a2a;padding:.4rem .35rem;text-align:left;vertical-align:top}
+.decode-table th{color:#999;font-weight:normal}
+.decode-table .runes{font-size:1.05rem;color:#fff;white-space:nowrap}
+.decode-table .sum{text-align:right;white-space:nowrap}
+.steps li{margin:.35rem 0}
+.warning-text p{margin:.25rem 0}
+.table-wrap{overflow-x:auto}
+.rune-table{width:100%;border-collapse:collapse;font-size:.82rem}
+.rune-table caption{color:#999;text-align:left;margin-bottom:.5rem}
+.rune-table td{border-bottom:1px solid #2a2a2a;padding:.35rem .2rem;text-align:center;color:#eee}
+.rune-table .r{font-size:1.25rem;color:#fff}
+.rune-tool label{display:block;margin:.7rem 0 .3rem;color:#ddd}
+.rune-tool textarea{width:100%;box-sizing:border-box;background:#000;color:#fff;border:1px solid #444;padding:.6rem;font-family:"Courier New",Courier,monospace;font-size:1rem}
+.rune-tool .rune-out{font-size:1.3rem}
+.tool-row{display:flex;gap:.8rem;flex-wrap:wrap;align-items:center;margin-top:.8rem}
+.tool-row label{margin:0}
+button{background:#000;color:#fff;border:1px solid #888;padding:.4rem .9rem;font-family:inherit;cursor:pointer}
+button:hover{background:#222}
+.tool-note{color:#999;font-size:.85rem}
+details summary{cursor:pointer;color:#ccc}
+.pager{display:flex;justify-content:space-between;gap:1rem;margin-top:2.5rem;font-size:.85rem}
+.pager small{display:block;color:#888}
+.pager .next{text-align:right}
+footer{text-align:center;color:#777;font-size:.75rem;padding:1rem 1rem 2rem}
+.topnav{max-width:760px;margin:0 auto;padding:1rem 1.2rem 0;display:flex;gap:1rem;flex-wrap:wrap;font-size:.78rem}
+.topnav a{color:#999;border:none} .topnav a:hover{color:#fff}
+
+.note,.goal-box,.summary-box{border:1px solid #333;padding:.9rem 1rem;margin:1.1rem 0;background:#050505}
+img{max-width:100%;background:#fff;padding:.4rem;box-sizing:border-box}
+figure{margin:1.1rem 0} figcaption{color:#999;font-size:.8rem}
+table{width:100%;border-collapse:collapse;font-size:.85rem;margin:1.1rem 0}
+th,td{border-bottom:1px solid #2a2a2a;padding:.4rem .35rem;text-align:left;vertical-align:top}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.math,.display-math{overflow-x:auto}
+.part2-list li{margin:.5rem 0}
+.pager{display:flex;justify-content:space-between;gap:1rem;margin:2rem 0}.lesson-link{border:1px solid #333;padding:.8rem 1rem;margin:1rem 0}figure{margin:1rem 0}figcaption{color:#999;font-size:.8rem}svg{max-width:100%;height:auto;background:#fff}img{max-width:100%}table{border-collapse:collapse}td,th{border-bottom:1px solid #2a2a2a;padding:.35rem}footer{text-align:center;color:#666;font-size:.75rem;padding:1rem}
+/* Intus light theme: white book design */
+.theme-toggle{margin-left:auto;background:transparent;color:#999;border:1px solid #444;padding:.25rem .7rem;font-family:inherit;font-size:.78rem;cursor:pointer}
+.theme-toggle:hover{color:#fff;border-color:#888}
+html.light body{background:#fff;background-image:none;color:#241f2e;font-family:Georgia,"Times New Roman",serif;font-size:17px;letter-spacing:0;text-shadow:none}
+html.light h1,html.light h2,html.light h3,html.light h4{font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:#3f1d6e}
+html.light a{color:#5e2b97;border-bottom-color:rgba(214,51,132,.45)}
+html.light a:hover{color:#d63384;border-bottom-color:#d63384}
+html.light .welcome{color:#3f1d6e}
+html.light .chapter-kicker{color:#d63384}
+html.light .goal-box,html.light .summary-box,html.light .exercise,html.light .warning-text,html.light .rune-tool,html.light .note,html.light .lesson-link{border-color:#e7def2;background:#f3edfb}
+html.light code{color:#3f1d6e}
+html.light .codeblock{border-color:#ddd3ec;background:#fff}
+html.light .codeblock figcaption{border-bottom-color:#ddd3ec;color:#665d75;background:#f7f3fc}
+html.light .code-label{color:#5e2b97}
+html.light .decode-steps{border-color:#e7def2;background:#fff}
+html.light .decode-table th,html.light .decode-table td,html.light th,html.light td{border-bottom-color:#e7def2}
+html.light .decode-table th{color:#665d75}
+html.light .decode-table .runes{color:#3f1d6e}
+html.light .rune-table caption{color:#665d75}
+html.light .rune-table td{border-bottom-color:#e7def2;color:#241f2e}
+html.light .rune-table .r{color:#5e2b97}
+html.light .rune-tool label{color:#241f2e}
+html.light .rune-tool textarea{background:#fff;color:#241f2e;border-color:#ddd3ec}
+html.light button{background:#5e2b97;color:#fff;border-color:#5e2b97}
+html.light button:hover{background:#d63384;border-color:#d63384}
+html.light .tool-note{color:#665d75}
+html.light details summary{color:#5e2b97}
+html.light .pager small{color:#665d75}
+html.light footer{color:#665d75}
+html.light .topnav a{color:#665d75}
+html.light .topnav a:hover{color:#d63384}
+html.light figcaption{color:#665d75}
+html.light .theme-toggle{background:#fff;color:#5e2b97;border-color:#5e2b97}
+html.light .theme-toggle:hover{background:#fdeef6;color:#d63384;border-color:#d63384}
+</style>
+<script>try{if(localStorage.getItem("intus-theme")==="light")document.documentElement.classList.add("light")}catch(e){}</script>
+</head>
+<body>
+<nav class="topnav" aria-label="Основна навигация"><a href="index.html">Съдържание</a><a href="https://359haskelljunkie.github.io/na-grupi-i-monadi/">На групи и монади</a><button class="theme-toggle" type="button" aria-pressed="false">Светла тема</button></nav>
+<main class="wrap"><article class="reading">
+<p class="chapter-kicker">Глава 24</p><h1>Tambara модули</h1>
+
+<p>В Глава 22 лещата се появи като коалгебра на комонадата <code>Store</code>: позиция, от която се чете фокусът, и достъп до всички възможни продължения. В Глава 23 същата леща получи екзистенциален запис: съществува остатък <code>c</code>, така че цялото <code>s</code> се разпада на остатък и фокус <code>a</code>, а от остатък и нов фокус <code>b</code> се сглобява ново цяло <code>t</code>. И двата записа казват истината, но и двата се композират неудобно. При записа с четене и запис четенията се композират като функции, а записите изискват да се пази старото цяло, докато се пише новото. При екзистенциалния запис остатъците на две лещи трябва да се слеят в един, а типът на слятия остатък е скрит и трябва да се извади от два скрити типа. Нищо не е невъзможно, но всяка композиция е малка церемония.</p>
+<p>Тази глава сменя записа, а не понятието. Оптиката - леща, призма, траверсал - ще бъде представена като функция, която действа върху всички профунктори с подходяща допълнителна структура. Тогава композицията на оптики е просто композиция на функции, както при матриците за ротации: формулата за ос и ъгъл е сложна, но произведението на матрици е обикновено умножение. Допълнителната структура се казва Tambara модул, по името на Дайсуке Тамбара, който я е въвел в съвсем друг контекст, за модули над моноидални категории. Пътят е: първо действието, после законите му, после Haskell класовете <code>Strong</code> и <code>Choice</code>, и накрая обяснението защо този запис не губи информация - то е край над всички Tambara модули в смисъла на Глава 23.</p>
+
+<h2>Действието: контекст, който се носи заедно</h2>
+<p>Припомнете си профунктора от Глава 23. Той е функтор <code>P : C<sup>op</sup> × C -&gt; Set</code>: на двойка обекти <code>⟨a, b⟩</code> съпоставя множество <code>P(a, b)</code>, а стрелките се вдигат с <code>dimap</code> - контравариантно отляво, ковариантно отдясно. В Haskell това е класът с един метод <code>dimap :: (s -&gt; a) -&gt; (b -&gt; t) -&gt; p a b -&gt; p s t</code>, а основният пример е самият функционален тип от Глава 15: <code>p a b</code> е <code>a -&gt; b</code> и <code>dimap f g h = g . h . f</code>. Профункторът е мост между <code>a</code> и <code>b</code>, който може да се удължава от двете страни с обикновени стрелки.</p>
+<p>Сега добавете контекст. В екзистенциалната леща фокусът никога не идва сам: до него стои остатъкът <code>c</code>. Разпадането е <code>s -&gt; c × a</code>, сглобяването е <code>c × b -&gt; t</code>. Ако разполагате с мост <code>P(a, b)</code> и искате да го вдигнете с тези две стрелки чрез <code>dimap</code>, първо трябва мостът да стане <code>P(c × a, c × b)</code> - същият мост, но с един и същ контекст, залепен и от двете страни. Това залепване не следва от профункторността. То е нова операция и точно тя е съдържанието на главата:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>alpha :: p a b -&gt; p (c, a) (c, b)
+-- мостът се разширява с контекст c,
+-- който минава непокътнат от входа към изхода</code></pre></figure>
+<p>Категорично действието се записва <code>c ∙ ⟨a, b⟩ = ⟨c × a, c × b⟩</code>: обектът <code>c</code> действа върху двойката, като се умножава с двете ѝ компоненти. По-общо, моноидална категория с тензор <code>⊗</code> и единица <code>I</code> може да действа върху друга категория; такава двойка се казва актегория (actegory). Произведението е едно действие, сумата е друго, а по-нататък ще видите действие, което дава траверсалите. Tambara модулът е профунктор, който уважава избраното действие: разширяването с контекст е част от структурата му, а не случайна операция.</p>
+<p>Забележете къде стои трудността. Контекстът <code>c</code> се появява веднъж контравариантно, в <code>c × a</code>, и веднъж ковариантно, в <code>c × b</code>. Затова <code>alpha</code> не може да бъде естествена по <code>c</code> в обикновения смисъл на Глава 14: стрелка <code>h : c -&gt; c'</code> би трябвало да действа в две противоположни посоки едновременно. Правилното условие е диагонална естественост, или динатуралност: двата пътя от <code>P(a, b)</code> към <code>P(c × a, c' × b)</code> - разширяване с <code>c</code> и после вдигане на <code>h</code> отдясно, или разширяване с <code>c'</code> и вдигане на <code>h</code> отляво - дават един и същ резултат. Това е същата диагонална мисъл, която в Глава 23 определи клина и коклина: променливата се среща с противоположни варианти и условието се пише по диагонала.</p>
+
+<h2>Tambara модул: законите на действието</h2>
+<p>Определение. Tambara модул за действието на произведението е профунктор <code>P</code> заедно със семейство <code>alpha<sub>a,b,c</sub> : P(a, b) -&gt; P(c × a, c × b)</code>, естествено по <code>a</code> и <code>b</code>, динатурално по <code>c</code>, което уважава единицата и умножението на контекстите. Уважението към единицата казва, че разширяването с тривиалния контекст <code>1</code> не прави нищо: <code>alpha<sub>a,b,1</sub></code> е идентичността, след отъждествяването <code>1 × a ≅ a</code>. Уважението към умножението казва, че разширяването с <code>c' × c</code> наведнъж е същото като разширяване първо с <code>c</code>, после с <code>c'</code>, след отъждествяването на асоциативността <code>c' × (c × a) ≅ (c' × c) × a</code>. Без тези два закона контекстът би могъл да се губи, дублира или пренарежда при всяко разширяване и лещата, построена върху него, не би знаела какво пази.</p>
+<figure><svg viewBox="0 0 640 300" width="640" height="300" style="background:transparent;max-width:100%" font-family="Georgia,'Times New Roman',serif" font-style="italic"><defs><marker id="a24b1" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#6ea8ff"/></marker><marker id="a24r1" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#ff7a6e"/></marker><marker id="a24k1" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="currentColor"/></marker></defs><text x="130" y="52" font-size="20" fill="currentColor" text-anchor="middle">P(a, b)</text><text x="510" y="52" font-size="20" fill="currentColor" text-anchor="middle">P(c'×c×a, c'×c×b)</text><text x="320" y="252" font-size="20" fill="currentColor" text-anchor="middle">P(c×a, c×b)</text><line x1="185" y1="46" x2="395" y2="46" stroke="#6ea8ff" stroke-width="1.1" marker-end="url(#a24b1)"/><text x="290" y="34" font-size="16" fill="#6ea8ff" text-anchor="middle">alpha c'×c</text><line x1="150" y1="68" x2="270" y2="228" stroke="currentColor" stroke-width="1.1" marker-end="url(#a24k1)"/><text x="165" y="160" font-size="16" fill="currentColor" text-anchor="middle">alpha c</text><line x1="385" y1="232" x2="485" y2="72" stroke="#ff7a6e" stroke-width="1.1" marker-end="url(#a24r1)"/><text x="480" y="160" font-size="16" fill="#ff7a6e" text-anchor="middle">alpha c'</text><text x="320" y="288" font-size="15" fill="currentColor" text-anchor="middle">разширяване наведнъж = разширяване на два пъти</text></svg><figcaption>Законът за умножението: синьото разширяване с целия контекст c'×c съвпада с пътя през черното alpha c и червеното alpha c'. Контекстът се носи, не се преобразува.</figcaption></figure>
+<p>Морфизмите между Tambara модули са естествени трансформации, които комутират с разширяването: първо <code>alpha</code>, после трансформацията, е същото като първо трансформацията, после <code>alpha</code> на другия модул. Така Tambara модулите образуват категория. Това не е бюрокрация: в края на главата оптиката ще бъде край над точно тази категория и морфизмите ѝ ще определят условието на клина, тоест кои семейства от функции са допустими. Колкото по-силна е структурата, която морфизмите пазят, толкова по-малко семейства оцеляват в края - и толкова по-точна е оптиката, която се получава.</p>
+<p>Исторически Tambara е работил с обогатени категории и модули над моноидална категория, далеч от програмирането. Връзката с оптиките е открита по-късно, в работите на Пастро и Стрийт за двойствеността между оптики и Tambara модули. За програмиста изводът е практичен: ако профункторът ви знае как да носи контекст, той знае как да бъде леща върху всяка структура, която се разпада на контекст и фокус.</p>
+
+<h2>Силни профунктори в Haskell</h2>
+<p>В Haskell Tambara модулът за произведението се казва силен профунктор, клас <code>Strong</code>. Вместо едно <code>alpha</code> с контекст отляво, класът дава две операции, с контекст отдясно и отляво; при картезианско произведение двете се получават една от друга чрез размяна на компонентите с <code>dimap</code>, но на практика е удобно да ги имате готови. Параметричността на Haskell поема естествеността и динатуралността: полиморфна функция от този тип не може да разглежда контекста, затова законите, които в категорията се постулират, тук до голяма степен следват от типа. Остава да се проверява само, че контекстът наистина минава непокътнат.</p>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ :set -XRankNTypes
+λ :{
+λ class Profunctor p where
+λ   dimap :: (s -&gt; a) -&gt; (b -&gt; t) -&gt; p a b -&gt; p s t
+λ instance Profunctor (-&gt;) where
+λ   dimap f g h = g . h . f
+λ class Profunctor p =&gt; Strong p where
+λ   first'  :: p a b -&gt; p (a, c) (b, c)
+λ   second' :: p a b -&gt; p (c, a) (c, b)
+λ instance Strong (-&gt;) where
+λ   first'  f (a, c) = (f a, c)
+λ   second' f (c, a) = (c, f a)
+λ :}
+λ first' (+ 1) (3, True)
+(4,True)
+λ second' (* 2) ("ctx", 21)
+("ctx",42)</code></pre></figure>
+<p>Функционалният тип е силен, защото функция върху фокуса се разширява до функция върху двойката, като контекстът се копира на изхода. Това е най-простият Tambara модул и той ще служи за запис: когато оптиката се приложи към обикновена функция, получавате преобразуване на цялото. Другите инстанции служат за четене и за построяване. Профункторът <code>Forget r a b = a -&gt; r</code> забравя изхода и пази само четене към <code>r</code>; той е силен, защото четенето на фокуса се разширява до четене на двойката чрез проекция. Профункторът <code>Star f a b = a -&gt; f b</code> от Глава 23 също е силен, когато <code>f</code> е функтор от Глава 13: контекстът се залепя към резултата с <code>fmap</code>. Всяка инстанция е различен начин мостът да носи контекст и оптиката ще работи с всички наведнъж, без да избира.</p>
+
+<h2>Лещата като профунктор</h2>
+<p>Сега определението, заради което е цялата глава. Леща от <code>s</code> към фокус <code>a</code>, с възможна смяна на типовете към <code>t</code> и <code>b</code>, е функция, която за всеки силен профунктор превръща мост между фокусите в мост между целите:</p>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ :{
+λ type Lens s t a b = forall p. Strong p =&gt; p a b -&gt; p s t
+λ lens :: (s -&gt; a) -&gt; (s -&gt; b -&gt; t) -&gt; Lens s t a b
+λ lens get set = dimap (\s -&gt; (get s, s)) (\(b, s) -&gt; set s b) . first'
+λ :}</code></pre></figure>
+<p>Конструкторът е точно планът от началото: <code>first'</code> разширява моста с остатъка, тук цялото <code>s</code> като контекст, а <code>dimap</code> удължава разширения мост с разпадането отляво и сглобяването отдясно. Нищо друго не е нужно. Обратно, от профункторната леща четенето и записът се възстановяват, като лещата се приложи към подходящ профунктор: към <code>Forget a</code> с идентично четене за <code>view</code> и към обикновена функция за <code>over</code> и <code>set</code>. Изборът на профунктор е избор на въпрос, който задавате на оптиката. Забележете типа на <code>over</code>: той иска само оптиката, приложена към функционалния тип, затова същата функция ще работи и за призмите по-нататък, без да знае кой клас стои зад нея.</p>
+<figure><svg viewBox="0 0 640 240" width="640" height="240" style="background:transparent;max-width:100%" font-family="Georgia,'Times New Roman',serif" font-style="italic"><defs><marker id="a24b2" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#6ea8ff"/></marker><marker id="a24r2" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#ff7a6e"/></marker></defs><text x="90" y="100" font-size="20" fill="currentColor" text-anchor="middle">p a b</text><text x="320" y="100" font-size="20" fill="currentColor" text-anchor="middle">p (a, s) (b, s)</text><text x="550" y="100" font-size="20" fill="currentColor" text-anchor="middle">p s t</text><line x1="140" y1="94" x2="228" y2="94" stroke="#6ea8ff" stroke-width="1.1" marker-end="url(#a24b2)"/><text x="184" y="78" font-size="16" fill="#6ea8ff" text-anchor="middle">first'</text><line x1="415" y1="94" x2="505" y2="94" stroke="#ff7a6e" stroke-width="1.1" marker-end="url(#a24r2)"/><text x="460" y="78" font-size="16" fill="#ff7a6e" text-anchor="middle">dimap</text><text x="320" y="150" font-size="15" fill="currentColor" text-anchor="middle">контекстът s се залепя, после мостът се удължава</text><text x="320" y="205" font-size="16" fill="currentColor" text-anchor="middle">Lens s t a b = forall p. Strong p =&gt; p a b -&gt; p s t</text></svg><figcaption>Лещата като тръбопровод: синьото first' е действието на Tambara модула, червеното dimap е обикновеното удължаване на профунктора с разпадане и сглобяване.</figcaption></figure>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ :{
+λ newtype Forget r a b = Forget { runForget :: a -&gt; r }
+λ instance Profunctor (Forget r) where
+λ   dimap f _ (Forget g) = Forget (g . f)
+λ instance Strong (Forget r) where
+λ   first'  (Forget g) = Forget (g . fst)
+λ   second' (Forget g) = Forget (g . snd)
+λ view :: Lens s t a b -&gt; s -&gt; a
+λ view l s = runForget (l (Forget id)) s
+λ over :: ((a -&gt; b) -&gt; (s -&gt; t)) -&gt; (a -&gt; b) -&gt; s -&gt; t
+λ over l f = l f
+λ set :: Lens s t a b -&gt; b -&gt; s -&gt; t
+λ set l b = over l (const b)
+λ fstLens :: Lens (a, c) (b, c) a b
+λ fstLens = first'
+λ innerLens :: Lens ((Int, Bool), Char) ((Int, Bool), Char) Int Int
+λ innerLens = first' . first'
+λ :}
+λ view fstLens (3, True)
+3
+λ over fstLens (+ 1) (3, True)
+(4,True)
+λ set innerLens 10 ((3, True), 'x')
+((10,True),'x')
+λ over innerLens (+ 10) ((3, True), 'x')
+((13,True),'x')</code></pre></figure>
+<p>Погледнете <code>innerLens</code>: композицията на две лещи е буквално <code>first' . first'</code>, композиция на функции. Няма сливане на остатъци, няма пазене на старо цяло - всичко това е скрито в инстанциите и в параметричността. Същото важи за лещи в записи, в дървета, във вложени структури: всяка леща е функция от мост към мост и веригата от лещи е верига от функции, четена отвън навътре. За сравнение, записът на ван Лаарховен <code>forall f. Functor f =&gt; (a -&gt; f b) -&gt; s -&gt; f t</code> постига същото за лещите чрез функтори вместо профунктори; профункторният запис печели, когато оптиките се различават по действието си, както ще видите при призмите.</p>
+<p>По-слабите оптики искат по-слаба структура. Изоморфизмът <code>Iso s t a b = forall p. Profunctor p =&gt; p a b -&gt; p s t</code> не иска никакво действие: той е само двойка обратни функции, вдигната с <code>dimap</code>, защото цялото и фокусът носят една и съща информация и остатък няма. Гетърът е още по-слаб и се записва с функтори: <code>forall f. Functor f =&gt; f a -&gt; f b</code> е, по параметричност, точно функция <code>a -&gt; b</code>, приложена с <code>fmap</code>. Това е малък случай на реконструкцията в края на главата: обектът се възстановява от действието си върху всички структури от даден вид. Колкото повече структура искате от профунктора, толкова по-богата е оптиката; таблицата по-долу събира съответствията.</p>
+<div class="table-wrap"><table><thead><tr><th>Оптика</th><th>Действие</th><th>Клас</th><th>Фокус</th></tr></thead><tbody>
+<tr><td>Iso</td><td>няма</td><td><code>Profunctor</code></td><td>цялото е фокусът</td></tr>
+<tr><td>Леща</td><td>произведение <code>c × -</code></td><td><code>Strong</code></td><td>точно един, винаги наличен</td></tr>
+<tr><td>Призма</td><td>сума <code>c + -</code></td><td><code>Choice</code></td><td>най-много един, може да липсва</td></tr>
+<tr><td>Траверсал</td><td>действие на последователности</td><td><code>Traversing</code></td><td>много, брой зависи от данните</td></tr>
+</tbody></table></div>
+
+<h2>Призми: действието на сумата</h2>
+<p>Сменете действието и получавате друга оптика. Ако контекстът се залепя със сума вместо с произведение, мостът се разширява до <code>P(c + a, c + b)</code>: или фокусът е наличен, или цялото е остатък от вид <code>c</code>, който минава непокътнат. Това е призмата - оптика за конструктор на сума от Глава 11: <code>Just</code> в <code>Maybe</code>, <code>Left</code> в <code>Either</code>, един клон на дърво. Екзистенциалният ѝ запис е <code>∫<sup>c</sup> C(s, c + a) × C(c + b, t)</code> и след опростяване с кокрая от Глава 23 остават две функции: разпознаване <code>s -&gt; Either t a</code> и построяване <code>b -&gt; t</code>. Класът в Haskell се казва <code>Choice</code>.</p>
+<figure><svg viewBox="0 0 640 260" width="640" height="260" style="background:transparent;max-width:100%" font-family="Georgia,'Times New Roman',serif" font-style="italic"><defs><marker id="a24b3" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#6ea8ff"/></marker><marker id="a24r3" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#ff7a6e"/></marker></defs><text x="110" y="80" font-size="20" fill="currentColor" text-anchor="middle">c</text><text x="530" y="80" font-size="20" fill="currentColor" text-anchor="middle">c</text><text x="110" y="200" font-size="20" fill="currentColor" text-anchor="middle">a</text><text x="530" y="200" font-size="20" fill="currentColor" text-anchor="middle">b</text><line x1="150" y1="74" x2="488" y2="74" stroke="#ff7a6e" stroke-width="1.1" marker-end="url(#a24r3)"/><text x="320" y="60" font-size="16" fill="#ff7a6e" text-anchor="middle">id: остатъкът минава</text><line x1="150" y1="194" x2="488" y2="194" stroke="#6ea8ff" stroke-width="1.1" marker-end="url(#a24b3)"/><text x="320" y="180" font-size="16" fill="#6ea8ff" text-anchor="middle">мостът p a b</text><text x="320" y="242" font-size="15" fill="currentColor" text-anchor="middle">right' : p a b -&gt; p (Either c a) (Either c b)</text></svg><figcaption>Действието на сумата: синият клон е фокусът, червеният клон е остатъкът, който призмата не докосва. При лещата контекстът присъства винаги, тук той е алтернатива на фокуса.</figcaption></figure>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ :{
+λ class Profunctor p =&gt; Choice p where
+λ   left'  :: p a b -&gt; p (Either a c) (Either b c)
+λ   right' :: p a b -&gt; p (Either c a) (Either c b)
+λ instance Choice (-&gt;) where
+λ   left'  f = either (Left . f) Right
+λ   right' f = either Left (Right . f)
+λ type Prism s t a b = forall p. Choice p =&gt; p a b -&gt; p s t
+λ prism :: (b -&gt; t) -&gt; (s -&gt; Either t a) -&gt; Prism s t a b
+λ prism build match = dimap match (either id build) . right'
+λ justPrism :: Prism (Maybe a) (Maybe b) a b
+λ justPrism = prism Just (maybe (Left Nothing) Right)
+λ newtype Tagged a b = Tagged { unTagged :: b }
+λ instance Profunctor Tagged where
+λ   dimap _ g (Tagged b) = Tagged (g b)
+λ instance Choice Tagged where
+λ   left'  (Tagged b) = Tagged (Left b)
+λ   right' (Tagged b) = Tagged (Right b)
+λ review :: Prism s t a b -&gt; b -&gt; t
+λ review p b = unTagged (p (Tagged b))
+λ :}
+λ over justPrism (+ 1) (Just 3)
+Just 4
+λ over justPrism (+ 1) Nothing
+Nothing
+λ review justPrism 5
+Just 5</code></pre></figure>
+<p>Тук <code>over</code> е същата функция от предишния раздел, защото призмата, приложена към обикновена функция, също е функция между целите; типовете се различават само по класа, който се иска. За построяването служи друг профунктор, <code>Tagged</code>, който пази само изход и забравя входа: приложена към него, призмата не може да направи нищо друго, освен да построи цяло от нов фокус. Четенето на призма, <code>preview</code>, иска <code>Forget</code> с моноид, защото липсващият фокус трябва да даде неутрален резултат; това е упражнение. Леща и призма се композират помежду си само ако профункторът е едновременно <code>Strong</code> и <code>Choice</code> - и точно такава композиция дава афинна траверсала: фокус, който е най-много един, но стои в произведение. Класовете се натрупват и оптиките се подреждат в решетка, вместо да бъдат отделни библиотеки.</p>
+
+<h2>Траверсали, общи и смесени оптики</h2>
+<p>Траверсалът фокусира много места наведнъж: всички елементи на списък, всички листа на дърво. Броят на фокусите зависи от данните, затова остатъкът не е един обект <code>c</code>, а семейство <code>c<sub>n</sub></code> по брой <code>n</code> на фокусите, а действието събира <code>Σ<sub>n</sub> c<sub>n</sub> × a<sup>n</sup></code>. Действията се композират чрез заместване, както степенни редове: траверсал в траверсал замества всеки фокус с цял сноп фокуси. Tambara модулът за това действие в Haskell се казва <code>Traversing</code> и методът му <code>wander</code> приема точно функцията на <code>traverse</code> от Глава 19. Записът по-долу е схема, не готова инстанция: в библиотеките той се формулира с помощни класове, но идеята е същата - действието определя оптиката.</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>class (Strong p, Choice p) =&gt; Traversing p where
+  wander :: Traversable t
+         =&gt; (forall f. Applicative f =&gt; (a -&gt; f b) -&gt; s -&gt; f t)
+         -&gt; p a b -&gt; p s t
+
+type Traversal s t a b =
+  forall p. Traversing p =&gt; p a b -&gt; p s t
+-- each :: Traversal [a] [b] a b, чрез wander traverse</code></pre></figure>
+<p>Общата картина вече се вижда. Нека моноидална категория <code>M</code> действа върху <code>C</code>. Оптиката за това действие е кокраят <code>∫<sup>m</sup> C(s, m ∙ a) × C(m ∙ b, t)</code>, а профункторният ѝ запис иска Tambara модули за същото действие: <code>alpha : P(a, b) -&gt; P(m ∙ a, m ∙ b)</code>. Ако <code>M</code> действа върху две категории <code>C</code> и <code>D</code>, получавате смесена оптика <code>∫<sup>m</sup> C(s, m ∙ a) × D(m ∙ b, t)</code> с профунктор <code>P : C<sup>op</sup> × D -&gt; Set</code> - например четене в една категория и запис в друга. Лещите, призмите и траверсалите не са три изобретения, а три действия на една конструкция.</p>
+
+<h2>Защо записът не губи информация</h2>
+<p>Остава да се покаже, че профункторната леща е точно леща, а не нещо по-слабо или по-силно. Това е реконструкцията на Танака, същата, която в малък мащаб даде гетъра. В общ вид: нека <code>T</code> е категорията на Tambara модулите за избраното действие, с забравящ функтор <code>U</code> към профункторите и свободен функтор <code>F</code> обратно. Тогава краят над всички Tambara модули възстановява екзистенциалната оптика:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>∫ P : Tambara.  Set(P(a, b), P(s, t))
+  ≅  ∫ c.  C(s, c × a) × C(c × b, t)
+-- ляво: профункторната леща, дясно: екзистенциалната</code></pre></figure>
+<p>Доказателството е сметка с краища и кокраища от Глава 23: лемата на Yoneda превръща стойностите <code>P(a, b)</code> в естествени трансформации от представим профунктор, спрегнатостта <code>F ⊣ U</code> премества свободния функтор от другата страна, а ко-Yoneda свива получения кокрай до формулата с остатъка <code>c</code>. Има и по-пряк поглед: Tambara модулите са коалгебри на комонадата <code>(Theta P)(a, b) = ∫<sub>c</sub> P(c × a, c × b)</code> върху профункторите - край, който събира всички разширения наведнъж, а коалгебрата избира съвместимо семейство от тях. Комонадата от Глава 22 се връща, този път върху категорията на мостовете. В Haskell краят над всички модули е <code>forall p. Strong p =&gt; ...</code>, а условието на клина е параметричността: полиморфната функция не може да използва нищо за <code>p</code>, освен <code>dimap</code> и <code>first'</code>, затова е принудена да бъде леща.</p>
+<p>Така главата затваря дъга: Глава 13 даде функторите, Глава 15 функционалните типове, Глава 22 лещата като коалгебра, Глава 23 краищата и кокраищата, а тук действието върху профунктори превръща оптиките в обикновени функции, които се композират без церемония. Следващата стъпка е да се пита какво става, когато функторът не е определен навсякъде и трябва да се продължи по най-добрия възможен начин. Това са Kan разширенията от Глава 25 - и, както ще видите, краят и кокраят от Глава 23 отново ще свършат работата.</p>
+
+<h2>Упражнения</h2>
+<div class="exercise"><p><strong>Упражнение 1.</strong> За <code>Star f a b = a -&gt; f b</code> с функтор <code>f</code> от Глава 13 напишете инстанцията на <code>Strong</code> и проверете, че контекстът минава непокътнат. Защо същата инстанция за <code>Costar f a b = f a -&gt; b</code> не работи без допълнителна структура върху <code>f</code>?</p></div>
+<div class="exercise"><p><strong>Упражнение 2.</strong> Изведете <code>first'</code> от <code>second'</code> и обратно, само с <code>dimap</code> и размяна на компонентите. После проверете законите за единицата и умножението на Tambara модула за функционалния тип: разширяване с <code>()</code> и разширяване с двойка контексти на два пъти.</p></div>
+<div class="exercise"><p><strong>Упражнение 3.</strong> Напишете леща <code>sndLens</code> за втората компонента на двойка и леща към втората компонента на вложената структура <code>(Bool, (Int, Char))</code> чрез композиция. Изчислете <code>view</code>, <code>set</code> и <code>over</code> върху конкретна стойност и проверете трите закона на лещата: четене след запис, запис на прочетеното, запис след запис.</p></div>
+<div class="exercise"><p><strong>Упражнение 4.</strong> Определете <code>Iso</code> и конструктора <code>iso</code> чрез <code>dimap</code>. Постройте изоморфизъм за размяна на компонентите на двойка, композирайте го с <code>fstLens</code> и обяснете защо резултатът е леща, а не изоморфизъм: кой клас се иска от профунктора и защо по-слабото изискване се поглъща от по-силното?</p></div>
+<div class="exercise"><p><strong>Упражнение 5.</strong> Напишете призма <code>leftPrism</code> за конструктора <code>Left</code> на <code>Either</code> чрез конструктора <code>prism</code> от главата. Изчислете <code>over</code> върху <code>Left</code> и върху <code>Right</code> и <code>review</code> върху конкретна стойност. Какъв е остатъкът <code>c</code> в екзистенциалния запис на тази призма?</p></div>
+<div class="exercise"><p><strong>Упражнение 6.</strong> Дайте инстанция на <code>Choice</code> за <code>Forget r</code>, когато <code>r</code> е моноид, и определете <code>preview :: Prism s t a b -&gt; s -&gt; Maybe a</code> чрез <code>Forget (First a)</code>. Проверете я върху <code>justPrism</code> с <code>Just</code> и с <code>Nothing</code> и обяснете къде моноидът е незаменим.</p></div>
+<div class="exercise"><p><strong>Упражнение 7.</strong> Покажете, че гетърът <code>forall f. Functor f =&gt; f a -&gt; f b</code> е точно функция <code>a -&gt; b</code>: едната посока е <code>fmap</code>, другата използва функтора <code>Identity</code>. Кое условие на клина от Глава 23 стои зад думите „по параметричност“ и защо без него твърдението е невярно?</p></div>
+<div class="exercise"><p><strong>Упражнение 8.</strong> Обяснете защо траверсалът към всички елементи на списък не се получава само от <code>Strong</code> и <code>Choice</code>: какво действие би трябвало да носи профункторът и защо броят на фокусите пречи остатъкът да е един обект <code>c</code>? Свържете отговора с формулата за смесена оптика и с края над Tambara модулите.</p></div>
+
+<nav class="pager" aria-label="Навигация между страници"><a href="chapter-23.html"><small>Предишна</small>Глава 23. Краеве и кокрееве (Ends и Coends)</a><a class="next" href="chapter-25.html"><small>Следваща</small>Глава 25. Kan разширения</a></nav>
+</article></main>
+<footer>Intus - черната книга на Haskell - <span style="font-size:.85em">haskell junkie</span></footer>
+<script>(function(){var b=document.querySelector('.theme-toggle');function sync(){var l=document.documentElement.classList.contains('light');b.textContent=l?'Черна тема':'Светла тема';b.setAttribute('aria-pressed',l?'true':'false')}b.addEventListener('click',function(){var l=document.documentElement.classList.toggle('light');try{localStorage.setItem('intus-theme',l?'light':'dark')}catch(e){}sync()});sync()})();</script>
+</body>
+</html>
