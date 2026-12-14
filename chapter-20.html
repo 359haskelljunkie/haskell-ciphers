@@ -106,11 +106,11 @@ html.light .theme-toggle:hover{background:#fdeef6;color:#d63384;border-color:#d6
 <h2><strong>Последователна композиция: bind и pure</strong></h2>
 <p>Започнете с две частични стъпки. Първата дели на две, но само четни числа. Втората гледа полученото число и решава според него: ако е голямо, дели отново, ако е малко, добавя единица.</p>
 <figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ :{
-λ halve :: Int -&gt; Maybe Int
-λ halve n = if even n then Just (n `div` 2) else Nothing
-λ nextStep :: Int -&gt; Maybe Int
-λ nextStep n = if n &gt; 10 then halve n else Just (n + 1)
-λ :}
+halve :: Int -&gt; Maybe Int
+halve n = if even n then Just (n `div` 2) else Nothing
+nextStep :: Int -&gt; Maybe Int
+nextStep n = if n &gt; 10 then halve n else Just (n + 1)
+:}
 λ Just 84 &gt;&gt;= halve &gt;&gt;= nextStep
 Just 21
 λ Just 20 &gt;&gt;= halve &gt;&gt;= nextStep
@@ -122,7 +122,8 @@ Nothing</code></pre></figure>
 <figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>(&gt;&gt;=) :: m a -&gt; (a -&gt; m b) -&gt; m b
 pure  :: a -&gt; m a</code></pre></figure>
 <p>Първият аргумент е изчисление, което води до <code>a</code>, вторият от тази стойност строи следващото изчисление, а резултатът слива ефектите на двете стъпки по правилата на <code>m</code>. <code>pure</code> познавате от Глава 19: готова стойност без ефект. Старото му име при монадите е <code>return</code> - не излизане от функция, а просто опаковане: <code>return 42 :: Maybe Int</code> е <code>Just 42</code>. Днес се пише <code>pure</code>.</p>
-<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>-- класът вече съществува в Haskell, не го дефинирайте отново
+<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>-- класът вече съществува в Haskell, не го дефинирайте отново;
+-- записът е съкратен
 class Applicative m =&gt; Monad m where
   (&gt;&gt;=)  :: m a -&gt; (a -&gt; m b) -&gt; m b
   return :: a -&gt; m a
@@ -184,8 +185,7 @@ ap mf mx = mf &gt;&gt;= \f -&gt; mx &gt;&gt;= \x -&gt; pure (f x)</code></pre></
 <p><strong>Среда.</strong> При <code>Reader e</code> двете стъпки получават една и съща среда, както при апликативното сливане, но втората стъпка вече може да зависи от резултата на първата:</p>
 <figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>instance Monad (Reader e) where
   Reader h &gt;&gt;= k = Reader (\e -&gt; runReader (k (h e)) e)</code></pre></figure>
-<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ runReader (Reader taxPercent &gt;&gt;= \t -&gt;
-λ   if t &gt; 10 then Reader discountPercent else pure 0) (Config 20 5)
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ runReader (Reader taxPercent &gt;&gt;= \t -&gt; if t &gt; 10 then Reader discountPercent else pure 0) (Config 20 5)
 5</code></pre></figure>
 <p>Данъкът 20 е по-голям от 10, затова втората стъпка чете отстъпката от същата конфигурация и дава 5. Средата не се променя и не се изяжда: тя се подава и на двете стъпки, а зависимостта е само в избора на втората.</p>
 <p><strong>Състояние.</strong> При <code>State s</code> новото състояние на първата стъпка става старо за втората, а резултатът на първата избира втората:</p>
@@ -203,16 +203,16 @@ ap mf mx = mf &gt;&gt;= \f -&gt; mx &gt;&gt;= \x -&gt; pure (f x)</code></pre></
 <p><strong>Парсери.</strong> Парсерът от Глава 19 също става монада и с това се затваря примерът от границата там: първо се парсва цифра, после точно толкова цифри, колкото тя казва. Втората стъпка не съществува, преди първата да е прочетена.</p>
 <figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ import Control.Monad (replicateM)
 λ :{
-λ instance Monad Parser where
-λ   Parser p &gt;&gt;= k = Parser (\s -&gt; case p s of
-λ     Nothing      -&gt; Nothing
-λ     Just (x, s') -&gt; parse (k x) s')
-λ counted :: Parser String
-λ counted = digit &gt;&gt;= \c -&gt; replicateM (digitToInt c) digit
-λ :}
-λ parse counted "3123x"
+instance Monad Parser where
+  Parser p &gt;&gt;= k = Parser (\s -&gt; case p s of
+    Nothing      -&gt; Nothing
+    Just (x, s') -&gt; parse (k x) s')
+counted :: Parser String
+counted = digit &gt;&gt;= \c -&gt; replicateM (digitToInt c) digit
+:}
+parse counted "3123x"
 Just ("123","x")
-λ parse counted "21x"
+parse counted "21x"
 Nothing</code></pre></figure>
 <p>Първата цифра 3 избира парсер за три цифри и той изяжда <code>"123"</code>. Във втория вход цифрата 2 иска две цифри, но след <code>'1'</code> идва <code>'x'</code> и цялото парсване се проваля. Апликативно това не може да се запише, защото броят на повторенията е стойност от входа, а не част от предварителния план.</p>
 <p><strong>Вход и изход.</strong> При <code>IO</code> свързването подрежда скриптовете в ред и резултатът на единия избира следващия. Инстанцията е вградена в езика и не се вижда, но формата е същата:</p>
@@ -228,12 +228,12 @@ echoOrSkip = getLine &gt;&gt;= \line -&gt;
 <h2><strong>do нотация: веригата с имена</strong></h2>
 <p>Верига от свързвания с ламбди се чете трудно, щом стъпките станат няколко и междинните стойности имат имена. <code>do</code> нотацията е запис за същата верига, в която всеки ред е една стъпка:</p>
 <figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ :{
-λ twoTicks :: State Int (Int, Int)
-λ twoTicks = do
-λ   x &lt;- tick
-λ   y &lt;- tick
-λ   pure (x, y)
-λ :}
+twoTicks :: State Int (Int, Int)
+twoTicks = do
+  x &lt;- tick
+  y &lt;- tick
+  pure (x, y)
+:}
 λ runState twoTicks 7
 ((7,8),9)</code></pre></figure>
 <p>Блокът се превежда в <code>tick &gt;&gt;= \x -&gt; tick &gt;&gt;= \y -&gt; pure (x, y)</code>. Стрелката <code>&lt;-</code> не е присвояване: тя дава име на произведената стойност за следващите редове. При <code>Nothing</code> или празен списък няма стойност за именуване и веригата спира или клонът изчезва, според инстанцията. Последният ред е крайното изчисление, ред без <code>&lt;-</code> е стъпка само заради ефекта, а <code>let</code> е чиста сметка.</p>
@@ -242,28 +242,28 @@ echoOrSkip = getLine &gt;&gt;= \line -&gt;
 <h2><strong>Продължения и CPS накратко</strong></h2>
 <p>Продължението от Глава 18 е обработчикът „ето какво следва, когато стойността е готова“. Стилът, в който всяка функция получава такова продължение и вместо да връща резултат го подава на него, се нарича CPS, continuation-passing style. Рекурсивна сметка се пренаписва така, като остатъкът от работата се опакова в продължението:</p>
 <figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ :{
-λ sumCPS :: [Int] -&gt; (Int -&gt; r) -&gt; r
-λ sumCPS [] k = k 0
-λ sumCPS (x : xs) k = sumCPS xs (\acc -&gt; k (x + acc))
-λ :}
+sumCPS :: [Int] -&gt; (Int -&gt; r) -&gt; r
+sumCPS [] k = k 0
+sumCPS (x : xs) k = sumCPS xs (\acc -&gt; k (x + acc))
+:}
 λ sumCPS [20, 22] id
 42</code></pre></figure>
-<p>Рекурсивното извикване е последно: чакащата сметка е вътре в продължението и управлението става явни данни. Продължение може и да не се извика - <code>Cont (\_ -&gt; 0)</code> игнорира обработчика си, което е ранно излизане. Затова CPS се използва в компилатори и при превръщане на рекурсия в итерация. Монадата <code>Cont</code> опакова стила, така че <code>do</code> да пише веригата, а инстанцията да композира продълженията.</p>
+<p>Рекурсивното извикване е последно: чакащата сметка е вътре в продължението и управлението става явни данни. Продължение може и да не се извика - <code>Cont (\_ -&gt; 0)</code> игнорира обработчика си, което е ранно излизане. Затова CPS се използва в компилатори и, при оптимизация на опашковите извиквания, при превръщане на рекурсия в итерация. Монадата <code>Cont</code> опакова стила, така че <code>do</code> да пише веригата, а инстанцията да композира продълженията.</p>
 
 <h2><strong>Моноид в категорията на ендофункторите</strong></h2>
-<p>Остава известната фраза. Ендофунктор е функтор от категория към самата нея: <code>m</code> превръща <code>a</code> в <code>m a</code> и <code>a -&gt; b</code> в <code>m a -&gt; m b</code>, както в Глава 13. Ендофункторите образуват категория, в която стрелките са естествените трансформации от Глава 14, „умножението“ на обектите е композиция, а единицата е идентичният функтор <code>Id</code>. Композицията е асоциативна и <code>Id</code> е неутрален точно, без изоморфизми: строга моноидална категория.</p>
+<p>Остава известната фраза. Ендофунктор е функтор от категория към самата нея: <code>m</code> превръща <code>a</code> в <code>m a</code> и <code>a -&gt; b</code> в <code>m a -&gt; m b</code>, както в Глава 13. Ендофункторите образуват категория, в която стрелките са естествените трансформации от Глава 14, „умножението“ на обектите е композиция, а единицата е идентичният функтор <code>Id</code>. Композицията е асоциативна и <code>Id</code> е неутрален точно, без изоморфизми: строга моноидална категория - отново в идеализираната картина без ⊥, както в Глава 12.</p>
 <p>Монадата избира обект <code>T</code> в нея и добавя две стрелки: <code>pure</code> като <code>η : Id -&gt; T</code> и <code>join</code> като <code>μ : T ∘ T -&gt; T</code>. Законите казват, че сплескването с вмъкната единица не променя нищо и че три слоя се сплескват независимо от групирането.</p>
 <figure><svg viewBox="0 0 620 240" width="620" height="240" style="background:transparent;max-width:100%" font-family="Georgia,'Times New Roman',serif" font-style="italic"><defs><marker id="a20b3" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#6ea8ff"/></marker><marker id="a20r3" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#ff7a6e"/></marker></defs><rect x="50" y="60" width="110" height="48" fill="none" stroke="currentColor" stroke-width="1.1"/><text x="105" y="92" font-size="20" fill="currentColor" text-anchor="middle">Id</text><rect x="255" y="60" width="110" height="48" fill="none" stroke="#6ea8ff" stroke-width="1.1"/><text x="310" y="92" font-size="20" fill="currentColor" text-anchor="middle">T</text><rect x="460" y="60" width="120" height="48" fill="none" stroke="#ff7a6e" stroke-width="1.1"/><text x="520" y="92" font-size="20" fill="currentColor" text-anchor="middle">T ∘ T</text><line x1="160" y1="84" x2="243" y2="84" stroke="#6ea8ff" stroke-width="1.1" marker-end="url(#a20b3)"/><text x="202" y="66" font-size="20" fill="#6ea8ff" text-anchor="middle">η</text><line x1="460" y1="84" x2="377" y2="84" stroke="#ff7a6e" stroke-width="1.1" marker-end="url(#a20r3)"/><text x="418" y="66" font-size="20" fill="#ff7a6e" text-anchor="middle">μ</text><text x="202" y="140" font-size="15" fill="#6ea8ff" text-anchor="middle">pure: единица</text><text x="418" y="140" font-size="15" fill="#ff7a6e" text-anchor="middle">join: умножение</text><text x="310" y="195" font-size="16" fill="currentColor" text-anchor="middle">обекти: ендофунктори, стрелки: естествени трансформации</text></svg><figcaption>Монадата като моноид в категорията на ендофункторите: η е pure, единицата от идентичния функтор към T, а μ е join, умножението от композицията T ∘ T към T. Умножението на обектите е композиция на функтори.</figcaption></figure>
 <p>Сравнете с обикновен моноид: единица <code>mempty</code> и операция <code>&lt;&gt;</code>, с закони за неутралност и асоциативност. Тук единицата е <code>η</code>, операцията е <code>μ</code>, а законите са същите, само че обектът не е множество от стойности, а ендофунктор, и стрелките са естествени трансформации. Затова монадата е моноид в моноидалната категория на ендофункторите. Фразата не е заклинание, а буквално описание на формата, едно ниво по-високо.</p>
 <p>Забележете какво липсва: обратни елементи. Групата от Глава 16 иска всяка стъпка да може да се върне назад. Монадата не обещава това и не може: <code>join</code> при <code>Maybe</code> слива <code>Just Nothing</code> и <code>Nothing</code> в едно и също <code>Nothing</code> и информация се губи завинаги. Затова в заглавието на книгата стоят групи и монади, а не едното вместо другото: групата е моноид с обратимост, монадата е моноид едно ниво нагоре, без обратимост, но с композиция на цели изчисления.</p>
-<p>Общ източник на монади е спрегнатостта от Част II. Ако <code>L</code> и <code>R</code> са спрегнати, кръгът <code>T = R ∘ L</code> е ендофунктор, единицата дава <code>η : Id -&gt; T</code>, а коединицата, обградена от <code>R</code> и <code>L</code>, дава <code>μ : T ∘ T -&gt; T</code>; законите следват от триъгълните тъждества. Пример: сдвояването <code>L a = (a, s)</code> е спрегнато на <code>R b = s -&gt; b</code> чрез карирането от Глава 15, и <code>R (L a) = s -&gt; (a, s)</code> е <code>State s a</code>. Всяка спрегнатост ражда монада.</p>
+<p>Общ източник на монади е спрегнатостта, към която се връща Глава 21. Ако <code>L</code> и <code>R</code> са спрегнати, кръгът <code>T = R ∘ L</code> е ендофунктор, единицата дава <code>η : Id -&gt; T</code>, а коединицата, обградена от <code>R</code> и <code>L</code>, дава <code>μ : T ∘ T -&gt; T</code>; законите следват от триъгълните тъждества. Пример: сдвояването <code>L a = (a, s)</code> е спрегнато на <code>R b = s -&gt; b</code> чрез карирането от Глава 15, и <code>R (L a) = s -&gt; (a, s)</code> е <code>State s a</code>. Всяка спрегнатост ражда монада.</p>
 <p>Композицията на две монади по принцип не е монада, за разлика от апликативните в Глава 19. Ефектите се комбинират с монадни трансформатори, например <code>StateT s m a = s -&gt; m (a, s)</code> добавя състояние върху <code>m</code>. Редът има значение: <code>StateT s Maybe</code> при провал губи новото състояние, а <code>MaybeT (State s)</code> пази промените до провала. Верният ред решава смисълът на програмата.</p>
 <p>Свободната монада разделя програмата от изпълнението ѝ. За функтор <code>f</code> от команди <code>Free f a</code> е дърво: листо <code>Pure a</code> или възел <code>Free (f (Free f a))</code>. Свързването присажда клони на листата, както заместването в израз от Глава 17. Програмата става данни за разглеждане и отпечатване, а интерпретаторът се избира отделно: първо синтаксисът, после смисълът, както при свободния моноид.</p>
 
 <h2><strong>Пътят от Глава 11 дотук</strong></h2>
 <p>Погледнете назад. Сумите от Глава 11 дадоха избора и липсата: <code>Either</code> и <code>Maybe</code> станаха провалът. Произведенията от Глава 12 дадоха двойките на <code>Writer</code> и състоянието. Функторите от Глава 13 дадоха <code>fmap</code>, без което <code>join</code> няма върху какво да стъпи. Естествените трансформации от Глава 14 станаха <code>η</code> и <code>μ</code> и дадоха <code>Cont</code> през Йонеда. Функционалните типове от Глава 15 дадоха стрелките на Клайсли и карирането зад <code>Reader</code> и <code>State</code>. Групите от Глава 16 дадоха законите и въпроса за обратимостта. Рекурсията от Глава 17 даде списъците и дърветата на свободните монади. Глава 18 записа ефектите в типа, Глава 19 сля независимите стъпки, тази свърза зависимите.</p>
 <p>Когато срещнете нов тип <code>m a</code>, не питайте каква кутия е. Питайте какво означава изчисление по правилата на <code>m</code>, как влиза готова стойност и какво прави <code>&gt;&gt;=</code>: спира ли, разклонява ли се, пише ли, носи ли състояние. Тогава монадата е договор за композиция, който знаете как да четете.</p>
-<p>С това черната книга затваря пътя си. Започна с избор между две възможности и свършва с композиция на цели изчисления, а през цялото време въпросът беше един: как се свързват стрелки и какви закони пази свързването. Групата го пази с обратни елементи. Монадата го пази със сплескване. Останалото е практика.</p>
+<p>С това се затваря пътят от Глава 11 дотук: започна с избор между две възможности и стигна до композиция на цели изчисления, а през цялото време въпросът беше един - как се свързват стрелки и какви закони пази свързването. Групата го пази с обратни елементи. Монадата го пази със сплескване. Оттук нататък същите структури се гледат от другата страна, като се започне със спряганията в Глава 21.</p>
 
 <h2><strong>Упражнения</strong></h2>
 <div class="exercise"><p><strong>Упражнение 1.</strong> С <code>halve</code> и <code>nextStep</code> от главата предскажете резултатите, преди да ги проверите: <code>Just 160 &gt;&gt;= halve &gt;&gt;= nextStep</code>, <code>Just 12 &gt;&gt;= halve &gt;&gt;= nextStep</code> и <code>Just 9 &gt;&gt;= halve &gt;&gt;= nextStep</code>. После запишете същата верига като една стрелка на Клайсли с <code>&gt;=&gt;</code> и я приложете към 160 и към 9. Къде точно се взима решението коя сметка е втората стъпка?</p></div>

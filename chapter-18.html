@@ -111,16 +111,16 @@ html.light .theme-toggle:hover{background:#fdeef6;color:#d63384;border-color:#d6
 <p>Изходът на Haskell е прост и радикален: ефектът се изважда от тялото на функцията и се записва в типа на резултата. Вместо изчисление от <code>a</code> към <code>b</code> с нещо скрито отстрани, пишете чиста функция</p>
 <figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>a -&gt; f b</code></pre></figure>
 <p>Тук <code>b</code> е резултатът, който ви интересува, а <code>f</code> е типовият конструктор, който носи ефекта: възможност за провал, дневник, среда, състояние, множество изходи, действие във външния свят. Функцията остава чиста - тя само строи стойност от тип <code>f b</code>. Какво означава тази стойност и кой я изпълнява, зависи от конкретното <code>f</code>. Понякога стойността е просто данни, които извикващият разглобява. Понякога е описание на изчисление, скрипт, който чака да бъде пуснат. И в двата случая типът вече казва истината на вратата.</p>
-<p>Такава стрелка <code>a -&gt; f b</code> има и категорично име: Клайсли стрелка за <code>f</code>. Засега името е само етикет. Важното е, че обикновената композиция вече не стига за такива стрелки, и точно там ще се върнем в края на главата.</p>
+<p>Когато <code>f</code> е монада, такава стрелка <code>a -&gt; f b</code> има и категорично име: стрелка на Клайсли за <code>f</code> (Глава 20). Засега името е само етикет. Важното е, че обикновената композиция вече не стига за такива стрелки, и точно там ще се върнем в края на главата.</p>
 <figure><svg viewBox="0 0 620 240" width="620" height="240" style="background:transparent;max-width:100%" font-family="Georgia,'Times New Roman',serif" font-style="italic"><defs><marker id="e18b1" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#6ea8ff"/></marker><marker id="e18r1" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#ff7a6e"/></marker></defs><circle cx="90" cy="70" r="4" fill="currentColor"/><text x="90" y="105" font-size="20" fill="currentColor" text-anchor="middle">a</text><circle cx="470" cy="70" r="4" fill="currentColor"/><text x="470" y="105" font-size="20" fill="currentColor" text-anchor="middle">b</text><line x1="102" y1="70" x2="458" y2="70" stroke="#6ea8ff" stroke-width="1.1" marker-end="url(#e18b1)"/><text x="280" y="52" font-size="19" fill="#6ea8ff" text-anchor="middle">f</text><text x="545" y="76" font-size="16" fill="currentColor">чиста</text><circle cx="90" cy="180" r="4" fill="currentColor"/><text x="90" y="215" font-size="20" fill="currentColor" text-anchor="middle">a</text><rect x="400" y="152" width="140" height="56" fill="none" stroke="#ff7a6e" stroke-width="1.1"/><text x="470" y="188" font-size="20" fill="currentColor" text-anchor="middle">f b</text><line x1="102" y1="180" x2="388" y2="180" stroke="#ff7a6e" stroke-width="1.1" marker-end="url(#e18r1)"/><text x="245" y="162" font-size="19" fill="#ff7a6e" text-anchor="middle">g</text></svg><figcaption>Чистата стрелка f : a -&gt; b връща направо резултат. Ефектната стрелка g : a -&gt; f b връща резултат, опакован с ефекта f, и опаковката се вижда в типа.</figcaption></figure>
 
 <h2><strong>Частичност: Maybe и Either</strong></h2>
 <p>Най-старият ефект е провалът. Някои функции просто нямат отговор за някои входове. Делението на цели числа няма резултат при делител нула. Търсенето в списък може да не намери нищо. Първият елемент на празен списък не съществува.</p>
 <p>Императивните езици обикновено решават това с изключение: функцията прекъсва по средата и управлението скача някъде другаде, където някой може би е предвидил случая. В типа на функцията това често не се вижда изобщо. Haskell вместо това разширява типа на резултата с един допълнителен случай - липсата. Това е <code>Maybe</code> от Глава 11, видян сега като ефект:</p>
 <figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ :{
-λ safeDiv :: Int -&gt; Int -&gt; Maybe Int
-λ safeDiv x y = if y == 0 then Nothing else Just (x `div` y)
-λ :}
+safeDiv :: Int -&gt; Int -&gt; Maybe Int
+safeDiv x y = if y == 0 then Nothing else Just (x `div` y)
+:}
 λ safeDiv 84 4
 Just 21
 λ safeDiv 84 0
@@ -129,12 +129,12 @@ Nothing</code></pre></figure>
 <p>Понякога самото „няма“ не стига и искате да знаете защо няма. Тогава резултатът е <code>Either</code>: по уговорка <code>Left</code> носи причината за провала, а <code>Right</code> носи успешния резултат. Причината е добре да бъде собствен тип, а не свободен текст, защото тогава компилаторът проверява дали сте покрили всички случаи:</p>
 <figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ data DivError = ZeroDivisor deriving (Show)
 λ :{
-λ checkedDiv :: Int -&gt; Int -&gt; Either DivError Int
-λ checkedDiv x y = if y == 0 then Left ZeroDivisor else Right (x `div` y)
-λ :}
-λ checkedDiv 84 4
+checkedDiv :: Int -&gt; Int -&gt; Either DivError Int
+checkedDiv x y = if y == 0 then Left ZeroDivisor else Right (x `div` y)
+:}
+checkedDiv 84 4
 Right 21
-λ checkedDiv 84 0
+checkedDiv 84 0
 Left ZeroDivisor</code></pre></figure>
 <p><code>Maybe</code> и <code>Either e</code> са два варианта на един и същ ефект - частичността. Първият изхвърля причината, вторият я пази. И двата са функтори от Глава 13: <code>fmap</code> преобразува успешния резултат, без да пипа провала. Това вече е първата стъпка към работата с ефекти: не разглобявате опаковката, за да промените стойността вътре.</p>
 
@@ -143,10 +143,10 @@ Left ZeroDivisor</code></pre></figure>
 <p>Чистият вариант е функцията да върне следата заедно с резултата, а извикващият да реши какво да прави с нея. Най-простата форма е двойка: резултат и запис. За да може типът да участва в типови класове като <code>Functor</code>, двойката се опакова в собствен тип. Библиотеките <code>transformers</code> и <code>mtl</code> имат готов такъв тип; тук си го дефинираме сами, за да се вижда формата. Ако импортирате библиотечния <code>Writer</code>, не дефинирайте свой със същото име в същия модул и не пишете инстанции за библиотечния - те вече съществуват и дублирането ще бъде отхвърлено.</p>
 <figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ newtype Writer w a = Writer { runWriter :: (a, w) } deriving (Show)
 λ :{
-λ audit :: Int -&gt; Writer [String] Int
-λ audit n = Writer (n + 1, ["inc"])
-λ :}
-λ runWriter (audit 41)
+audit :: Int -&gt; Writer [String] Int
+audit n = Writer (n + 1, ["inc"])
+:}
+runWriter (audit 41)
 (42,["inc"])</code></pre></figure>
 <p>Обърнете внимание на реда в двойката: първо резултатът, после дневникът. Типът <code>Writer w a</code> се чете „изчисление с дневник от тип <code>w</code>, което дава <code>a</code>“. Дневникът обикновено е моноид от Глава 12 и Глава 16 - списък от съобщения, низ, сума от броячи. Причината ще стане ясна при композицията: две стъпки оставят два записа и някой трябва да ги слепи в един, а слепването с неутрален елемент е точно моноидът.</p>
 
@@ -154,14 +154,14 @@ Left ZeroDivisor</code></pre></figure>
 <p>Обратният ефект е четенето на нещо готово: настройки, конфигурация, текущ потребител, праг за отстъпка. Ако всяка малка функция приема конфигурацията като отделен аргумент и я подава нататък на всяка следваща, кодът се пълни с едно и също подаване и истинската работа се губи между аргументите.</p>
 <p>Формата на ефекта тук изглежда различно, защото средата влиза, а не излиза. Изчисление, което дава <code>b</code> и се нуждае от среда <code>e</code>, е функция <code>e -&gt; b</code>. Чрез карирането от Глава 15 това пак се вписва в общата форма: стрелка <code>a -&gt; (e -&gt; b)</code>, където резултатът е функция, чакаща средата. Опаковаме я в тип <code>Reader</code>:</p>
 <figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ newtype Reader e a = Reader { runReader :: e -&gt; a }
-λ data Config = Config { taxPercent :: Int, discountPercent :: Int } deriving (Show)
+data Config = Config { taxPercent :: Int, discountPercent :: Int } deriving (Show)
 λ :{
-λ finalPrice :: Int -&gt; Reader Config Int
-λ finalPrice price = Reader (\cfg -&gt;
-λ   price + price * taxPercent cfg `div` 100
-λ         - price * discountPercent cfg `div` 100)
-λ :}
-λ runReader (finalPrice 200) (Config 20 5)
+finalPrice :: Int -&gt; Reader Config Int
+finalPrice price = Reader (\cfg -&gt;
+  price + price * taxPercent cfg `div` 100
+        - price * discountPercent cfg `div` 100)
+:}
+runReader (finalPrice 200) (Config 20 5)
 230</code></pre></figure>
 <p>Сметката е 200 плюс 20 процента данък, минус 5 процента отстъпка: 200 + 40 - 10 = 230. Но по-важно е кога се случва тя. <code>finalPrice 200</code> само по себе си не е число, а скрипт: „дай ми конфигурация и ще ти дам цена“. Изпълнението е отделен акт, <code>runReader</code> с конкретна среда. Същият скрипт с друга конфигурация дава друга цена, без функцията да се променя и без нищо да се чете тайно от глобално място.</p>
 
@@ -172,14 +172,14 @@ Left ZeroDivisor</code></pre></figure>
 <p>Опакована в тип, това е <code>State</code>:</p>
 <figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ newtype State s a = State { runState :: s -&gt; (a, s) }
 λ :{
-λ tick :: State Int Int
-λ tick = State (\s -&gt; (s, s + 1))
-λ withdraw :: Int -&gt; State Int Int
-λ withdraw amount = State (\balance -&gt; (balance - amount, balance - amount))
-λ :}
-λ runState tick 7
+tick :: State Int Int
+tick = State (\s -&gt; (s, s + 1))
+withdraw :: Int -&gt; State Int Int
+withdraw amount = State (\balance -&gt; (balance - amount, balance - amount))
+:}
+runState tick 7
 (7,8)
-λ runState (withdraw 30) 100
+runState (withdraw 30) 100
 (70,70)</code></pre></figure>
 <p><code>tick</code> връща старата стойност на брояча и оставя увеличена с едно. <code>withdraw 30</code> е скрипт за теглене: пуснете го върху баланс 100 и получавате резултат 70 и нов баланс 70. Нищо не е променено на място. Старият баланс продължава да съществува като стойност и можете да пуснете същия скрипт върху него отново, с гарантирано същия изход. Състоянието е станало обикновени данни, които се подават и връщат.</p>
 <figure><svg viewBox="0 0 620 230" width="620" height="230" style="background:transparent;max-width:100%" font-family="Georgia,'Times New Roman',serif" font-style="italic"><defs><marker id="e18k3" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="currentColor"/></marker><marker id="e18b3" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#6ea8ff"/></marker><marker id="e18r3" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#ff7a6e"/></marker></defs><circle cx="80" cy="115" r="4" fill="currentColor"/><text x="80" y="150" font-size="20" fill="currentColor" text-anchor="middle">s</text><rect x="250" y="82" width="120" height="66" fill="none" stroke="currentColor" stroke-width="1.1"/><text x="310" y="122" font-size="18" fill="currentColor" text-anchor="middle">State s a</text><line x1="92" y1="115" x2="238" y2="115" stroke="#6ea8ff" stroke-width="1.1" marker-end="url(#e18b3)"/><text x="165" y="98" font-size="16" fill="#6ea8ff" text-anchor="middle">старо</text><circle cx="520" cy="70" r="4" fill="currentColor"/><text x="520" y="45" font-size="20" fill="currentColor" text-anchor="middle">a</text><circle cx="520" cy="165" r="4" fill="currentColor"/><text x="520" y="200" font-size="20" fill="#ff7a6e" text-anchor="middle">s'</text><line x1="370" y1="100" x2="508" y2="74" stroke="currentColor" stroke-width="1.1" marker-end="url(#e18k3)"/><line x1="370" y1="132" x2="508" y2="160" stroke="#ff7a6e" stroke-width="1.1" marker-end="url(#e18r3)"/><text x="455" y="140" font-size="16" fill="#ff7a6e" text-anchor="middle">ново</text></svg><figcaption>State s a като стрелка s -&gt; (a, s): старото състояние влиза отляво, а отдясно излизат резултатът a и новото състояние s', готово за следващата стъпка.</figcaption></figure>
@@ -189,9 +189,9 @@ Left ZeroDivisor</code></pre></figure>
 <p>Понякога изчислението няма един изход, а няколко възможни. Хвърлянето на монета, ходът в игра, изборът на път през лабиринт. Недетерминистична функция при всяко извикване би давала различен отговор и така би чупила чистотата.</p>
 <p>Чистият модел е да върнете всички възможни отговори наведнъж, като списък. Вселената се разклонява и вие държите всички клонове:</p>
 <figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ :{
-λ moves :: Int -&gt; [Int]
-λ moves n = [n - 2, n + 3]
-λ :}
+moves :: Int -&gt; [Int]
+moves n = [n - 2, n + 3]
+:}
 λ moves 10
 [8,13]</code></pre></figure>
 <p>Тук списъкът не е просто събрани числа. Той е ефектът: от позиция 10 изчислението може да стигне до 8 или до 13 и още не е избрало. Извикващият решава дали да разгледа всички клонове, да отхвърли някои или да спре при първия добър. Празният списък в тази картина е провал без нито един клон, а едноелементният е детерминистичен изход. Забележете, че <code>Maybe</code> е частен случай на същата идея с най-много един клон.</p>
@@ -206,13 +206,13 @@ main     :: IO ()</code></pre></figure>
 
 <h2><strong>Продължения: Cont</strong></h2>
 <p>Последният ефект е най-абстрактният. Понякога изчислението не връща резултат на извикващия, а само решава какво да направи с него: извиква обработчик, който му е подаден. Този обработчик се нарича продължение - „ето какво следва, когато стойността е готова“.</p>
-<p>Видяхте тази форма при лемата на Йонеда в Глава 14: стойност от тип <code>a</code> може да се замени с функция, която приема обработчик за <code>a</code>. Опакована, тя дава типа <code>Cont</code>:</p>
+<p>Видяхте тази форма при лемата на Йонеда в Глава 14: стойност от тип <code>a</code> може да се замени с функция, която приема обработчик за <code>a</code> - там с квантор върху всички крайни типове <code>r</code>. При фиксирано <code>r</code> изоморфизмът вече не важи, но формата остава и опакована дава типа <code>Cont</code>:</p>
 <figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ newtype Cont r a = Cont { runCont :: (a -&gt; r) -&gt; r }
 λ instance Functor (Cont r) where fmap g (Cont h) = Cont (\k -&gt; h (k . g))
 λ runCont (fmap (* 2) (Cont (\k -&gt; k 21))) id
 42</code></pre></figure>
 <p>Четете типа отвътре навън. <code>Cont r a</code> обещава стойност <code>a</code>, но вместо да я върне, чака продължение <code>a -&gt; r</code> и произвежда крайния отговор <code>r</code>. В примера обещаната стойност е 21, <code>fmap (* 2)</code> я удвоява по пътя към обработчика, а обработчикът е <code>id</code>, който просто връща полученото: 42.</p>
-<p>Инстанцията на <code>Functor</code> заслужава поглед. Типът <code>a</code> стои на две отрицателни места - като аргумент на аргумент - и двете обръщания се унищожават, затова <code>Cont r</code> е ковариантен функтор, а не контравариантен. Композицията <code>k . g</code> е цялата инстанция: за да преобразувате обещаната стойност, не пипате изчислението, а увивате продължението с преобразуването. Това е същата идея като при <code>Reader</code>, само че обработчикът е по-общ от средата.</p>
+<p>Инстанцията на <code>Functor</code> заслужава поглед. Типът <code>a</code> стои под две обръщания на посоката - като аргумент на аргумент - и двете обръщания се унищожават, затова <code>Cont r</code> е ковариантен функтор, а не контравариантен. Композицията <code>k . g</code> е цялата инстанция: за да преобразувате обещаната стойност, не пипате изчислението, а увивате продължението с преобразуването. Това е същата идея като при <code>Reader</code>, само че обработчикът е по-общ от средата.</p>
 
 <h2><strong>Композирането: къде се чупи</strong></h2>
 <p>Сега имате цяла редица ефекти, всеки записан като тип: <code>Maybe</code> и <code>Either e</code> за частичност, <code>Writer w</code> за дневник, <code>Reader e</code> за среда, <code>State s</code> за състояние, списък за недетерминизъм, <code>IO</code> за външния свят, <code>Cont r</code> за продължения. За едно монолитно изчисление това стига. Но програмирането е разлагане на големи действия на малки стъпки, а стъпките трябва да се композират.</p>
@@ -221,11 +221,11 @@ main     :: IO ()</code></pre></figure>
 g :: b -&gt; Maybe c</code></pre></figure>
 <p>Искате <code>a -&gt; Maybe c</code>: първо <code>f</code>, после <code>g</code>. Но <code>g . f</code> не се типизира. <code>f</code> връща <code>Maybe b</code>, а <code>g</code> чака голо <code>b</code>. Между двете стрелки стои опаковката и някой трябва да я разглоби, да провери за <code>Nothing</code> и едва тогава да подаде стойността нататък. На ръка това се пише така:</p>
 <figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ :{
-λ thenMaybe :: (a -&gt; Maybe b) -&gt; (b -&gt; Maybe c) -&gt; a -&gt; Maybe c
-λ thenMaybe f g x = case f x of
-λ   Nothing -&gt; Nothing
-λ   Just y  -&gt; g y
-λ :}
+thenMaybe :: (a -&gt; Maybe b) -&gt; (b -&gt; Maybe c) -&gt; a -&gt; Maybe c
+thenMaybe f g x = case f x of
+  Nothing -&gt; Nothing
+  Just y  -&gt; g y
+:}
 λ thenMaybe (\d -&gt; safeDiv 100 d) (\q -&gt; safeDiv q 3) 4
 Just 8
 λ thenMaybe (\d -&gt; safeDiv 100 d) (\q -&gt; safeDiv q 3) 0
@@ -245,8 +245,6 @@ Nothing</code></pre></figure>
 <div class="exercise"><p><strong>Упражнение 6.</strong> Недетерминизъм: с генератор на списък постройте всички двойки <code>(x, y)</code> с <code>x</code> и <code>y</code> от <code>[1..6]</code>, чиято сума е 9, и ги пребройте. Обяснете защо това е ефектът на списъка, а не просто списък от двойки: какво означава празният резултат и какво означава списък с няколко елемента?</p></div>
 <div class="exercise"><p><strong>Упражнение 7.</strong> Обяснете защо <code>getLine</code>, използвано два пъти в една програма, може да даде два различни низа, без това да чупи чистотата. Защо няма функция <code>runIO :: IO a -&gt; a</code> и какво би се счупило, ако имаше? Свържете отговора с идеята за скрипт при <code>Reader</code> и <code>State</code>: кой изпълнява скрипта във всеки от трите случая?</p></div>
 <div class="exercise"><p><strong>Упражнение 8.</strong> С <code>Cont</code> от главата дефинирайте <code>pureCont :: a -&gt; Cont r a</code>, която обещава готова стойност, и проверете <code>runCont (pureCont 7) (* 6)</code>. После проверете закона за идентичността на функтора върху същия пример: сравнете <code>runCont (fmap id (pureCont 7)) (* 6)</code> с предишния резултат и обяснете защо съвпадат.</p></div>
-
-</article>
 
 <div class="lesson-link"><span>Haskell пътечка към тази глава: </span><span><a href="https://359haskelljunkie.github.io/na-grupi-i-monadi/h11.html">H11. Ефекти като типове</a></span></div>
 <nav class="pager" aria-label="Навигация между страници"><a href="chapter-17.html"><small>Предишна</small>Рекурсия, списъци и сгъване</a><a class="next" href="chapter-19.html"><small>Следваща</small>Апликативни функтори: независими стъпки заедно</a></nav>
