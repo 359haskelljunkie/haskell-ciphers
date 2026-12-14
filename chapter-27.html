@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Глава 27. Зависими типове | Intus - черната книга на Haskell</title>
+<style>
+body{margin:0;background:#000;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);color:#f2f2f2;font-family:"Courier New",Courier,monospace;font-size:14px;line-height:1.7;letter-spacing:.02em;text-shadow:0 0 6px rgba(255,255,255,.18)}
+main{max-width:760px;margin:0 auto;padding:2.2rem 1.2rem 1rem}
+h1,h2,h3,h4{font-family:"Courier New",Courier,monospace;color:#fff;line-height:1.3}
+h1{font-size:1.35rem;letter-spacing:.08em} h2{font-size:1.15rem;margin-top:2.2rem} h3{font-size:1rem}
+a{color:#fff;text-decoration:none;border-bottom:1px dotted #888}
+a:hover{border-bottom-color:#fff}
+.welcome{font-size:1.35rem;letter-spacing:.14em;color:#fff;margin:0 0 1.8rem;text-transform:none}
+.chapter-kicker{color:#999;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase}
+.goal-box,.summary-box,.exercise,.warning-text,.rune-tool{border:1px solid #333;padding:.9rem 1rem;margin:1.1rem 0;background:#050505}
+code{color:#fff}
+.codeblock{border:1px solid #333;margin:1.1rem 0;background:#050505}
+.codeblock figcaption{border-bottom:1px solid #333;padding:.35rem .7rem;color:#999;font-size:.78rem}
+.code-label{margin-right:.8rem;color:#ddd}
+.codeblock pre,.decode-steps{margin:0;padding:.8rem .9rem;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.86rem;line-height:1.55}
+.decode-steps{border:1px solid #333;background:#050505;margin:1.1rem 0}
+.decode-table{width:100%;border-collapse:collapse;font-size:.82rem;margin:1.1rem 0}
+.decode-table th,.decode-table td{border-bottom:1px solid #2a2a2a;padding:.4rem .35rem;text-align:left;vertical-align:top}
+.decode-table th{color:#999;font-weight:normal}
+.decode-table .runes{font-size:1.05rem;color:#fff;white-space:nowrap}
+.decode-table .sum{text-align:right;white-space:nowrap}
+.steps li{margin:.35rem 0}
+.warning-text p{margin:.25rem 0}
+.table-wrap{overflow-x:auto}
+.rune-table{width:100%;border-collapse:collapse;font-size:.82rem}
+.rune-table caption{color:#999;text-align:left;margin-bottom:.5rem}
+.rune-table td{border-bottom:1px solid #2a2a2a;padding:.35rem .2rem;text-align:center;color:#eee}
+.rune-table .r{font-size:1.25rem;color:#fff}
+.rune-tool label{display:block;margin:.7rem 0 .3rem;color:#ddd}
+.rune-tool textarea{width:100%;box-sizing:border-box;background:#000;color:#fff;border:1px solid #444;padding:.6rem;font-family:"Courier New",Courier,monospace;font-size:1rem}
+.rune-tool .rune-out{font-size:1.3rem}
+.tool-row{display:flex;gap:.8rem;flex-wrap:wrap;align-items:center;margin-top:.8rem}
+.tool-row label{margin:0}
+button{background:#000;color:#fff;border:1px solid #888;padding:.4rem .9rem;font-family:inherit;cursor:pointer}
+button:hover{background:#222}
+.tool-note{color:#999;font-size:.85rem}
+details summary{cursor:pointer;color:#ccc}
+.pager{display:flex;justify-content:space-between;gap:1rem;margin-top:2.5rem;font-size:.85rem}
+.pager small{display:block;color:#888}
+.pager .next{text-align:right}
+footer{text-align:center;color:#777;font-size:.75rem;padding:1rem 1rem 2rem}
+.topnav{max-width:760px;margin:0 auto;padding:1rem 1.2rem 0;display:flex;gap:1rem;flex-wrap:wrap;font-size:.78rem}
+.topnav a{color:#999;border:none} .topnav a:hover{color:#fff}
+
+.note,.goal-box,.summary-box{border:1px solid #333;padding:.9rem 1rem;margin:1.1rem 0;background:#050505}
+img{max-width:100%;background:#fff;padding:.4rem;box-sizing:border-box}
+figure{margin:1.1rem 0} figcaption{color:#999;font-size:.8rem}
+table{width:100%;border-collapse:collapse;font-size:.85rem;margin:1.1rem 0}
+th,td{border-bottom:1px solid #2a2a2a;padding:.4rem .35rem;text-align:left;vertical-align:top}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.math,.display-math{overflow-x:auto}
+.part2-list li{margin:.5rem 0}
+.pager{display:flex;justify-content:space-between;gap:1rem;margin:2rem 0}.lesson-link{border:1px solid #333;padding:.8rem 1rem;margin:1rem 0}figure{margin:1rem 0}figcaption{color:#999;font-size:.8rem}svg{max-width:100%;height:auto;background:#fff}img{max-width:100%}table{border-collapse:collapse}td,th{border-bottom:1px solid #2a2a2a;padding:.35rem}footer{text-align:center;color:#666;font-size:.75rem;padding:1rem}
+/* Intus light theme: white book design */
+.theme-toggle{margin-left:auto;background:transparent;color:#999;border:1px solid #444;padding:.25rem .7rem;font-family:inherit;font-size:.78rem;cursor:pointer}
+.theme-toggle:hover{color:#fff;border-color:#888}
+html.light body{background:#fff;background-image:none;color:#241f2e;font-family:Georgia,"Times New Roman",serif;font-size:17px;letter-spacing:0;text-shadow:none}
+html.light h1,html.light h2,html.light h3,html.light h4{font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:#3f1d6e}
+html.light a{color:#5e2b97;border-bottom-color:rgba(214,51,132,.45)}
+html.light a:hover{color:#d63384;border-bottom-color:#d63384}
+html.light .welcome{color:#3f1d6e}
+html.light .chapter-kicker{color:#d63384}
+html.light .goal-box,html.light .summary-box,html.light .exercise,html.light .warning-text,html.light .rune-tool,html.light .note,html.light .lesson-link{border-color:#e7def2;background:#f3edfb}
+html.light code{color:#3f1d6e}
+html.light .codeblock{border-color:#ddd3ec;background:#fff}
+html.light .codeblock figcaption{border-bottom-color:#ddd3ec;color:#665d75;background:#f7f3fc}
+html.light .code-label{color:#5e2b97}
+html.light .decode-steps{border-color:#e7def2;background:#fff}
+html.light .decode-table th,html.light .decode-table td,html.light th,html.light td{border-bottom-color:#e7def2}
+html.light .decode-table th{color:#665d75}
+html.light .decode-table .runes{color:#3f1d6e}
+html.light .rune-table caption{color:#665d75}
+html.light .rune-table td{border-bottom-color:#e7def2;color:#241f2e}
+html.light .rune-table .r{color:#5e2b97}
+html.light .rune-tool label{color:#241f2e}
+html.light .rune-tool textarea{background:#fff;color:#241f2e;border-color:#ddd3ec}
+html.light button{background:#5e2b97;color:#fff;border-color:#5e2b97}
+html.light button:hover{background:#d63384;border-color:#d63384}
+html.light .tool-note{color:#665d75}
+html.light details summary{color:#5e2b97}
+html.light .pager small{color:#665d75}
+html.light footer{color:#665d75}
+html.light .topnav a{color:#665d75}
+html.light .topnav a:hover{color:#d63384}
+html.light figcaption{color:#665d75}
+html.light .theme-toggle{background:#fff;color:#5e2b97;border-color:#5e2b97}
+html.light .theme-toggle:hover{background:#fdeef6;color:#d63384;border-color:#d63384}
+</style>
+<script>try{if(localStorage.getItem("intus-theme")==="light")document.documentElement.classList.add("light")}catch(e){}</script>
+</head>
+<body>
+<nav class="topnav" aria-label="Основна навигация"><a href="index.html">Съдържание</a><a href="https://359haskelljunkie.github.io/na-grupi-i-monadi/">На групи и монади</a><button class="theme-toggle" type="button" aria-pressed="false">Светла тема</button></nav>
+<main class="wrap"><article class="reading">
+<p class="chapter-kicker">Глава 27</p><h1>Зависими типове</h1>
+
+<p>Всяка глава дотук разширяваше по един начин въпроса какво може да стои в тип. Сумите и произведенията от Глави 11 и 12 комбинираха типове. Функторите от Глава 13 пренасяха типове в типове. Глава 26 позволи на хом-множеството да стане обект със собствена структура. Остава една граница, която досега не сме пресичали: типът да зависи не от друг тип, а от стойност. Списъкът <code>[a]</code> не знае дължината си. Векторът с дължина три и векторът с дължина четири са един и същ тип, затова <code>head</code> е частична функция, а <code>zip</code> мълчаливо изхвърля излишните елементи. Зависимите типове премахват точно тази слепота: дължината влиза в типа и компилаторът започва да проверява неща, които преди бяха само коментари в документацията.</p>
+<p>Това е последната глава на книгата и тя е различна от предишните по едно: тук Haskell започва да се съпротивлява. Езици като Agda и Idris са построени върху зависимите типове от основата. Haskell ги приближава с разширения - <code>DataKinds</code>, <code>GADTs</code>, <code>TypeFamilies</code> - и приближението е полезно, но непълно. Ще видите и двете страни: какво вече работи и къде точно е стената.</p>
+
+<h2>Типови семейства: тип, индексиран със стойност</h2>
+<p>Типовият конструктор <code>Maybe</code> зависи от тип: <code>Maybe Int</code> и <code>Maybe Bool</code> са различни типове и категорично това е функтор от Глава 13. Типовото семейство зависи от стойност. За всяко естествено число <code>n</code> имате тип <code>Vec n a</code> на векторите с дължина <code>n</code>: при <code>n = 0</code> това е едноелементният тип, при <code>n = 1</code> е <code>a</code>, при <code>n = 2</code> е <code>a × a</code> и така нататък. Семейството е функция от стойности към типове, <code>T : B -&gt; Type</code>, където <code>B</code> е типът на индексите. Стойността <code>n</code> вече не е само данни по време на изпълнение - тя е част от типа и съществува по време на компилация.</p>
+<p>Оттук следва първото важно следствие. Щом типът зависи от стойност, въпросът дали два типа са равни става въпрос дали две стойности са равни, а равенството на стойности понякога изисква доказателство. Ако <code>m + n</code> и <code>n + m</code> се появят като индекси, компилаторът няма да ги приеме за един и същ тип само защото вие знаете, че събирането е комутативно. Ще трябва да му дадете доказателство. Така зависимите типове неизбежно водят към доказателствата като програми, за които ще говорим по-долу.</p>
+<p>Второто следствие е, че програмирането и доказването се сливат. Типът <code>Vec (S n) a -&gt; a</code> не е само сигнатура на функция за първия елемент. Той е твърдението: за всяко <code>n</code> и всеки непразен вектор съществува елемент. Програмата, която го обитава, е едновременно алгоритъм и доказателство на твърдението. Това е съответствието на Къри-Хоуард, доведено до край: типовете са твърдения, програмите са доказателства, а проверката на типовете е проверка на доказателства.</p>
+
+<h2>Зависими двойки и зависими функции: Sigma и Pi</h2>
+<p>Двете основни конструкции обобщават произведенията и функционалните типове от Глави 12 и 15. Нека <code>T(x)</code> е семейство типове, индексирано от <code>x : B</code>.</p>
+<p><strong>Зависимата двойка</strong> <code>Σ_(x:B) T(x)</code> е типът на двойките <code>(x, y)</code>, в които типът на втората компонента зависи от стойността на първата: <code>x : B</code> и <code>y : T(x)</code>. Ако семейството е постоянно, <code>T(x) = C</code> за всяко <code>x</code>, получавате обикновеното произведение <code>B × C</code> от Глава 12. Зависимостта е точно обобщението. Пример: двойка от число <code>n</code> и вектор с дължина <code>n</code>. Първата компонента казва колко дълга е втората и типът гарантира, че двете си съответстват. Логически Sigma е съществуване: елемент на <code>Σ_(x:B) T(x)</code> е свидетел <code>x</code> заедно с доказателство, че <code>T(x)</code> е обитаем, тоест доказателство на <code>∃ x : B. T(x)</code>, в което свидетелят не се изхвърля, а се пази като данни.</p>
+<p><strong>Зависимата функция</strong> <code>Π_(x:B) T(x)</code> е типът на функциите, чийто резултат зависи от аргумента: приложена към <code>x</code>, функцията връща стойност от тип <code>T(x)</code>, различен за различните <code>x</code>. При постоянно семейство получавате обикновения функционален тип <code>B -&gt; C</code> от Глава 15. Логически Pi е всеобщност: елемент на <code>Π_(x:B) T(x)</code> избира по един елемент от всеки тип на семейството, тоест доказва <code>∀ x : B. T(x)</code>. Мислете за него като за безкрайна наредена съвкупност с по една компонента за всяка стойност на индекса - произведение с толкова множители, колкото са елементите на <code>B</code>, но всеки множител е различен тип.</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>Σ_(x:B) T(x)   -- двойки (x, y) с y : T(x);  при T(x) = C дава B × C
+Π_(x:B) T(x)   -- функции f с f x : T(x);    при T(x) = C дава B -&gt; C
+-- логически: Sigma е ∃, Pi е ∀</code></pre></figure>
+<p>Забележете имената. Sigma и Pi не са украса: сумата от Глава 11 събираше два типа, а Sigma събира цялото семейство, по един тип за всяка стойност на индекса, с етикет самата стойност. Произведението от Глава 12 комбинираше два типа, а Pi комбинира цялото семейство. Зависимите типове са суми и произведения, в които броят на събираемите и множителите се определя от стойностите на един тип. Кръгът от началото на черната книга се затваря, но на по-високо ниво.</p>
+
+<h2>Вектори с дължина в типа</h2>
+<p>Стандартният пример заслужава да бъде разгледан докрай, защото в него се вижда цялата механика на Haskell. Първо повдигате естествените числа на ниво типове. С разширението <code>DataKinds</code> конструкторите на <code>Nat</code> стават типове, а самият <code>Nat</code> става вид (kind), така че <code>'Z</code> и <code>'S 'Z</code> са типове от вид <code>Nat</code>. После дефинирате вектора като обобщен алгебричен тип данни (GADT, разширение <code>GADTs</code>), в който всеки конструктор уточнява индекса:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>{-# LANGUAGE DataKinds, GADTs, KindSignatures #-}
+import Data.Kind (Type)
+
+data Nat = Z | S Nat
+
+data Vec (n :: Nat) (a :: Type) where
+  VNil  :: Vec 'Z a
+  VCons :: a -&gt; Vec n a -&gt; Vec ('S n) a</code></pre></figure>
+<p>Конструкторът <code>VNil</code> произвежда само вектор с индекс <code>'Z</code>. Конструкторът <code>VCons</code> взема вектор с индекс <code>n</code> и произвежда вектор с индекс <code>'S n</code>. Няма начин да построите стойност от тип <code>Vec ('S 'Z) Int</code> с два елемента: типът и данните се проверяват взаимно при всяко конструиране. Сега функциите, които при списъците бяха частични или мълчаливи, стават точни:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>headV :: Vec ('S n) a -&gt; a
+headV (VCons x _) = x
+
+zipV :: Vec n a -&gt; Vec n b -&gt; Vec n (a, b)
+zipV VNil         VNil         = VNil
+zipV (VCons x xs) (VCons y ys) = VCons (x, y) (zipV xs ys)</code></pre></figure>
+<p><code>headV</code> приема само вектори, чийто индекс е наследник, тоест непразни. Случаят <code>VNil</code> не липсва по невнимание - той е невъзможен и компилаторът знае това от индекса, затова не изисква клауза за него. Извикването <code>headV VNil</code> не е грешка по време на изпълнение, а грешка при компилация. При <code>zipV</code> двата вектора споделят един и същ индекс <code>n</code>, така че несъвпадащите дължини са изключени от сигнатурата, а резултатът наследява същата дължина. Смесените случаи <code>VNil</code> срещу <code>VCons</code> отново са невъзможни по тип.</p>
+<p>Конкатенацията показва следващата стъпка: дължината на резултата се изчислява на ниво типове. За това служи типово семейство (разширение <code>TypeFamilies</code>) - функция от типове към типове, дефинирана с уравнения:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>{-# LANGUAGE TypeFamilies #-}
+
+type family Add (m :: Nat) (n :: Nat) :: Nat where
+  Add 'Z     n = n
+  Add ('S m) n = 'S (Add m n)
+
+appendV :: Vec m a -&gt; Vec n a -&gt; Vec (Add m n) a
+appendV VNil         ys = ys
+appendV (VCons x xs) ys = VCons x (appendV xs ys)</code></pre></figure>
+<p>Рекурсията на <code>appendV</code> и рекурсията на <code>Add</code> вървят в крак: при <code>VNil</code> типът на резултата е <code>Add 'Z n</code>, което се свежда до <code>n</code> и съвпада с типа на <code>ys</code>; при <code>VCons</code> се свежда до <code>'S (Add m n)</code> и съвпада с типа на конструирания вектор. Компилаторът изпълнява типовото семейство по време на проверката. Това е изчисление в типовете - нещо, което обикновените типови конструктори от Глава 13 не правеха.</p>
+<p>Обратният проблем е също толкова показателен. Филтрирането на вектор дава вектор с неизвестна дължина: резултатът е Sigma тип, съществува <code>k</code> и вектор с дължина <code>k</code>. Haskell няма синтаксис за Sigma, но екзистенциалният тип чрез GADT го имитира - индексът се скрива вътре в конструктора:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>data SomeVec a where
+  SomeVec :: Vec n a -&gt; SomeVec a
+
+filterV :: (a -&gt; Bool) -&gt; Vec n a -&gt; SomeVec a
+filterV _ VNil = SomeVec VNil
+filterV p (VCons x xs) = case filterV p xs of
+  SomeVec ys
+    | p x       -&gt; SomeVec (VCons x ys)
+    | otherwise -&gt; SomeVec ys</code></pre></figure>
+<p>Цената на скриването е, че след <code>filterV</code> дължината е забравена: потребителят знае, че някакво <code>k</code> съществува, но не кое. Sigma в пълната си форма пази свидетеля като данни, до които имате достъп. Тук той е запечатан. Разликата ще се върне при ограниченията на Haskell по-долу.</p>
+
+<h2>Индексирани типове и GADT извън векторите</h2>
+<p>Векторът е частен случай на общ образец: тип, индексиран от стойност или от друг тип, чиито конструктори уточняват индекса. Два примера показват обхвата. Първият е типът на валидните индекси във вектор с дължина <code>n</code>:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>data Fin (n :: Nat) where
+  FZ :: Fin ('S n)
+  FS :: Fin n -&gt; Fin ('S n)
+
+indexV :: Fin n -&gt; Vec n a -&gt; a
+indexV FZ     (VCons x _)  = x
+indexV (FS i) (VCons _ xs) = indexV i xs</code></pre></figure>
+<p><code>Fin 'Z</code> няма конструктори и е празен тип: няма валиден индекс в празен вектор и това се вижда от дефиницията. Функцията <code>indexV</code> е тотална без нито една проверка за граници - индексът носи доказателството, че е в границите, в самия си тип. Сравнете с <code>(!!)</code> при списъците, където грешният индекс е изключение по време на изпълнение.</p>
+<p>Вторият пример индексира с тип вместо със стойност. Израз, чийто тип на резултата е част от типа на израза:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>data Expr a where
+  Lit    :: Int -&gt; Expr Int
+  IsZero :: Expr Int -&gt; Expr Bool
+  If     :: Expr Bool -&gt; Expr a -&gt; Expr a -&gt; Expr a
+
+eval :: Expr a -&gt; a
+eval (Lit n)      = n
+eval (IsZero e)   = eval e == 0
+eval (If c t e)   = if eval c then eval t else eval e</code></pre></figure>
+<p>Оценителят <code>eval</code> не може да срещне лошо типизиран израз, защото такъв израз не може да се построи: <code>If</code> изисква условие от тип <code>Expr Bool</code> и два клона от един и същ тип. Няма случай за грешка, няма <code>Maybe</code> в резултата. Това е същата идея като при векторите, приложена към синтаксиса: инвариантът, който иначе бихте проверявали с отделна функция за типизиране, е вграден в конструкторите и се проверява при построяването.</p>
+<p>Общото между трите примера е, че GADT конструкторът е доказателство за равенство на индекси. Когато съпоставите образец <code>VCons</code> срещу стойност от тип <code>Vec ('S n) a</code>, компилаторът научава, че индексът е наследник, и използва това знание в останалата част на клаузата. Съпоставянето на образци става логическа стъпка: то не само разглобява данни, но и уточнява типове.</p>
+
+<h2>Доказателства като програми</h2>
+<p>Щом типовете са твърдения, равенството също трябва да стане тип. За две стойности <code>x</code> и <code>y</code> от един тип имате тип на доказателствата, че <code>x</code> и <code>y</code> са равни - типът на идентичността <code>Id(x, y)</code>. Единственият му конструктор е рефлексивността: <code>refl : Π_(x:A) Id(x, x)</code>. Ако типът <code>Id(0, 1)</code> е празен, равенството <code>0 = 1</code> е недоказуемо; ако <code>Id(2, 2)</code> е обитаем, елементът му е доказателството. В Haskell тази роля играе типът <code>(:~:)</code> от <code>Data.Type.Equality</code>, чийто единствен конструктор <code>Refl</code> изисква двете страни да са един и същ тип:</p>
+<figure class="codeblock"><figcaption><span class="code-label">Пробвайте в GHCi</span><span>Haskell</span></figcaption><pre><code>λ import Data.Type.Equality
+λ (Refl :: Int :~: Int)
+Refl
+λ castWith (Refl :: Int :~: Int) 42
+42</code></pre></figure>
+<p>Функцията <code>castWith</code> превръща доказателство за равенство на типове в преобразуване на стойности: от <code>a :~: b</code> получавате <code>a -&gt; b</code>. Това е заместването на равни с равни, направено програма. Когато типовото семейство не може да сведе <code>Add n 'Z</code> до <code>n</code> - рекурсията е по първия аргумент и вторият не помага - доказателството <code>Add n 'Z :~: n</code> се строи с индукция по <code>n</code> и после се използва чрез <code>castWith</code>, за да се приеме векторът там, където се очаква дължина <code>n</code>. Доказателството не е коментар. То е стойност, която програмата пренася и компилаторът проверява.</p>
+<p>Тук се вижда и разликата между два вида равенство. Дефиниционното равенство е това, което компилаторът установява сам чрез свеждане: <code>Add ('S 'Z) n</code> и <code>'S n</code> са дефиниционно равни, защото уравнението на типовото семейство се прилага. Пропозиционалното равенство е типът <code>Id(x, y)</code>, който може да изисква истинско доказателство, както при <code>Add n 'Z = n</code>. Първото е изчисление, второто е теорема. Зависимите типове живеят в напрежението между двете: колкото повече равенства са дефиниционни, толкова по-малко доказателства пишете на ръка, но дефиниционното равенство трябва да остава разрешимо, иначе проверката на типовете не завършва.</p>
+<p>Врънете се към моноидите от Глава 16. Законите за асоциативност и единица там бяха условия върху инстанцията, които компилаторът не проверяваше. Със зависими типове инстанцията може да носи доказателствата със себе си: полета от тип <code>Id((x &lt;&gt; y) &lt;&gt; z, x &lt;&gt; (y &lt;&gt; z))</code> за всички <code>x</code>, <code>y</code>, <code>z</code> - Pi тип върху трите аргумента. Тогава незаконен моноид не е лош стил, а програма, която не се компилира. Това е обещанието на зависимите типове в най-чист вид: спецификацията и реализацията спират да бъдат два отделни текста.</p>
+
+<h2>Категорично: фибрации и индексирани категории</h2>
+<p>Семейството типове <code>T : B -&gt; Type</code> има категоричен образ, който обръща посоката. Съберете всички типове на семейството в един обект <code>E</code> - сумата им - и разгледайте проекцията <code>p : E -&gt; B</code>, която изпраща всеки елемент в индекса на типа, от който идва. За векторите <code>E</code> е типът на всички списъци, а <code>p</code> е функцията за дължина. Обратният образ <code>p^-1(x)</code> е точно типът <code>T(x)</code> и се нарича слой (fiber) над <code>x</code>. Стрелката <code>p : E -&gt; B</code> в тази роля се нарича фибрация, <code>B</code> е базата, а <code>E</code> е тоталното пространство. Семейството и фибрацията са две описания на едно и също: едното изброява слоевете, другото ги събира и проектира.</p>
+<figure><svg viewBox="0 0 640 320" width="640" height="320" style="background:transparent;max-width:100%" font-family="Georgia,'Times New Roman',serif" font-style="italic"><defs><marker id="a27b1" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#6ea8ff"/></marker><marker id="a27r1" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#ff7a6e"/></marker><marker id="a27k1" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="currentColor"/></marker></defs><line x1="90" y1="270" x2="560" y2="270" stroke="currentColor" stroke-width="1.1" marker-end="url(#a27k1)"/><text x="575" y="275" font-size="19" fill="currentColor">B</text><text x="60" y="80" font-size="19" fill="currentColor">E</text><line x1="150" y1="270" x2="150" y2="110" stroke="#6ea8ff" stroke-width="1.1"/><line x1="270" y1="270" x2="270" y2="70" stroke="#6ea8ff" stroke-width="1.1"/><line x1="390" y1="270" x2="390" y2="130" stroke="#6ea8ff" stroke-width="1.1"/><line x1="510" y1="270" x2="510" y2="90" stroke="#6ea8ff" stroke-width="1.1"/><circle cx="150" cy="180" r="4" fill="#ff7a6e"/><circle cx="270" cy="140" r="4" fill="#ff7a6e"/><circle cx="390" cy="200" r="4" fill="#ff7a6e"/><circle cx="510" cy="160" r="4" fill="#ff7a6e"/><polyline points="150,180 270,140 390,200 510,160" fill="none" stroke="#ff7a6e" stroke-width="1.1"/><text x="150" y="295" font-size="17" fill="currentColor" text-anchor="middle">x1</text><text x="270" y="295" font-size="17" fill="currentColor" text-anchor="middle">x2</text><text x="390" y="295" font-size="17" fill="currentColor" text-anchor="middle">x3</text><text x="510" y="295" font-size="17" fill="currentColor" text-anchor="middle">x4</text><text x="330" y="45" font-size="16" fill="#6ea8ff" text-anchor="middle">слоевете T(x) над базата B</text><text x="330" y="315" font-size="15" fill="#ff7a6e" text-anchor="middle">червеното сечение избира по една точка от всеки слой: елемент на Π_(x:B) T(x)</text></svg><figcaption>Фибрацията p : E -&gt; B. Сините вертикали са слоевете T(x) - типовете на семейството. Червената линия е сечение: избор на по една точка от всеки слой, тоест зависима функция, елемент на Pi типа.</figcaption></figure>
+<p>В тази картина двете конструкции получават геометричен смисъл. Sigma типът е самото тотално пространство <code>E</code>: елементът му е точка в някой слой заедно с индекса на слоя, което проекцията <code>p</code> възстановява. Pi типът е типът на сеченията: функции <code>s : B -&gt; E</code> с <code>p ∘ s = id</code>, които избират по една точка от всеки слой - червената линия на диаграмата. Зависимата функция е сечение на фибрацията.</p>
+<p>Заместването също става конструкция. Ако имате семейство над <code>B</code> и функция <code>f : A -&gt; B</code>, новото семейство над <code>A</code> е <code>x ↦ T(f x)</code>: слоят над <code>x</code> е старият слой над <code>f x</code>. Категорично това е изтеглянето (pullback) на фибрацията по <code>f</code> - универсалният квадрат, в който слоевете се пресаждат върху новата база. Изтеглянето по <code>f</code> е функтор между срезовите категории <code>C/B</code> и <code>C/A</code>, означен <code>f*</code>, и той върви срещу посоката на <code>f</code>: замяната на променлива е контравариантна, както при функторите от Глава 13.</p>
+<figure><svg viewBox="0 0 640 300" width="640" height="300" style="background:transparent;max-width:100%" font-family="Georgia,'Times New Roman',serif" font-style="italic"><defs><marker id="a27b2" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#6ea8ff"/></marker><marker id="a27r2" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="#ff7a6e"/></marker><marker id="a27k2" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,3.5 0,7" fill="currentColor"/></marker></defs><text x="150" y="80" font-size="20" fill="currentColor" text-anchor="middle">f*E</text><text x="490" y="80" font-size="20" fill="currentColor" text-anchor="middle">E</text><text x="150" y="240" font-size="20" fill="currentColor" text-anchor="middle">A</text><text x="490" y="240" font-size="20" fill="currentColor" text-anchor="middle">B</text><line x1="195" y1="72" x2="440" y2="72" stroke="#6ea8ff" stroke-width="1.1" marker-end="url(#a27b2)"/><text x="318" y="58" font-size="16" fill="#6ea8ff" text-anchor="middle">g</text><line x1="150" y1="95" x2="150" y2="215" stroke="#ff7a6e" stroke-width="1.1" marker-end="url(#a27r2)"/><text x="125" y="160" font-size="16" fill="#ff7a6e" text-anchor="middle">f*p</text><line x1="490" y1="95" x2="490" y2="215" stroke="#ff7a6e" stroke-width="1.1" marker-end="url(#a27r2)"/><text x="515" y="160" font-size="16" fill="#ff7a6e" text-anchor="middle">p</text><line x1="195" y1="232" x2="440" y2="232" stroke="currentColor" stroke-width="1.1" marker-end="url(#a27k2)"/><text x="318" y="222" font-size="16" fill="currentColor" text-anchor="middle">f</text><text x="185" y="105" font-size="17" fill="currentColor">⌟</text><text x="320" y="285" font-size="15" fill="currentColor" text-anchor="middle">изтеглянето по f е заместването x ↦ T(f x)</text></svg><figcaption>Изтегляне на фибрацията p по f : A -&gt; B. Новото тотално пространство f*E има над x същия слой, който E има над f x. Знакът в ъгъла отбелязва универсалния квадрат.</figcaption></figure>
+<p>Сега двете конструкции се подреждат около <code>f*</code> като спрягания от Глава 21. Зависимата сума по <code>f</code> е левият спряган, зависимото произведение е десният:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>Σ_f  ⊣  f*  ⊣  Π_f
+-- Σ_f : C/A -&gt; C/B   забравя фината база: (E, q : E -&gt; A) ↦ (E, f ∘ q)
+-- f*  : C/B -&gt; C/A   изтегляне: заместване на индекса
+-- Π_f : C/A -&gt; C/B   сечения по слоевете на f</code></pre></figure>
+<p>Левият спряган е почти безплатен: ако <code>E</code> е фибрирано над <code>A</code>, то е фибрирано и над <code>B</code> чрез композицията <code>f ∘ q</code> - слоевете се сливат според <code>f</code>. При <code>B = 1</code> това сливане събира цялото семейство в един тип и получавате Sigma. Десният спряган е съществената конструкция: слоят на <code>Π_f E</code> над <code>b</code> е типът на сеченията на <code>E</code> върху обратния образ <code>f^-1(b)</code>. При <code>B = 1</code> това е типът на всички сечения, тоест Pi. Категория, в която всички срезови категории са декартово затворени и тези спрягания съществуват, се нарича локално декартово затворена; тя е категоричният модел на зависимите типове, както декартово затворената категория от Глава 15 беше модел на обикновените функционални типове.</p>
+<p>Индексираната категория е същата идея, погледната от другата страна: функтор от противоположната база към <code>Cat</code>, който на всеки индекс съпоставя категорията на типовете над него, а на всяка стрелка - функтора за заместване. Фибрацията на категории събира всички тези категории в една голяма категория с проекция към базата. Двете описания са еквивалентни и изборът между тях е въпрос на удобство: индексираната категория е по-близо до синтаксиса на типовете, фибрацията - до геометрията на слоевете.</p>
+
+<h2>Зависимите типове в Haskell днес</h2>
+<p>Съберете инструментите. <code>DataKinds</code> повдига конструкторите на типове до видове, така че стойности като <code>'Z</code> и <code>'S 'Z</code> живеят на ниво типове. <code>GADTs</code> позволяват на конструкторите да уточняват индексите и съпоставянето на образци да научава равенства. <code>TypeFamilies</code> дава изчисление в типовете. Заедно те покриват индексираните типове от тази глава: вектори, <code>Fin</code>, типизирани изрази, машини на състоянията с фази в типа, протоколи с ред на съобщенията в типа. Това не е играчка - същият образец пази инварианти в реални библиотеки.</p>
+<p>Липсващото е зависимата функция в чист вид. Функцията, която по число <code>n</code> строи вектор с дължина <code>n</code>, е Pi тип: резултатът зависи от стойността на аргумента. В Haskell числото на ниво стойности и индексът на ниво типове са две различни неща и трябва да ги свържете ръчно чрез сингълтън (singleton) - тип с точно една стойност за всеки индекс, която носи индекса със себе си:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>data SNat (n :: Nat) where
+  SZ :: SNat 'Z
+  SS :: SNat n -&gt; SNat ('S n)
+
+replicateV :: a -&gt; SNat n -&gt; Vec n a
+replicateV _ SZ     = VNil
+replicateV x (SS n) = VCons x (replicateV x n)</code></pre></figure>
+<p>Стойността <code>SS (SS SZ)</code> е едновременно числото две и доказателството, че индексът е <code>'S ('S 'Z)</code>. Съпоставянето на образец по нея уточнява типа на резултата. Работи, но е церемония: в език с пълни зависими типове аргументът е просто <code>n : Nat</code> и типът на резултата е <code>Vec n a</code>, без огледален тип. Библиотеката <code>singletons</code> автоматизира генерирането на такива огледала, което само по себе си показва къде е триенето.</p>
+<p>Ограниченията са принципни, не случайни. Първо, Haskell не е тотален език: всяка функция може да не завърши или да хвърли изключение, затова обитаемостта на тип не е доказателство в строгия смисъл - <code>undefined</code> обитава всеки тип, включително <code>Id(0, 1)</code>. Доказателствата в Haskell са убедителни за компилатора, но не са математически гаранции, докато не изключите частичните стойности по дисциплина. Второ, типовете се изтриват при компилация, затова индексът не е наличен по време на изпълнение, освен ако не го пренесете като сингълтън. Трето, изчислението в типовете чрез типови семейства е ограничено и съобщенията за грешки при несъвпадащи индекси са тежки за четене. Предложението за зависим Haskell цели да премахне стената между стойности и типове постепенно, но към момента на писане това е програма за години, не готово разширение.</p>
+<p>Равносметката е следната. Haskell днес ви дава индексирани типове: инварианти в типа, тотални функции там, където списъците бяха частични, и доказателства за равенство, които компилаторът проверява. Не ви дава зависими функции без церемония, нито логическа строгост. За повечето програми първото стига и цената му е разумна. Когато не стига, Agda и Idris са езиците, в които тази глава е началната точка, а не върхът.</p>
+
+<h2>Финал: пътят от Глава 11 до тук</h2>
+<p>Погледнете назад. Черната книга започна със суми и произведения - два начина да комбинирате типове - и завършва със Sigma и Pi, същите два начина, разпрострени върху цяло семейство типове. Между началото и края стои една и съща движеща идея: универсалното свойство. Функторите запазваха структура, естествените трансформации я сравняваха, спряганията я пренасяха между категории, монадите и комонадите я опаковаха като ефект и контекст, краищата я изразяваха като интеграл, Kan разширенията я продължаваха по функтор, обогатяването я премести в хом-обектите. Зависимите типове я внасят в самия език: типът става твърдение, програмата - доказателство, а компилаторът - проверител.</p>
+<p>Ако от цялата книга трябва да остане едно изречение, нека е това: категорията е език за структура, която се запазва при преобразуване, а типовете са мястото, където тази структура среща програмирането. Останалото - имената, диаграмите, законите - е граматика на този език. Вие вече я четете. Какво ще напишете с нея, зависи от вас: по-точни типове в собствения ви код, по-строги библиотеки, или път към езици, в които доказателството и програмата са един текст. Пътят оттук не е в книгата. Той е ваш.</p>
+
+<h2>Упражнения</h2>
+<div class="exercise"><p><strong>Упражнение 1.</strong> Дефинирайте <code>tailV :: Vec ('S n) a -&gt; Vec n a</code> и <code>mapV :: (a -&gt; b) -&gt; Vec n a -&gt; Vec n b</code>. Защо при <code>tailV</code> не е нужна клауза за <code>VNil</code> и какво точно знае компилаторът от индекса <code>'S n</code>? Сравнете сигнатурите с <code>tail</code> и <code>map</code> при списъците: коя информация се е преместила от документацията в типа?</p></div>
+<div class="exercise"><p><strong>Упражнение 2.</strong> Покажете, че при постоянно семейство <code>T(x) = C</code> типът <code>Σ_(x:B) T(x)</code> е изоморфен на <code>B × C</code>, а <code>Π_(x:B) T(x)</code> е изоморфен на <code>B -&gt; C</code>. После дайте семейство над <code>Bool</code> с <code>T(true) = Int</code> и <code>T(false) = String</code> и избройте елементите на Sigma типа по форма и опишете елементите на Pi типа. Защо Pi тук е изоморфен на произведение, но не и на функционален тип с постоянен резултат?</p></div>
+<div class="exercise"><p><strong>Упражнение 3.</strong> Дефинирайте типово семейство <code>Mul</code> за умножение на индекси и функция, която от вектор с дължина <code>m</code> и вектор с дължина <code>n</code> строи матрица като <code>Vec m (Vec n a)</code> от константна стойност. Къде в дефиницията рекурсията на типовото семейство и рекурсията на функцията трябва да вървят в крак и какво се чупи, ако умножението рекурсира по втория аргумент вместо по първия?</p></div>
+<div class="exercise"><p><strong>Упражнение 4.</strong> Разширете <code>Expr</code> с конструктори за събиране на цели числа и за отрицание на булева стойност и обновете <code>eval</code>. После опитайте да добавите конструктор, който би позволил лошо типизиран израз, и обяснете защо GADT дефиницията го отхвърля. Кой инвариант пази индексът <code>a</code> и къде бихте го проверявали при обикновен алгебричен тип?</p></div>
+<div class="exercise"><p><strong>Упражнение 5.</strong> Докажете <code>Add n 'Z :~: n</code> с индукция по сингълтън <code>SNat n</code>, като използвате <code>Refl</code> в базовия случай и конгруентност на наследника в стъпката. После използвайте доказателството с <code>castWith</code>, за да превърнете <code>Vec (Add n 'Z) a</code> във <code>Vec n a</code>. Защо компилаторът не установява това равенство сам, докато <code>Add 'Z n :~: n</code> е <code>Refl</code>?</p></div>
+<div class="exercise"><p><strong>Упражнение 6.</strong> За фибрацията <code>length : [a] -&gt; Nat</code> опишете слоевете над <code>0</code>, <code>1</code> и <code>2</code>. Кое е сечение на тази фибрация и коя зависима функция му съответства? Изтеглете фибрацията по функцията <code>double : Nat -&gt; Nat</code> и опишете слоевете на резултата. Какво е заместването в езика на типовите семейства?</p></div>
+<div class="exercise"><p><strong>Упражнение 7.</strong> Нека <code>f : B -&gt; 1</code> е единствената функция към едноелементния тип. Покажете, че <code>Σ_f</code> върху семейство <code>T</code> над <code>B</code> дава Sigma типа, а <code>Π_f</code> дава Pi типа. Използвайте описанията чрез слоеве и сечения, а не универсалните свойства. Къде в тази картина стои обикновеното произведение <code>B × C</code>?</p></div>
+<div class="exercise"><p><strong>Упражнение 8.</strong> Вземете инвариант от собствен код или от библиотека, който днес се пази с проверка по време на изпълнение - непразен списък, матрица с еднакви редове, отворен файл, валиден индекс. Запишете го като индексиран тип: кой е индексът, кои конструктори го уточняват и кои функции стават тотални. После посочете какво не можете да изразите в Haskell без сингълтъни или екзистенциално скриване и защо.</p></div>
+
+<nav class="pager" aria-label="Навигация между страници"><a href="chapter-26.html"><small>Предишна</small>Глава 26. Обогатени категории (Enrichment)</a><a class="next" href="part2-naturality-yoneda.html"><small>Следваща</small>Част II. Естественост и трикът на Йонеда</a></nav>
+</article></main>
+<footer>Intus - черната книга на Haskell - <span style="font-size:.85em">haskell junkie</span></footer>
+<script>(function(){var b=document.querySelector('.theme-toggle');function sync(){var l=document.documentElement.classList.contains('light');b.textContent=l?'Черна тема':'Светла тема';b.setAttribute('aria-pressed',l?'true':'false')}b.addEventListener('click',function(){var l=document.documentElement.classList.toggle('light');try{localStorage.setItem('intus-theme',l?'light':'dark')}catch(e){}sync()});sync()})();</script>
+</body>
+</html>
