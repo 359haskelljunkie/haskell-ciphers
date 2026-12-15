@@ -85,14 +85,7 @@ html.light .topnav a:hover{color:#d63384}
 html.light figcaption{color:#665d75}
 html.light .theme-toggle{background:#fff;color:#5e2b97;border-color:#5e2b97}
 html.light .theme-toggle:hover{background:#fdeef6;color:#d63384;border-color:#d63384}
-.cipher-gate{border:1px solid #333;padding:1.2rem 1rem;margin:2.2rem 0;background:#050505;text-align:center}
-.cipher-gate .coords{font-size:1.05rem;line-height:2;letter-spacing:.18em;margin:0 0 1rem}
-.cipher-gate .gate-key{color:#999;letter-spacing:.14em;margin:0 0 1.2rem}
-.cipher-gate input{background:#000;color:#fff;border:1px solid #888;padding:.55rem .7rem;font-family:inherit;letter-spacing:.25em;text-align:center;text-transform:uppercase;max-width:12rem}
-.cipher-gate .gate-links{text-align:left;margin-top:1.2rem}
-html.light .cipher-gate{border-color:#e7def2;background:#f3edfb}
-html.light .cipher-gate input{background:#fff;color:#241f2e;border-color:#ddd3ec}
-</style>
+html.light html.light </style>
 <script>try{if(localStorage.getItem("intus-theme")==="light")document.documentElement.classList.add("light")}catch(e){}</script>
 </head>
 <body>
@@ -185,13 +178,70 @@ atbash (atbash 24)</code></pre></figure>
 <div class="exercise"><h4>Упражнение 1</h4><p>Какво дава <code>caesar 3 "HASKELL"</code>?</p><details><summary>Покажете отговора</summary><p>KDVNHOO. Всяка буква се мести с три места напред.</p></details></div>
 <div class="exercise"><h4>Упражнение 2</h4><p>Защо <code>caesar 26</code> не променя текста?</p><details><summary>Покажете отговора</summary><p>Защото преместването с 26 е пълен кръг в азбуката от 26 букви, а <code>mod 26</code> го свежда до 0.</p></details></div>
 <div class="exercise"><h4>Упражнение 3</h4><p>С инструмента по-горе, без Atbash, напишете думата MONAD. Колко руни получавате и защо?</p><details><summary>Покажете отговора</summary><p>Пет руни, по една за всяка буква, защото в MONAD няма двойка от таблицата.</p></details></div>
-<section class="cipher-gate" id="cipher-gate" aria-label="Intus">
-<p class="coords">5-3-1<br>1-2-3<br>5-2-3<br>4-1-1<br>5-3-5</p>
-<p class="gate-key">haskelljunkie</p>
-<form id="cipher-gate-form"><input id="cipher-gate-input" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Intus"> <button type="submit">[ Intus ]</button></form>
-<ol class="part2-list gate-links" id="cipher-gate-links" hidden></ol>
-</section>
-<nav class="pager" aria-label="Навигация между страници"><a href="index.html"><small>Предишна</small>Съдържание</a><a class="next" id="cipher-next" hidden><small>Следваща</small><span id="cipher-next-title"></span></a></nav>
+<h2>Пъзелът на тази книга</h2>
+<p>Тази книга също имаше свой пъзел, построен по модела на Cicada 3301. Той вече не пази нищо: съдържанието се чете свободно, а главите след тази се отварят с обикновени връзки. Затова тук ще го разгледаме като учебен пример - стъпка по стъпка, с всички отговори на открито. В него се срещат почти всички идеи от главата: таблицата Gematria Primus, координати върху текст и един класически шифър, който още не сме разгледали.</p>
+
+<h3>Скритите числа в бялата книга</h3>
+<p>В „На групи и монади“ - бялата книга - в четните глави бяха скрити пет числа, изписани като горни индекси: 31 в Глава 2, 29 в Глава 4, 59 в Глава 6, 3 в Глава 8 и 53 в Глава 10. Сами по себе си те не казват нищо. Но погледнете таблицата Gematria Primus по-горе: всяко от тях е простото число на някоя руна.</p>
+<div class="table-wrap"><table class="decode-table">
+<thead><tr><th>Глава</th><th>Число</th><th>Руна</th><th>Буква</th></tr></thead>
+<tbody>
+<tr><td>2</td><td>31</td><td class="runes">ᛁ</td><td>I</td></tr>
+<tr><td>4</td><td>29</td><td class="runes">ᚾ</td><td>N</td></tr>
+<tr><td>6</td><td>59</td><td class="runes">ᛏ</td><td>T</td></tr>
+<tr><td>8</td><td>3</td><td class="runes">ᚢ</td><td>U</td></tr>
+<tr><td>10</td><td>53</td><td class="runes">ᛋ</td><td>S</td></tr>
+</tbody></table></div>
+<p>Подредени по главите, числата дават руните ᛁᚾᛏᚢᛋ, а те се четат INTUS - името на черната книга. Това е първата стъпка на пъзела и тя използва точно свойството, което видяхте при сумите на редовете в A WARNING: в Gematria Primus всяка руна носи и буква, и число, и двете могат да се превеждат едно в друго.</p>
+
+<h3>Розовите пера и патицата</h3>
+<p>Втората следа беше в Haskell уроците H1-H7 на бялата книга. Във всеки урок по една буква беше изписана в розово, удебелено и с перо върху нея. Седемте букви, прочетени по ред, изписват NOTEPAD. Това не е шифър, а указание: отворете нещо с Notepad, текстовия редактор.</p>
+<p>Нещото беше патицата в края на заключението на бялата книга - картинка с име <code>decoy.png</code>. Ако я свалите и я отворите в Notepad, ще видите предимно нечетливи знаци: това са байтовете на самата картинка. Но след края на PNG файла стои обикновен текст, който програмите за картинки просто не показват:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Текст</span></figcaption><pre><code>INTUS
+https://github.com/sisterboxbg/intus-tool
+Download Intus.hs and run: runghc Intus.hs decoy.png</code></pre></figure>
+<p>Трикът е прост: PNG файлът има точно определен край, а всичко след него се игнорира от програмите, които показват картинката. Затова там може да се допише текст, без картинката да се промени. Патицата изглежда същата, но носи бележка.</p>
+
+<h3>Таблицата, скрита в пикселите</h3>
+<p>Бележката праща към малък инструмент, <code>Intus.hs</code>, и дава командата <code>runghc Intus.hs decoy.png</code>. Инструментът е написан само с библиотеката <code>base</code>, която идва с GHC - не се инсталира нищо допълнително. Той сам разчита PNG файла и изважда от патицата нещо второ, скрито по-дълбоко.</p>
+<p>Всеки пиксел на картинката се пази като три числа - за червеното, зеленото и синьото - всяко от 0 до 255. Най-младшият бит на такова число тежи 1: ако го обърнете, цветът се променя с едно от 255 и окото не забелязва нищо. Това е идеята на програмата OutGuess от пъзелите на Cicada 3301, тук импровизирана на ръка: таблицата на Gematria Primus - руни, букви и стойности - е записана бит по бит в най-младшите битове (LSB) на цветовите байтове на патицата. <code>Intus.hs</code> прочита тези битове в ред, събира ги по осем в байтове и печата таблицата. Така читателят получава ключа за числата от бялата книга, без да го търси другаде - стига да се сети да погледне в пикселите.</p>
+
+<h3>Рунните квадратчета</h3>
+<p>Под страницата с предупреждението в бялата книга - същата A WARNING, която разчетохме по-горе - стояха пет квадратчета без никакво обяснение. Във всяко се избираше руна измежду всичките 29, като първата руна в списъка беше червена, а останалите черни на бял фон, както на страниците на Liber Primus. Който беше събрал числата от четните глави и ги беше превел през таблицата, знаеше какво да въведе: ᛁᚾᛏᚢᛋ. При верните пет руни се появяваше бутон [Intus] към черната книга. Сега квадратчетата са само спомен от пъзела - пътят към тази книга е отворен и без тях.</p>
+
+<h3>Координатите и шифърът на Виженер</h3>
+<p>Оставаше една последна ключалка, в края на тази глава. Тя се състоеше от пет координати и една дума:</p>
+<div class="warning-text">
+<p>5-3-1</p>
+<p>1-2-3</p>
+<p>5-2-3</p>
+<p>4-1-1</p>
+<p>5-3-5</p>
+<p>haskelljunkie</p>
+</div>
+<p>Координатите се четат ред-дума-буква върху декодирания текст на A WARNING от таблицата по-горе, като заглавието се брои за първи ред. Така 5-3-1 значи: пети ред (FIND YOUR TRUTH), трета дума (TRUTH), първа буква - T. Ето и петте:</p>
+<div class="table-wrap"><table class="decode-table">
+<thead><tr><th>Координата</th><th>Ред</th><th>Дума</th><th>Буква</th></tr></thead>
+<tbody>
+<tr><td>5-3-1</td><td>FIND YOUR TRUTH</td><td>TRUTH</td><td>T</td></tr>
+<tr><td>1-2-3</td><td>A WARNING</td><td>WARNING</td><td>R</td></tr>
+<tr><td>5-2-3</td><td>FIND YOUR TRUTH</td><td>YOUR</td><td>U</td></tr>
+<tr><td>4-1-1</td><td>TEST THE KNOWLEDGE</td><td>TEST</td><td>T</td></tr>
+<tr><td>5-3-5</td><td>FIND YOUR TRUTH</td><td>TRUTH</td><td>H</td></tr>
+</tbody></table></div>
+<p>Петте букви дават TRUTH. Но това още не беше отговорът: думата отдолу, haskelljunkie, е ключ за шифъра на Виженер (Vigenère), и с него TRUTH трябваше да се шифрова.</p>
+<p>Шифърът на Виженер е шифърът на Цезар, но с преместване, което се сменя за всяка буква. Ключът се пише над текста, буква под буква, и се повтаря, ако текстът е по-дълъг от него. Всяка буква на ключа казва с колко да се премести буквата под нея: A значи преместване с 0, B с 1, C с 2 и така до Z с 25. Тук ключът е haskelljunkie, а текстът е само пет букви, затова от ключа се използват първите пет: HASKE.</p>
+<div class="table-wrap"><table class="decode-table">
+<thead><tr><th>Текст</th><th>T</th><th>R</th><th>U</th><th>T</th><th>H</th></tr></thead>
+<tbody>
+<tr><td>Ключ</td><td>H</td><td>A</td><td>S</td><td>K</td><td>E</td></tr>
+<tr><td>Преместване</td><td>7</td><td>0</td><td>18</td><td>10</td><td>4</td></tr>
+<tr><td>Шифър</td><td>A</td><td>R</td><td>M</td><td>D</td><td>L</td></tr>
+</tbody></table></div>
+<p>Първата буква: T, преместена със 7, минава края на азбуката и става A. Втората: R с преместване 0 остава R. И така нататък, докато се получи ARMDL. Това беше отговорът, който се въвеждаше в полето в края на главата. Разшифроването е обратната стъпка: същите премествания, но назад - както при Цезар, само че тук всяка позиция си има свое преместване.</p>
+<p>Забележете какво прави ключът: двете букви T в TRUTH стават веднъж A и веднъж D, защото ключовите букви над тях са различни. При шифъра на Цезар една и съща буква винаги дава една и съща буква и това го прави лесен за разгадаване. При Виженер това вече не е така, и точно затова този шифър се е смятал за неразбиваем в продължение на векове.</p>
+<p>Това беше целият пъзел: числа, които стават руни; пера, които сочат към Notepad; патица с бележка след края на файла и таблица в пикселите; руни, които отварят черната книга; и накрая координати и Виженер. Сега нищо от това не е нужно, за да продължите. Следващата глава е за типовете суми - или това, или онова.</p>
+<nav class="pager" aria-label="Навигация между страници"><a href="index.html"><small>Предишна</small>Съдържание</a><a class="next" href="chapter-11.html"><small>Следваща</small>Глава 11. Типове суми: или това, или онова</a></nav>
 
 </article></main>
 <footer>Intus - черната книга на Haskell - <span style="font-size:.85em">haskell junkie</span></footer>
@@ -253,15 +303,5 @@ atbash (atbash 24)</code></pre></figure>
 })();
 </script>
 <script>(function(){var b=document.querySelector('.theme-toggle');function sync(){var l=document.documentElement.classList.contains('light');b.textContent=l?'Черна тема':'Светла тема';b.setAttribute('aria-pressed',l?'true':'false')}b.addEventListener('click',function(){var l=document.documentElement.classList.toggle('light');try{localStorage.setItem('intus-theme',l?'light':'dark')}catch(e){}sync()});sync()})();</script>
-<script>
-(function(){
-function dec(d,k){var b=atob(d),o="",kb=[];for(var i=0;i<k.length;i++){var c=k.charCodeAt(i);if(c<128)kb.push(c);else if(c<2048){kb.push(192|(c>>6),128|(c&63))}else{kb.push(224|(c>>12),128|((c>>6)&63),128|(c&63))}}var bytes=[];for(var j=0;j<b.length;j++)bytes.push(b.charCodeAt(j)^kb[j%kb.length]);return new TextDecoder().decode(new Uint8Array(bytes))}
-  function fnv(s){var h=0x811c9dc5;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return ("0000000"+h.toString(16)).slice(-8)}
-  var form=document.getElementById("cipher-gate-form"),input=document.getElementById("cipher-gate-input"),links=document.getElementById("cipher-gate-links"),next=document.getElementById("cipher-next");
-  function unlock(k){var items=JSON.parse(dec("GglvJyQgIjkhPmxjfGokNT8hZmBjgt6U95Hinfac8XJ8dW4cfhZmLykzPTApM398dmIpJiAobm1wndec+oL9lP6R4m11fmMPYR9uIjosNDgkIGB1f286OSkgY35vlN+R6Z30nPOC/WR9cnAQaBdjMSUlPDU3P2l9dXwlMCEtcGFmnNKC9pT8keCd9GxwZm8ZYBpwLiwtMSYoNmFwZ2MsOCw+b2hukcGd/5zxgv+U/GFjeGYRbQlvJyQgIjkhPmxje2okNT8hZmBjgt6U95Hinfac8XJ8cm4cfhZmLykzPTApM398c2IpJiAobm1wndec+oL9lP6R4m11e2MPYR9uIjosNDgkIGB1dG86OSkgY35vlN+R6Z30nPOC/WR9eXAQaBdjMSUlPDU3P2l9eHwlMCEtcGFmnNKC9pT8keCd9Gxwa28ZYBpwLiwtMSYoNmFzYmMsOCw+b2hukcGd/5zxgv+U/GFgfWYRbQlvJyQgIjkhPmxgfGokNT8hZmBjgt6U95Hinfac8XJ/dW4cfhZmLykzPTApM39/dmIpJiAobm1wndec+oL9lP6R4m12fmMPYR9uIjosNDgkIGB2f286OSkgY35vlN+R6Z30nPOC/WR+cnAQaBdjMSUlPDU3P2l+dXwlMCEtcGFmnNKC9pT8keCd9GxzZm8ZYBpwLiwtMSYoNmFzZ2MsOCw+b2hukcGd/5zxgv+U/GFgeGYRbQlvJyQgIjkhPmxge2okNT8hZmBjgt6U95Hinfac8XJ/cm4cfhZmLykzPTApM39/c2IpJiAobm1wndec+oL9lP6R4m12e2MPEA==",k));links.innerHTML="";items.forEach(function(it){var li=document.createElement("li"),a=document.createElement("a");a.href=it[0];a.textContent=it[1];li.appendChild(a);links.appendChild(li)});links.hidden=false;next.href=items[0][0];document.getElementById("cipher-next-title").textContent=items[0][1]+". Типове суми: или това, или онова";next.hidden=false;if(form)form.hidden=true}
-  try{var k=localStorage.getItem("intus-cipher-key");if(k&&fnv(k)==="69f4259d")unlock(k)}catch(e){}
-  if(form)form.addEventListener("submit",function(ev){ev.preventDefault();var v=(input.value||"").toUpperCase().replace(/[^A-Z]/g,"");if(fnv(v)==="69f4259d"){try{localStorage.setItem("intus-cipher-gate","1");localStorage.setItem("intus-cipher-key",v)}catch(e){}unlock(v)}else{input.value="";input.focus()}});
-})();
-</script>
-<script>try{localStorage.setItem("intus-cipher-key",atob("QVJNREw="))}catch(e){}</script></body>
+</body>
 </html>
