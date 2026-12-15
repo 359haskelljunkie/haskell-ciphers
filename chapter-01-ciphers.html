@@ -197,6 +197,7 @@ atbash (atbash 24)</code></pre></figure>
 <h3>Розовите пера и патицата</h3>
 <p>Втората следа беше в Haskell уроците H1-H7 на бялата книга. Във всеки урок по една буква беше изписана в розово, удебелено и с перо върху нея. Седемте букви, прочетени по ред, изписват NOTEPAD. Това не е шифър, а указание: отворете нещо с Notepad, текстовия редактор.</p>
 <p>Нещото беше патицата в края на заключението на бялата книга - картинка с име <code>decoy.png</code>. Ако я свалите и я отворите в Notepad, ще видите предимно нечетливи знаци: това са байтовете на самата картинка. Но след края на PNG файла стои обикновен текст, който програмите за картинки просто не показват:</p>
+<figure style="margin:1.2rem auto;text-align:center"><img src="assets/decoy.png" alt="Патицата decoy.png" style="max-width:min(92vw,520px);height:auto"><figcaption style="color:#999;font-size:.8rem;margin-top:.4rem">Патицата decoy.png - същата, която стоеше в края на бялата книга. <a href="assets/decoy.png" download>Свалете я</a> и я отворете в Notepad, или я подайте на Intus.hs по-долу.</figcaption></figure>
 <figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Текст</span></figcaption><pre><code>INTUS
 https://github.com/sisterboxbg/intus-tool
 Download Intus.hs and run: runghc Intus.hs decoy.png</code></pre></figure>
@@ -205,6 +206,198 @@ Download Intus.hs and run: runghc Intus.hs decoy.png</code></pre></figure>
 <h3>Таблицата, скрита в пикселите</h3>
 <p>Бележката праща към малък инструмент, <code>Intus.hs</code>, и дава командата <code>runghc Intus.hs decoy.png</code>. Инструментът е написан само с библиотеката <code>base</code>, която идва с GHC - не се инсталира нищо допълнително. Той сам разчита PNG файла и изважда от патицата нещо второ, скрито по-дълбоко.</p>
 <p>Всеки пиксел на картинката се пази като три числа - за червеното, зеленото и синьото - всяко от 0 до 255. Най-младшият бит на такова число тежи 1: ако го обърнете, цветът се променя с едно от 255 и окото не забелязва нищо. Това е идеята на програмата OutGuess от пъзелите на Cicada 3301, тук импровизирана на ръка: таблицата на Gematria Primus - руни, букви и стойности - е записана бит по бит в най-младшите битове (LSB) на цветовите байтове на патицата. <code>Intus.hs</code> прочита тези битове в ред, събира ги по осем в байтове и печата таблицата. Така читателят получава ключа за числата от бялата книга, без да го търси другаде - стига да се сети да погледне в пикселите.</p>
+<h3>Кодът на Intus.hs</h3>
+<p>Ето го и самият инструмент, разписан целия. Той е къс и се чете отгоре надолу: вход, парчета на PNG, разопаковане, редове и филтри, битове и накрая отделяне на таблицата. Свалете патицата от картинката по-горе, запишете кода като <code>Intus.hs</code> и пуснете <code>runghc Intus.hs decoy.png</code> - таблицата на Gematria Primus ще се изпечата в терминала.</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">{- Intus - extract the hidden text from decoy.png
+
+   Usage: runghc Intus.hs decoy.png
+
+   No packages needed: this uses only the base library that
+   ships with GHC. It parses the PNG chunks itself, inflates
+   the stored (uncompressed) zlib blocks in IDAT, undoes the
+   per-row PNG filters, and reads the least significant bit
+   of every colour byte.
+-}
+import Data.Bits ((.&amp;.))
+import Data.Char (chr, ord)
+import Data.List (isPrefixOf, zipWith4)
+import System.Environment (getArgs)
+import System.Exit (die)
+import System.IO
+  ( IOMode (ReadMode)
+  , hGetContents
+  , hSetEncoding
+  , openBinaryFile
+  , stdout
+  , utf8
+  )
+
+main :: IO ()
+main = do
+  hSetEncoding stdout utf8
+  args &lt;- getArgs
+  path &lt;- case args of
+    (p : _) -&gt; pure p
+    [] -&gt; pure &quot;decoy.png&quot;
+  handle &lt;- openBinaryFile path ReadMode
+  contents &lt;- hGetContents handle
+  let bytes = map ord contents
+  if take 8 bytes /= [137, 80, 78, 71, 13, 10, 26, 10]
+    then die &quot;Not a PNG file.&quot;
+    else do
+      let pngChunks = chunks (drop 8 bytes)
+      ihdr &lt;- maybe (die &quot;No IHDR chunk.&quot;) pure (lookup &quot;IHDR&quot; pngChunks)
+      idat &lt;- maybe (die &quot;No IDAT chunk.&quot;) pure (lookup &quot;IDAT&quot; pngChunks)
+      let width = be32 (take 4 ihdr)
+          bitDepth = ihdr !! 8
+          colourType = ihdr !! 9
+      if bitDepth /= 8 || colourType /= 2
+        then die &quot;Expected an 8-bit RGB PNG.&quot;
+        else
+          let raw = inflateStored (drop 2 idat)
+              pixels = concat (rows width raw)
+              hidden = bitsToBytes (map (.&amp;. 1) pixels)
+          in putStr (extract (decodeUtf8 hidden))</code></pre></figure>
+<p>Първата част е входът на програмата. Коментарът отгоре казва какво се пуска и че не трябват допълнителни пакети: всичко е от библиотеката <code>base</code>, която идва с GHC. Функцията <code>main</code> взима името на файла от командния ред, а ако не е подадено нищо, предполага <code>decoy.png</code>. Файлът се отваря като двоичен и байтовете му се превръщат в списък от числа с <code>map ord</code>. Първите осем байта на всеки PNG файл са една и съща подпис - програмата ги проверява и спира, ако файлът не е PNG. След това от парчетата на файла се взимат две: <code>IHDR</code>, където стоят ширината и видът на картинката, и <code>IDAT</code>, където стоят самите пиксели, опаковани. Проверката накрая настоява картинката да е 8-битова RGB - три байта на пиксел, по един за всеки цвят. Последните три реда са цялата идея на програмата, събрана в едно: разопаковай пикселите, вземи най-младшия бит на всеки байт, събери битовете в байтове и печатай скрития текст.</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- PNG chunks: 4-byte big-endian length, 4-byte type, data, 4-byte CRC.
+chunks :: [Int] -&gt; [(String, [Int])]
+chunks bytes =
+  case splitAt 4 bytes of
+    (lengthBytes, rest)
+      | length lengthBytes == 4 -&gt;
+          let len = be32 lengthBytes
+              (typeBytes, rest1) = splitAt 4 rest
+              (chunkData, rest2) = splitAt len rest1
+          in (map chr typeBytes, chunkData) : chunks (drop 4 rest2)
+    _ -&gt; []
+
+be32 :: [Int] -&gt; Int
+be32 = foldl (\acc b -&gt; acc * 256 + b) 0</code></pre></figure>
+<p>Втората част реже файла на парчета. PNG не е една дълга лента от пиксели, а редица от парчета, и всяко парче има една и съща форма: четири байта дължина, четири байта име, данните и четири байта контролна сума. Функцията <code>chunks</code> чете точно тази форма отново и отново, докато байтовете свършат, и връща списък от двойки име-данни. Контролната сума се прескача с <code>drop 4</code> - за нашата задача не ни трябва. Малката функция <code>be32</code> превръща четири байта в едно число, като ги чете от най-старшия към най-младшия; тя служи и за дължината на парчето, и за ширината на картинката.</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Inflate a zlib stream made only of stored blocks.
+-- The caller has already dropped the 2-byte zlib header.
+-- Each block: 1 header byte, 2-byte little-endian length,
+-- 2-byte one&#x27;s complement of the length, then the raw bytes.
+inflateStored :: [Int] -&gt; [Int]
+inflateStored [] = []
+inflateStored (header : rest)
+  | blockType /= 0 = error &quot;IDAT is not stored (uncompressed) data.&quot;
+  | otherwise =
+      case rest of
+        (lo : hi : _ : _ : rest&#x27;) -&gt;
+          let len = lo + 256 * hi
+              (blockData, rest&#x27;&#x27;) = splitAt len rest&#x27;
+          in blockData ++ if final then [] else inflateStored rest&#x27;&#x27;
+        _ -&gt; []
+  where
+    final = header .&amp;. 1 == 1
+    blockType = (header `div` 2) .&amp;. 3</code></pre></figure>
+<p>Третата част разопакова пикселите. В <code>IDAT</code> данните са опаковани със zlib, но патицата е направена нарочно така, че опаковката е най-простата възможна: блокове без никакво свиване, в които байтовете стоят както са. Затова програмата не се нуждае от библиотека за разопаковане. Всеки блок започва с един байт, който казва дали е последен и от какъв вид е, после два байта дължина и два байта проверка на дължината, а после самите данни. Функцията <code>inflateStored</code> проверява, че блокът наистина е без свиване, взима данните му и продължава със следващия, докато стигне до последния. Първите два байта на zlib потока се изхвърлят още в <code>main</code>, с <code>drop 2</code>.</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Split the inflated data into rows and undo the PNG filter
+-- byte at the start of each row. RGB means 3 bytes per pixel,
+-- so the &quot;left&quot; neighbour of a byte is 3 positions back.
+rows :: Int -&gt; [Int] -&gt; [[Int]]
+rows width = go (repeat 0)
+  where
+    stride = width * 3
+    go _ [] = []
+    go previous bytes =
+      case splitAt (stride + 1) bytes of
+        (filterType : row, rest) -&gt;
+          let reconstructed = unfilter filterType previous row
+          in reconstructed : go reconstructed rest
+        _ -&gt; []
+
+unfilter :: Int -&gt; [Int] -&gt; [Int] -&gt; [Int]
+unfilter 0 _ row = row
+unfilter 1 _ row = reconstructed
+  where
+    reconstructed =
+      zipWith addByte row (replicate 3 0 ++ reconstructed)
+unfilter 2 previous row = zipWith addByte row previous
+unfilter 3 previous row = reconstructed
+  where
+    reconstructed =
+      zipWith3
+        (\x left up -&gt; (x + (left + up) `div` 2) .&amp;. 255)
+        row
+        (replicate 3 0 ++ reconstructed)
+        previous
+unfilter 4 previous row = reconstructed
+  where
+    reconstructed =
+      zipWith4
+        (\x left up upLeft -&gt; (x + paeth left up upLeft) .&amp;. 255)
+        row
+        (replicate 3 0 ++ reconstructed)
+        previous
+        (replicate 3 0 ++ previous)
+unfilter _ _ row = row
+
+addByte :: Int -&gt; Int -&gt; Int
+addByte x y = (x + y) .&amp;. 255
+
+paeth :: Int -&gt; Int -&gt; Int -&gt; Int
+paeth a b c
+  | pa &lt;= pb &amp;&amp; pa &lt;= pc = a
+  | pb &lt;= pc = b
+  | otherwise = c
+  where
+    p = a + b - c
+    pa = abs (p - a)
+    pb = abs (p - b)
+    pc = abs (p - c)</code></pre></figure>
+<p>Четвъртата част възстановява редовете на картинката. Разопакованите данни са ред след ред, а всеки ред започва с един байт, който казва какъв филтър е приложен върху него. Филтърът е начин PNG да записва не самите стойности, а разликите спрямо съседите, за да се свива по-добре. Функцията <code>rows</code> реже данните на редове с дължина ширината по три байта, а <code>unfilter</code> обръща филтъра обратно: при филтър 0 няма нищо за правене, при 1 всяка стойност се събира с тази три позиции назад - същия цвят на предишния пиксел, при 2 с тази от реда отгоре, при 3 със средното на двете, а при 4 с предвиждането на Paeth, което избира един от тримата съседи. Всички събирания са с остатък при деление на 256, защото байтът не може да излезе от 0 до 255. Тук Haskell помага тихо: редът, който се възстановява, се използва в собствената си дефиниция, и мързеливото оценяване го строи байт по байт точно когато потрябва.</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">bitsToBytes :: [Int] -&gt; [Int]
+bitsToBytes (a : b : c : d : e : f : g : h : rest) =
+  (a * 128 + b * 64 + c * 32 + d * 16 + e * 8 + f * 4 + g * 2 + h)
+    : bitsToBytes rest
+bitsToBytes _ = []
+
+-- Minimal UTF-8 decoder (enough for the hidden table).
+decodeUtf8 :: [Int] -&gt; String
+decodeUtf8 [] = []
+decodeUtf8 (b : bs)
+  | b &lt; 128 = chr b : decodeUtf8 bs
+  | b &lt; 224 =
+      case bs of
+        (c : rest) -&gt; chr ((b - 192) * 64 + (c - 128)) : decodeUtf8 rest
+        [] -&gt; []
+  | b &lt; 240 =
+      case bs of
+        (c : d : rest) -&gt;
+          chr ((b - 224) * 4096 + (c - 128) * 64 + (d - 128))
+            : decodeUtf8 rest
+        _ -&gt; []
+  | b &lt; 248 =
+      case bs of
+        (c : d : e : rest) -&gt;
+          chr
+            ( (b - 240) * 262144
+                + (c - 128) * 4096
+                + (d - 128) * 64
+                + (e - 128)
+            )
+            : decodeUtf8 rest
+        _ -&gt; []
+  | otherwise = decodeUtf8 bs</code></pre></figure>
+<p>Петата част събира скритото. От всеки байт на пикселите вече е взет най-младшият бит, а <code>bitsToBytes</code> ги групира по осем и ги превръща обратно в байтове: първият бит тежи 128, вторият 64 и така до последния с тегло 1. Получените байтове са текст в UTF-8, в който руните заемат по три байта, затова програмата си носи и малък декодер. Функцията <code>decodeUtf8</code> гледа първия байт на всеки знак: ако е под 128, знакът е един байт; ако е под 224, два; ако е под 240, три - там са руните; иначе четири. От байтовете се сглобява номерът на знака и <code>chr</code> го превръща в буква.</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">extract :: String -&gt; String
+extract text
+  | &quot;INTUS1\n&quot; `isPrefixOf` text =
+      case breakOn &quot;---END---&quot; (drop 7 text) of
+        Just before -&gt; before
+        Nothing -&gt; drop 7 text
+  | otherwise = &quot;Nothing hidden here.\n&quot;
+
+breakOn :: String -&gt; String -&gt; Maybe String
+breakOn pat = go &quot;&quot;
+  where
+    go _ [] = Nothing
+    go acc s@(c : cs)
+      | pat `isPrefixOf` s = Just (reverse acc)
+      | otherwise = go (c : acc) cs</code></pre></figure>
+<p>Последната част отделя таблицата от шума. Скритият текст започва с маркер <code>INTUS1</code> и свършва с <code>---END---</code>, а след него битовете на картинката продължават със случайни стойности. Функцията <code>extract</code> проверява маркера в началото и отрязва всичко след края, а <code>breakOn</code> търси крайния маркер буква по буква. Ако маркер няма, програмата казва просто, че тук няма нищо скрито. Това е целият инструмент: около сто и деветдесет реда, само <code>base</code>, и патицата си казва таблицата.</p>
 
 <h3>Рунните квадратчета</h3>
 <p>Под страницата с предупреждението в бялата книга - същата A WARNING, която разчетохме по-горе - стояха пет квадратчета без никакво обяснение. Във всяко се избираше руна измежду всичките 29, като първата руна в списъка беше червена, а останалите черни на бял фон, както на страниците на Liber Primus. Който беше събрал числата от четните глави и ги беше превел през таблицата, знаеше какво да въведе: ᛁᚾᛏᚢᛋ. При верните пет руни се появяваше бутон [Intus] към черната книга. Сега квадратчетата са само спомен от пъзела - пътят към тази книга е отворен и без тях.</p>
