@@ -8,97 +8,73 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&display=swap" rel="stylesheet">
 <style>
-body{margin:0;background:#000;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);color:#f2f2f2;font-family:"Courier New",Courier,monospace;font-size:14px;line-height:1.7;letter-spacing:.02em;text-shadow:0 0 6px rgba(255,255,255,.18)}
+@import url("https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&display=swap");
+body{margin:0;background:#fff;color:#241f2e;font-family:Georgia,"Times New Roman",serif;font-size:17px;line-height:1.68}
 main{max-width:760px;margin:0 auto;padding:2.2rem 1.2rem 1rem}
-h1,h2,h3,h4{font-family:"Courier New",Courier,monospace;color:#fff;line-height:1.3}
-h1{font-size:1.35rem;letter-spacing:.08em} h2{font-size:1.15rem;margin-top:2.2rem} h3{font-size:1rem}
-a{color:#fff;text-decoration:none;border-bottom:1px dotted #888}
-a:hover{border-bottom-color:#fff}
-.welcome{font-size:1.35rem;letter-spacing:.14em;color:#fff;margin:0 0 1.8rem;text-transform:none}
-.chapter-kicker{color:#999;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase}
-.goal-box,.summary-box,.exercise,.warning-text,.rune-tool{border:1px solid #333;padding:.9rem 1rem;margin:1.1rem 0;background:#050505}
-code{color:#fff}
-.codeblock{border:1px solid #333;margin:1.1rem 0;background:#050505}
-.codeblock figcaption{border-bottom:1px solid #333;padding:.35rem .7rem;color:#999;font-size:.78rem}
-.code-label{margin-right:.8rem;color:#ddd}
-.codeblock pre,.decode-steps{margin:0;padding:.8rem .9rem;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.86rem;line-height:1.55}
-.decode-steps{border:1px solid #333;background:#050505;margin:1.1rem 0}
-.decode-table{width:100%;border-collapse:collapse;font-size:.82rem;margin:1.1rem 0}
-.decode-table th,.decode-table td{border-bottom:1px solid #2a2a2a;padding:.4rem .35rem;text-align:left;vertical-align:top}
-.decode-table th{color:#999;font-weight:normal}
-.decode-table .runes{font-size:1.05rem;color:#fff;white-space:nowrap}
+h1,h2,h3,h4{font-family:Caveat,cursive;color:#5e5086;font-weight:600;line-height:1.2}
+h1::before,h2::before,h3::before{content:"λ ";color:#e66e14;font-weight:600}
+h1{font-size:2.15rem} h2{font-size:1.7rem;margin-top:2rem} h3{font-size:1.45rem}
+a{color:#5e2b97;text-decoration-color:rgba(214,51,132,.45);text-underline-offset:3px}
+a:hover{color:#d63384}
+.welcome{font-family:Caveat,cursive;font-size:1.9rem;color:#5e5086;margin:0 0 1.2rem}
+.chapter-kicker{color:#d63384;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;font-family:"Segoe UI",system-ui,Arial,sans-serif;font-weight:700}
+.goal-box,.summary-box,.exercise,.warning-text,.rune-tool,.note,.lesson-link{border:1px solid #e7def2;padding:.9rem 1rem;margin:1.1rem 0;background:#f3edfb;border-radius:8px}
+.exercise{background:#fff;border-left:3px solid #5e5086;padding:.35rem .6rem;margin:.45rem 0;font-size:.92em;line-height:1.45}
+code{font-family:"Courier New",Courier,monospace;color:#3f1d6e;font-size:.92em}
+p code,li code,td code{background:#f3edfb;border:1px solid #e7def2;border-radius:5px;padding:.05em .32em;overflow-wrap:anywhere}
+.codeblock{border:1px solid #ddd3ec;margin:1.1rem 0;background:#fff;border-radius:12px;overflow:hidden}
+.codeblock figcaption{border-bottom:1px solid #ddd3ec;padding:.5rem .9rem;color:#665d75;background:#f7f3fc;font-family:"Segoe UI",system-ui,Arial,sans-serif;font-size:.82rem}
+.code-label{margin-right:.8rem;color:#5e2b97;font-weight:700}
+.codeblock pre,.decode-steps{margin:0;padding:.8rem .9rem;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.92rem;line-height:1.55;color:#2b2338}
+.codeblock pre code{background:none;border:none;padding:0;color:#2b2338}
+.decode-steps{border:1px solid #e7def2;background:#fff;margin:1.1rem 0;border-radius:8px}
+.decode-table{width:100%;border-collapse:collapse;font-size:.9rem;margin:1.1rem 0}
+.decode-table th,.decode-table td{border-bottom:1px solid #e7def2;padding:.4rem .35rem;text-align:left;vertical-align:top}
+.decode-table th{color:#665d75}
+.decode-table .runes{font-size:1.05rem;color:#3f1d6e;white-space:nowrap}
 .decode-table .sum{text-align:right;white-space:nowrap}
 .steps li{margin:.35rem 0}
 .warning-text p{margin:.25rem 0}
 .table-wrap{overflow-x:auto}
-.rune-table{width:100%;border-collapse:collapse;font-size:.82rem}
-.rune-table caption{color:#999;text-align:left;margin-bottom:.5rem}
-.rune-table td{border-bottom:1px solid #2a2a2a;padding:.35rem .2rem;text-align:center;color:#eee}
-.rune-table .r{font-size:1.25rem;color:#fff}
-.rune-tool label{display:block;margin:.7rem 0 .3rem;color:#ddd}
-.rune-tool textarea{width:100%;box-sizing:border-box;background:#000;color:#fff;border:1px solid #444;padding:.6rem;font-family:"Courier New",Courier,monospace;font-size:1rem}
+table{width:100%;border-collapse:collapse;font-size:.95rem;margin:1.1rem 0;background:#fff}
+th,td{border-bottom:1px solid #e7def2;padding:.5rem .6rem;text-align:left;vertical-align:top}
+th{background:#f3edfb;color:#3f1d6e}
+.rune-table{width:100%;border-collapse:collapse;font-size:.9rem}
+.rune-table caption{color:#665d75;text-align:left;margin-bottom:.5rem}
+.rune-table td{border-bottom:1px solid #e7def2;padding:.35rem .2rem;text-align:center;color:#241f2e}
+.rune-table .r{font-size:1.25rem;color:#5e2b97}
+.rune-tool label{display:block;margin:.7rem 0 .3rem;color:#241f2e}
+.rune-tool textarea{width:100%;box-sizing:border-box;background:#fff;color:#241f2e;border:1px solid #ddd3ec;padding:.6rem;font-family:"Courier New",Courier,monospace;font-size:1rem}
 .rune-tool .rune-out{font-size:1.3rem}
 .tool-row{display:flex;gap:.8rem;flex-wrap:wrap;align-items:center;margin-top:.8rem}
 .tool-row label{margin:0}
-button{background:#000;color:#fff;border:1px solid #888;padding:.4rem .9rem;font-family:inherit;cursor:pointer}
-button:hover{background:#222}
-.tool-note{color:#999;font-size:.85rem}
-details summary{cursor:pointer;color:#ccc}
-.pager{display:flex;justify-content:space-between;gap:1rem;margin-top:2.5rem;font-size:.85rem}
-.pager small{display:block;color:#888}
-.pager .next{text-align:right}
-footer{text-align:center;color:#777;font-size:.75rem;padding:1rem 1rem 2rem}
-.topnav{max-width:760px;margin:0 auto;padding:1rem 1.2rem 0;display:flex;gap:1rem;flex-wrap:wrap;font-size:.78rem}
-.topnav a{color:#999;border:none} .topnav a:hover{color:#fff}
-
-.note,.goal-box,.summary-box{border:1px solid #333;padding:.9rem 1rem;margin:1.1rem 0;background:#050505}
-img{max-width:100%;background:#fff;padding:.4rem;box-sizing:border-box}
-figure{margin:1.1rem 0} figcaption{color:#999;font-size:.8rem}
-table{width:100%;border-collapse:collapse;font-size:.85rem;margin:1.1rem 0}
-th,td{border-bottom:1px solid #2a2a2a;padding:.4rem .35rem;text-align:left;vertical-align:top}
-pre{white-space:pre-wrap;overflow-wrap:anywhere}
+button{background:#5e2b97;color:#fff;border:1px solid #5e2b97;padding:.4rem .9rem;font-family:inherit;cursor:pointer;border-radius:999px}
+button:hover{background:#d63384;border-color:#d63384}
+.tool-note{color:#665d75;font-size:.9rem}
+details summary{cursor:pointer;color:#5e2b97}
+.pager{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;border-top:1px solid #e7def2;margin-top:2.4rem;padding-top:1.1rem;font-family:Caveat,cursive;font-size:1.35rem}
+.pager a::before{content:"λ ";color:#e66e14}
+.pager a{text-decoration:none}.pager small{display:block;color:#665d75;font-size:.95rem}
+.pager .next{text-align:right;margin-left:auto}
+footer{text-align:center;color:#665d75;font-size:.9rem;padding:1rem 1rem 2rem}
+.topnav{max-width:760px;margin:0 auto;padding:1rem 1.2rem 0;display:flex;gap:1rem;flex-wrap:wrap;font-family:Caveat,cursive;font-size:1.3rem}
+.topnav a{color:#665d75;text-decoration:none}.topnav a:hover{color:#d63384}
+.part2-list{list-style:none;padding-left:0}
+.part2-list li{margin:.28rem 0;font-family:Caveat,cursive;font-size:1.45rem;line-height:1.35}
+.part2-list li a{text-decoration:none}
+.part2-list li a::before{content:"λ ";color:#e66e14;font-weight:600}
+img{max-width:100%;height:auto}
+figure{margin:1.1rem 0;text-align:center}
+figcaption{color:#665d75;font-size:.92rem;margin-top:.5rem}
+svg{max-width:100%;height:auto;color:#161616}
 .math,.display-math{overflow-x:auto}
-.part2-list li{margin:.5rem 0}
-.pager{display:flex;justify-content:space-between;gap:1rem;margin:2rem 0}.lesson-link{border:1px solid #333;padding:.8rem 1rem;margin:1rem 0}figure{margin:1rem 0}figcaption{color:#999;font-size:.8rem}svg{max-width:100%;height:auto;background:#fff}img{max-width:100%}table{border-collapse:collapse}td,th{border-bottom:1px solid #2a2a2a;padding:.35rem}footer{text-align:center;color:#666;font-size:.75rem;padding:1rem}
-/* Intus light theme: white book design */
-.theme-toggle{margin-left:auto;background:transparent;color:#999;border:1px solid #444;padding:.25rem .7rem;font-family:inherit;font-size:.78rem;cursor:pointer}
-.theme-toggle:hover{color:#fff;border-color:#888}
-html.light body{background:#fff;background-image:none;color:#241f2e;font-family:Georgia,"Times New Roman",serif;font-size:17px;letter-spacing:0;text-shadow:none}
-html.light h1,html.light h2,html.light h3,html.light h4{font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:#3f1d6e}
-html.light a{color:#5e2b97;border-bottom-color:rgba(214,51,132,.45)}
-html.light a:hover{color:#d63384;border-bottom-color:#d63384}
-html.light .welcome{color:#3f1d6e}
-html.light .chapter-kicker{color:#d63384}
-html.light .goal-box,html.light .summary-box,html.light .exercise,html.light .warning-text,html.light .rune-tool,html.light .note,html.light .lesson-link{border-color:#e7def2;background:#f3edfb}
-html.light code{color:#3f1d6e}
-html.light .codeblock{border-color:#ddd3ec;background:#fff}
-html.light .codeblock figcaption{border-bottom-color:#ddd3ec;color:#665d75;background:#f7f3fc}
-html.light .code-label{color:#5e2b97}
-html.light .decode-steps{border-color:#e7def2;background:#fff}
-html.light .decode-table th,html.light .decode-table td,html.light th,html.light td{border-bottom-color:#e7def2}
-html.light .decode-table th{color:#665d75}
-html.light .decode-table .runes{color:#3f1d6e}
-html.light .rune-table caption{color:#665d75}
-html.light .rune-table td{border-bottom-color:#e7def2;color:#241f2e}
-html.light .rune-table .r{color:#5e2b97}
-html.light .rune-tool label{color:#241f2e}
-html.light .rune-tool textarea{background:#fff;color:#241f2e;border-color:#ddd3ec}
-html.light button{background:#5e2b97;color:#fff;border-color:#5e2b97}
-html.light button:hover{background:#d63384;border-color:#d63384}
-html.light .tool-note{color:#665d75}
-html.light details summary{color:#5e2b97}
-html.light .pager small{color:#665d75}
-html.light footer{color:#665d75}
-html.light .topnav a{color:#665d75}
-html.light .topnav a:hover{color:#d63384}
-html.light figcaption{color:#665d75}
-html.light .theme-toggle{background:#fff;color:#5e2b97;border-color:#5e2b97}
-html.light .theme-toggle:hover{background:#fdeef6;color:#d63384;border-color:#d63384}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+@media (max-width:760px){body{font-size:16px}h1{font-size:1.85rem}h2{font-size:1.55rem}h3{font-size:1.35rem}}
 </style>
-<script>try{if(localStorage.getItem("intus-theme")==="light")document.documentElement.classList.add("light")}catch(e){}</script>
+
 </head>
 <body>
-<nav class="topnav" aria-label="Основна навигация"><a href="index.html">Съдържание</a><a href="https://359haskelljunkie.github.io/na-grupi-i-monadi/">На групи и монади</a><button class="theme-toggle" type="button" aria-pressed="false">Светла тема</button></nav>
+<nav class="topnav" aria-label="Основна навигация"><a href="index.html">Съдържание</a><a href="https://359haskelljunkie.github.io/na-grupi-i-monadi/">На групи и монади</a></nav>
 <main class="wrap"><article class="reading">
 <p class="chapter-kicker">Глава 6</p><h1>Функционални типове: стрелки като неща</h1>
 
@@ -131,7 +107,7 @@ eval :: (t1 -&gt; t2, t1) -&gt; t2</code></pre></figure>
 <p>Обратният въпрос е по-интересен. Кога една стрелка построява функции? Нека <code>c</code> е обект на параметрите: настройка, среда, контекст. Стрелка h : c -&gt; b<sup>a</sup> означава, че всеки параметър определя една функция от <code>a</code> към <code>b</code>. Как да използваме такава стрелка? Даваме ѝ и параметър, и аргумент, тоест минаваме през c × a, превръщаме първата съставка с h, а втората оставяме непокътната, и накрая прилагаме получената функция:</p>
 <figure class="codeblock"><figcaption><span class="code-label read">Запис</span></figcaption><pre><code>eval ∘ (h × id_a) : c × a -&gt; b</code></pre></figure>
 <p>Тук h × id<sub>a</sub> е повдигането на двойка стрелки върху произведение, което познавате от Глава 3 чрез <code>bimap</code>: първата съставка се преобразува, втората се пази. Универсалното свойство на експоненциала казва, че този път е обратим по единствен начин. За всяка стрелка f : c × a -&gt; b съществува точно една стрелка h : c -&gt; b<sup>a</sup>, за която триъгълникът комутира:</p>
-<figure><svg viewBox="0 0 480 220" width="480" height="220" style="background:transparent;max-width:100%" font-family="Caveat,Georgia,'Times New Roman',serif"><defs><marker id="f15k1" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,3.5 L0,7" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="f15b1" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,3.5 L0,7" fill="none" stroke="#e66e14" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="f15r1" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,3.5 L0,7" fill="none" stroke="#9a9a9a" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><text x="105" y="48" font-size="25" fill="currentColor" text-anchor="middle">c × a</text><text x="105" y="188" font-size="25" fill="currentColor" text-anchor="middle">b<tspan dy="-8" font-size="18">a</tspan><tspan dy="8"> × a</tspan></text><text x="395" y="118" font-size="25" fill="currentColor" text-anchor="middle">b</text><path d="M105,62 Q108.4,110 105,158" fill="none" stroke="#8a8a8a" stroke-width="0.8" stroke-linecap="round" opacity="0.55" transform="translate(1.6 2.4)"/><path d="M105,62 Q108.4,110 105,158" fill="none" stroke="currentColor" stroke-width="1.1" marker-end="url(#f15k1)" stroke-linecap="round"/><text x="72" y="115" font-size="21" fill="currentColor" text-anchor="middle">h × id</text><path d="M175,181 Q268,146.3 365,125" fill="none" stroke="#8a8a8a" stroke-width="0.8" stroke-linecap="round" opacity="0.55" transform="translate(1.6 2.4)"/><path d="M175,181 Q268,146.3 365,125" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#f15r1)" stroke-linecap="round"/><text x="270" y="178" font-size="21" fill="#9a9a9a" text-anchor="middle">eval</text><path d="M150,45 Q259.4,68.3 365,105" fill="none" stroke="#8a8a8a" stroke-width="0.8" stroke-linecap="round" opacity="0.55" transform="translate(1.6 2.4)"/><path d="M150,45 Q259.4,68.3 365,105" fill="none" stroke="#e66e14" stroke-width="1.1" marker-end="url(#f15b1)" stroke-linecap="round"/><text x="265" y="58" font-size="21" fill="#e66e14" text-anchor="middle">f</text></svg></figure>
+<figure><svg viewBox="0 0 480 220" width="480" height="220" style="background:transparent;max-width:100%" font-family="Caveat,Georgia,'Times New Roman',serif"><defs><marker id="f15k1" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,3.5 L0,7" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="f15b1" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,3.5 L0,7" fill="none" stroke="#e66e14" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="f15r1" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,3.5 L0,7" fill="none" stroke="#4d4d4d" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><text x="105" y="48" font-size="25" fill="currentColor" text-anchor="middle">c × a</text><text x="105" y="188" font-size="25" fill="currentColor" text-anchor="middle">b<tspan dy="-8" font-size="18">a</tspan><tspan dy="8"> × a</tspan></text><text x="395" y="118" font-size="25" fill="currentColor" text-anchor="middle">b</text><path d="M105,62 Q108.4,110 105,158" fill="none" stroke="#c8c8c8" stroke-width="0.8" stroke-linecap="round" opacity="0.55" transform="translate(1.6 2.4)"/><path d="M105,62 Q108.4,110 105,158" fill="none" stroke="currentColor" stroke-width="1.1" marker-end="url(#f15k1)" stroke-linecap="round"/><text x="72" y="115" font-size="21" fill="currentColor" text-anchor="middle">h × id</text><path d="M175,181 Q268,146.3 365,125" fill="none" stroke="#c8c8c8" stroke-width="0.8" stroke-linecap="round" opacity="0.55" transform="translate(1.6 2.4)"/><path d="M175,181 Q268,146.3 365,125" fill="none" stroke="#4d4d4d" stroke-width="1.1" marker-end="url(#f15r1)" stroke-linecap="round"/><text x="270" y="178" font-size="21" fill="#4d4d4d" text-anchor="middle">eval</text><path d="M150,45 Q259.4,68.3 365,105" fill="none" stroke="#c8c8c8" stroke-width="0.8" stroke-linecap="round" opacity="0.55" transform="translate(1.6 2.4)"/><path d="M150,45 Q259.4,68.3 365,105" fill="none" stroke="#e66e14" stroke-width="1.1" marker-end="url(#f15b1)" stroke-linecap="round"/><text x="265" y="58" font-size="21" fill="#e66e14" text-anchor="middle">f</text></svg></figure>
 <p>Оранжевата стрелка е дадената зависимост от параметър и аргумент заедно. Графитената е прилагането. Черната е единствената стрелка, която опакова параметъра във функция така, че двата маршрута от c × a към b да съвпадат. Съществуването казва, че всяка зависимост от двойка може да се опакова. Единствеността казва, че опаковката не добавя и не губи нищо: функцията е определена от всичките си стойности.</p>
 <p>Това е същият вид договор като при сумата и произведението, но с нова форма. Произведението се дефинираше чрез стрелките, които влизат в него. Сумата - чрез стрелките, които излизат от нея. Експоненциалът се дефинира чрез стрелките, които влизат в него, но проверката минава през произведение с <code>a</code> и през <code>eval</code>. Затова той не съществува сам: за самата дефиниция му трябва произведение; терминалният обект е нужен за „елементите“ и за картезианската затвореност.</p>
 <p>Частният случай c = 1 е поучителен. Тогава f : 1 × a -&gt; b е, с точност до изоморфизма 1 × a ≅ a от Глава 3, просто стрелка a -&gt; b. А h : 1 -&gt; b<sup>a</sup> е елемент на експоненциала. Универсалното свойство става биекция между стрелките a -&gt; b и елементите на обекта b<sup>a</sup>. Стрелките и елементите на обекта на стрелките са два записа на едно и също нещо. Категория, в която хом-множествата са представени от обекти вътре в нея, се нарича затворена спрямо тази операция, и оттук идва името по-долу.</p>
@@ -159,7 +135,7 @@ strip6 :: Int -&gt; Int
 <p>Биекцията не е просто размяна на скоби. Тя е естествена в смисъла на Глава 5: съгласува се с преобразуване на параметрите и на резултата. Ако u : c' -&gt; c сменя параметъра преди опаковането, редът няма значение:</p>
 <figure class="codeblock"><figcaption><span class="code-label read">Запис</span></figcaption><pre><code>curry (f ∘ (u × id_a))  =  curry f ∘ u
 curry (v ∘ f)           =  (v ∘ -) ∘ curry f        за v : b -&gt; b'</code></pre></figure>
-<figure><svg viewBox="0 0 520 220" width="520" height="220" style="background:transparent;max-width:100%" font-family="Caveat,Georgia,'Times New Roman',serif"><defs><marker id="f15k2" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,3.5 L0,7" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="f15b2" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,3.5 L0,7" fill="none" stroke="#e66e14" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><text x="130" y="48" font-size="24" fill="currentColor" text-anchor="middle">C(c × a, b)</text><text x="390" y="48" font-size="24" fill="currentColor" text-anchor="middle">C(c, b<tspan dy="-8" font-size="16">a</tspan><tspan dy="8">)</tspan></text><text x="130" y="188" font-size="24" fill="currentColor" text-anchor="middle">C(c' × a, b)</text><text x="390" y="188" font-size="24" fill="currentColor" text-anchor="middle">C(c', b<tspan dy="-8" font-size="16">a</tspan><tspan dy="8">)</tspan></text><path d="M215,41 Q260,37.9 305,41" fill="none" stroke="#8a8a8a" stroke-width="0.8" stroke-linecap="round" opacity="0.55" transform="translate(1.6 2.4)"/><path d="M215,41 Q260,37.9 305,41" fill="none" stroke="#e66e14" stroke-width="1.1" marker-end="url(#f15b2)" stroke-linecap="round"/><text x="260" y="30" font-size="20" fill="#e66e14" text-anchor="middle">curry</text><path d="M215,181 Q260,177.8 305,181" fill="none" stroke="#8a8a8a" stroke-width="0.8" stroke-linecap="round" opacity="0.55" transform="translate(1.6 2.4)"/><path d="M215,181 Q260,177.8 305,181" fill="none" stroke="#e66e14" stroke-width="1.1" marker-end="url(#f15b2)" stroke-linecap="round"/><text x="260" y="205" font-size="20" fill="#e66e14" text-anchor="middle">curry</text><path d="M130,62 Q133.4,111 130,160" fill="none" stroke="#8a8a8a" stroke-width="0.8" stroke-linecap="round" opacity="0.55" transform="translate(1.6 2.4)"/><path d="M130,62 Q133.4,111 130,160" fill="none" stroke="currentColor" stroke-width="1.1" marker-end="url(#f15k2)" stroke-linecap="round"/><text x="82" y="115" font-size="19" fill="currentColor" text-anchor="middle">- ∘ (u × id)</text><path d="M390,62 Q393.4,111 390,160" fill="none" stroke="#8a8a8a" stroke-width="0.8" stroke-linecap="round" opacity="0.55" transform="translate(1.6 2.4)"/><path d="M390,62 Q393.4,111 390,160" fill="none" stroke="currentColor" stroke-width="1.1" marker-end="url(#f15k2)" stroke-linecap="round"/><text x="442" y="115" font-size="19" fill="currentColor" text-anchor="middle">- ∘ u</text></svg></figure>
+<figure><svg viewBox="0 0 520 220" width="520" height="220" style="background:transparent;max-width:100%" font-family="Caveat,Georgia,'Times New Roman',serif"><defs><marker id="f15k2" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,3.5 L0,7" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="f15b2" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,3.5 L0,7" fill="none" stroke="#e66e14" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><text x="130" y="48" font-size="24" fill="currentColor" text-anchor="middle">C(c × a, b)</text><text x="390" y="48" font-size="24" fill="currentColor" text-anchor="middle">C(c, b<tspan dy="-8" font-size="16">a</tspan><tspan dy="8">)</tspan></text><text x="130" y="188" font-size="24" fill="currentColor" text-anchor="middle">C(c' × a, b)</text><text x="390" y="188" font-size="24" fill="currentColor" text-anchor="middle">C(c', b<tspan dy="-8" font-size="16">a</tspan><tspan dy="8">)</tspan></text><path d="M215,41 Q260,37.9 305,41" fill="none" stroke="#c8c8c8" stroke-width="0.8" stroke-linecap="round" opacity="0.55" transform="translate(1.6 2.4)"/><path d="M215,41 Q260,37.9 305,41" fill="none" stroke="#e66e14" stroke-width="1.1" marker-end="url(#f15b2)" stroke-linecap="round"/><text x="260" y="30" font-size="20" fill="#e66e14" text-anchor="middle">curry</text><path d="M215,181 Q260,177.8 305,181" fill="none" stroke="#c8c8c8" stroke-width="0.8" stroke-linecap="round" opacity="0.55" transform="translate(1.6 2.4)"/><path d="M215,181 Q260,177.8 305,181" fill="none" stroke="#e66e14" stroke-width="1.1" marker-end="url(#f15b2)" stroke-linecap="round"/><text x="260" y="205" font-size="20" fill="#e66e14" text-anchor="middle">curry</text><path d="M130,62 Q133.4,111 130,160" fill="none" stroke="#c8c8c8" stroke-width="0.8" stroke-linecap="round" opacity="0.55" transform="translate(1.6 2.4)"/><path d="M130,62 Q133.4,111 130,160" fill="none" stroke="currentColor" stroke-width="1.1" marker-end="url(#f15k2)" stroke-linecap="round"/><text x="82" y="115" font-size="19" fill="currentColor" text-anchor="middle">- ∘ (u × id)</text><path d="M390,62 Q393.4,111 390,160" fill="none" stroke="#c8c8c8" stroke-width="0.8" stroke-linecap="round" opacity="0.55" transform="translate(1.6 2.4)"/><path d="M390,62 Q393.4,111 390,160" fill="none" stroke="currentColor" stroke-width="1.1" marker-end="url(#f15k2)" stroke-linecap="round"/><text x="442" y="115" font-size="19" fill="currentColor" text-anchor="middle">- ∘ u</text></svg></figure>
 <p>Квадратът казва: първо сменете параметъра и после опаковайте, или първо опаковайте и после сменете параметъра на получената функция - резултатът е същият. Това е точно условието биекцията да не зависи от произволен избор на представяне. По-късно тази двойка операции, функторът - × <code>a</code> и степенуването (-)<sup>a</sup>, ще получи общото име спрегнати функтори. Тук е достатъчно да видите квадрата.</p>
 
 <h2><strong>Ламбда, среда и затваряне</strong></h2>
@@ -227,7 +203,7 @@ adapt :: (t1 -&gt; t2) -&gt; (t3 -&gt; t4) -&gt; (t2 -&gt; t3) -&gt; t1 -&gt; t4
 <p>Уговорката за ⊥ тук е съществена. Haskell не е Set: Bool има и ⊥, функцията може да е ⊥, може да не завършва върху част от входовете, а <code>seq</code> различава неща, които в Set са еднакви. Затова броенето описва тоталния идеален свят, а не броя на програмите, които можете да напишете. Същата уговорка важеше за сумата и произведението, но при функциите разликата е най-голяма, защото ⊥ се крие и в самата функция, и във всеки неин изход.</p>
 <p>Аритметиката продължава да важи с точност до изоморфизъм. Функция от сума е двойка функции, затова b<sup>a + c</sup> ≅ b<sup>a</sup> × b<sup>c</sup>. Кариране на два пъти дава (b<sup>a</sup>)<sup>c</sup> ≅ b<sup>c × a</sup>. А умножението се разпределя върху събирането:</p>
 <figure class="codeblock"><figcaption><span class="code-label read">Запис</span></figcaption><pre><code>(b + c) × a  ≅  b × a + c × a</code></pre></figure>
-<figure><svg viewBox="0 0 520 200" width="520" height="200" style="background:transparent;max-width:100%" font-family="Caveat,Georgia,'Times New Roman',serif"><defs><marker id="f15b3" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,3.5 L0,7" fill="none" stroke="#e66e14" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="f15r3" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,3.5 L0,7" fill="none" stroke="#9a9a9a" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><text x="150" y="105" font-size="25" fill="currentColor" text-anchor="middle">b × a + c × a</text><text x="385" y="105" font-size="25" fill="currentColor" text-anchor="middle">(b + c) × a</text><path d="M245,82 Q280,79.5 315,82" fill="none" stroke="#8a8a8a" stroke-width="0.8" stroke-linecap="round" opacity="0.55" transform="translate(1.6 2.4)"/><path d="M245,82 Q280,79.5 315,82" fill="none" stroke="#e66e14" stroke-width="1.1" marker-end="url(#f15b3)" stroke-linecap="round"/><text x="280" y="68" font-size="20" fill="#e66e14" text-anchor="middle">gather</text><path d="M315,122 Q280,124.5 245,122" fill="none" stroke="#8a8a8a" stroke-width="0.8" stroke-linecap="round" opacity="0.55" transform="translate(1.6 2.4)"/><path d="M315,122 Q280,124.5 245,122" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#f15r3)" stroke-linecap="round"/><text x="280" y="148" font-size="20" fill="#9a9a9a" text-anchor="middle">scatter</text></svg></figure>
+<figure><svg viewBox="0 0 520 200" width="520" height="200" style="background:transparent;max-width:100%" font-family="Caveat,Georgia,'Times New Roman',serif"><defs><marker id="f15b3" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,3.5 L0,7" fill="none" stroke="#e66e14" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="f15r3" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,3.5 L0,7" fill="none" stroke="#4d4d4d" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><text x="150" y="105" font-size="25" fill="currentColor" text-anchor="middle">b × a + c × a</text><text x="385" y="105" font-size="25" fill="currentColor" text-anchor="middle">(b + c) × a</text><path d="M245,82 Q280,79.5 315,82" fill="none" stroke="#c8c8c8" stroke-width="0.8" stroke-linecap="round" opacity="0.55" transform="translate(1.6 2.4)"/><path d="M245,82 Q280,79.5 315,82" fill="none" stroke="#e66e14" stroke-width="1.1" marker-end="url(#f15b3)" stroke-linecap="round"/><text x="280" y="68" font-size="20" fill="#e66e14" text-anchor="middle">gather</text><path d="M315,122 Q280,124.5 245,122" fill="none" stroke="#c8c8c8" stroke-width="0.8" stroke-linecap="round" opacity="0.55" transform="translate(1.6 2.4)"/><path d="M315,122 Q280,124.5 245,122" fill="none" stroke="#4d4d4d" stroke-width="1.1" marker-end="url(#f15r3)" stroke-linecap="round"/><text x="280" y="148" font-size="20" fill="#4d4d4d" text-anchor="middle">scatter</text></svg></figure>
 <p>Оранжевата стрелка събира общата съставка <code>a</code> отвън, графитената я връща вътре при избраната възможност. В Haskell двете посоки са кратки:</p>
 <figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ :{
 gather (Left (x, a)) = (Left x, a)
@@ -258,6 +234,6 @@ Right ('q',False)</code></pre></figure>
 <nav class="pager" aria-label="Навигация между страници"><a href="chapter-14.html"><small>Предишна</small>Естествени трансформации</a><a class="next" href="chapter-16.html"><small>Следваща</small>Групи: когато всяка стъпка може да се върне назад</a></nav>
 </article></main>
 <footer>Intus - черната книга на Haskell - <span style="font-size:.85em">haskell junkie</span></footer>
-<script>(function(){var b=document.querySelector('.theme-toggle');function sync(){var l=document.documentElement.classList.contains('light');b.textContent=l?'Черна тема':'Светла тема';b.setAttribute('aria-pressed',l?'true':'false')}b.addEventListener('click',function(){var l=document.documentElement.classList.toggle('light');try{localStorage.setItem('intus-theme',l?'light':'dark')}catch(e){}sync()});sync()})();</script>
+
 </body>
 </html>
