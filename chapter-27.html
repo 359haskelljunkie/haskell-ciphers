@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Глава 18. Зависими типове | Intus - черната книга на Haskell</title>
+<title>Глава 18. Зависими типове | Intus</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -93,7 +93,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}
 <figure class="codeblock"><figcaption><span class="code-label read">Запис</span></figcaption><pre><code>Σ_(x:B) T(x)   -- двойки (x, y) с y : T(x);  при T(x) = C дава B × C
 Π_(x:B) T(x)   -- функции f с f x : T(x);    при T(x) = C дава B -&gt; C
 -- логически: Sigma е ∃, Pi е ∀</code></pre></figure>
-<p>Забележете имената. Sigma и Pi не са украса: сумата от Глава 2 събираше два типа, а Sigma събира цялото семейство, по един тип за всяка стойност на индекса, с етикет самата стойност. Произведението от Глава 3 комбинираше два типа, а Pi комбинира цялото семейство. Зависимите типове са суми и произведения, в които броят на събираемите и множителите се определя от стойностите на един тип. Кръгът от началото на черната книга се затваря, но на по-високо ниво.</p>
+<p>Забележете имената. Sigma и Pi не са украса: сумата от Глава 2 събираше два типа, а Sigma събира цялото семейство, по един тип за всяка стойност на индекса, с етикет самата стойност. Произведението от Глава 3 комбинираше два типа, а Pi комбинира цялото семейство. Зависимите типове са суми и произведения, в които броят на събираемите и множителите се определя от стойностите на един тип. Кръгът от началото на Intus се затваря, но на по-високо ниво.</p>
 
 <h2>Вектори с дължина в типа</h2>
 <p>Стандартният пример заслужава да бъде разгледан докрай, защото в него се вижда цялата механика на Haskell. Първо повдигате естествените числа на ниво типове. С разширението <code>DataKinds</code> конструкторите на <code>Nat</code> стават типове, а самият <code>Nat</code> става вид (kind), така че <code>'Z</code> и <code>'S 'Z</code> са типове от вид <code>Nat</code>. После дефинирате вектора като обобщен алгебричен тип данни (GADT, разширение <code>GADTs</code>), в който всеки конструктор уточнява индекса:</p>
@@ -214,7 +214,7 @@ replicateV x (SS n) = VCons x (replicateV x n)</code></pre></figure>
 
 <nav class="pager" aria-label="Навигация между страници"><a href="chapter-26.html"><small>Предишна</small>Глава 17. Обогатени категории (Enrichment)</a><a class="next" href="index.html"><small>Следваща</small>Съдържание</a></nav>
 </article></main>
-<footer>Intus - черната книга на Haskell - <span style="font-size:.85em">haskell junkie</span></footer>
+<footer>Intus - <span style="font-size:.85em">haskell junkie</span></footer>
 
 </body>
 </html>
