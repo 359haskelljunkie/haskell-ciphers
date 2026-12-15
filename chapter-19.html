@@ -279,7 +279,7 @@ Nothing</code></pre></figure>
     Nothing     -&gt; q s)</code></pre></figure>
 <p>Вторият парсер получава оригиналния вход, не остатъка от неуспешния опит - истинско връщане назад. От <code>Alternative</code> библиотеката дава <code>many</code> и <code>some</code> за повторения, дефинирани само чрез <code>&lt;$&gt;</code>, <code>&lt;*&gt;</code> и <code>&lt;|&gt;</code>. Голяма част от граматиките се побира в този фрагмент и структурата им е известна, преди входът да е видян.</p>
 
-<h2><strong>do нотация, композиция и категоричната картина</strong></h2>
+<h2><strong>do нотация, композиция и категорийната картина</strong></h2>
 <p>Апликативният израз понякога се чете по-лесно, ако междинните резултати имат имена. Разширението <code>ApplicativeDo</code> позволява <code>do</code> блок, в който редовете не зависят един от друг, да се преведе апликативно вместо монадично:</p>
 <figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code>{-# LANGUAGE ApplicativeDo #-}
 total :: Maybe Int
