@@ -132,7 +132,7 @@ fmap (g . f)   =  fmap g . fmap f</code></pre></figure>
 
 <h2><strong>Два крайни случая: нищо не се губи и всичко се губи</strong></h2>
 <p>Преди да обобщим, вижте двата полюса. Единият функтор не променя абсолютно нищо. Другият забравя абсолютно всичко.</p>
-<p>Първият се казва <code>Identity</code>. Той увива стойност, без да добавя нищо към нея:</p>
+<p>Първият се нарича <code>Identity</code>. Той увива стойност, без да добавя нищо към нея:</p>
 <figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">:{
 newtype Identity a = Identity { runIdentity :: a }
 instance Functor Identity where
@@ -141,7 +141,7 @@ instance Functor Identity where
 λ runIdentity (fmap (+1) (Identity 41))
 42</code></pre></figure>
 <p>Изглежда безполезен и точно затова е полезен: той е единицата на функторите: композицията с него не променя нищо, <code>Compose Identity f</code> е изоморфно на <code>f</code>, както умножението с едно. По-късно, при монадите и трансформаторите, тази единица ще ни трябва.</p>
-<p>Вторият полюс се казва <code>Constant</code>. Той носи стойност от фиксиран тип <code>c</code> и напълно игнорира типа <code>a</code>, който уж параметризира:</p>
+<p>Вторият полюс се нарича <code>Constant</code>. Той носи стойност от фиксиран тип <code>c</code> и напълно игнорира типа <code>a</code>, който уж параметризира:</p>
 <figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">:{
 data Constant c a = Constant { getConstant :: c }
 instance Functor (Constant c) where
@@ -205,7 +205,7 @@ instance Contravariant Predicate where
 :}
 λ runPredicate (contramap length (Predicate even)) "котка"
 False</code></pre></figure>
-<p>Трябва да разберете посоката, това е цялата работа. Имате предикат върху числа: четно ли е. Искате предикат върху низове: дължината четна ли е. Функцията, която имате, е <code>length :: String -&gt; Int</code> - от новия тип към стария. При производителя, обикновения функтор, функцията върви от стария тип към новия и преобразува продукцията. При потребителя функцията трябва да върви обратно, защото първо превеждате входа на езика, който потребителят разбира, и чак после го подавате. Затова класът се казва <code>Contravariant</code>, а методът - <code>contramap</code>:</p>
+<p>Трябва да разберете посоката, това е цялата работа. Имате предикат върху числа: четно ли е. Искате предикат върху низове: дължината четна ли е. Функцията, която имате, е <code>length :: String -&gt; Int</code> - от новия тип към стария. При производителя, обикновения функтор, функцията върви от стария тип към новия и преобразува продукцията. При потребителя функцията трябва да върви обратно, защото първо превеждате входа на езика, който потребителят разбира, и чак после го подавате. Затова класът се нарича <code>Contravariant</code>, а методът - <code>contramap</code>:</p>
 <figure class="codeblock"><figcaption><span class="code-label read">Запис</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">class Contravariant f where
   contramap :: (b -&gt; a) -&gt; (f a -&gt; f b)</code></pre></figure>
 <p>В езика на категориите това е функтор от C^op: стрелките се пренасят обърнати. Обикновеният функтор, за контраст, понякога се нарича ковариантен - стрелките запазват посоката си.</p>
