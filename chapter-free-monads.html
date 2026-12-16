@@ -85,6 +85,13 @@ instance Functor Console where
 <h2>Свободната конструкция</h2>
 <figure class="codeblock"><figcaption><span class="code-label">Пробвайте в GHCi</span><span>Haskell</span></figcaption><pre><code>data Free f a = Pure a | Free (f (Free f a))
 
+instance Functor f =&gt; Functor (Free f) where
+  fmap g (Pure a) = Pure (g a)
+  fmap g (Free m) = Free (fmap (fmap g) m)
+instance Functor f =&gt; Applicative (Free f) where
+  pure = Pure
+  Pure g &lt;*&gt; x = fmap g x
+  Free m &lt;*&gt; x = Free (fmap (&lt;*&gt; x) m)
 instance Functor f =&gt; Monad (Free f) where
   return = Pure
   Pure a &gt;&gt;= k = k a
@@ -92,4 +99,4 @@ instance Functor f =&gt; Monad (Free f) where
 <p>Чистата стойност е лист, командата е възел. Свързването просто присажда продължението на всяко листо. Затова свободната монада не добавя закони извън тези на монадата: тя е най-свободната, която функторът позволява.</p>
 <h2>Тълкувателят решава</h2>
 <p>Същата програма може да се изпълни в IO, да се запише като лог или да се тества с подготвени отговори. Значението не е в дървото, а в тълкувателя. Ако напишете нещо грешно, GHCi ще индикира грешка още при типа на командата, преди изпълнението.</p>
-<div class="exercise"><h4>Упражнение 1</h4><p>Добавете команда Bell next и я тълкувайте като печатане на звънче.</p></div><div class="exercise"><h4>Упражнение 2</h4><p>Покажете, че Pure е единица за &gt;&gt;=.</p></div><nav class="pager"><a href="index.html">λ Съдържание</a></nav></main></body></html>
+<div class="exercise"><h4>Упражнение 1</h4><p>Добавете команда Bell next и я тълкувайте като печатане на звънче.</p></div><div class="exercise"><h4>Упражнение 2</h4><p>Покажете, че Pure е единица за &gt;&gt;=.</p></div><nav class="pager" aria-label="Навигация между страници"><a class="prev" href="chapter-20.html"><small>Предишна</small>Глава 11. Монади</a><a class="next" href="chapter-adjunctions.html"><small>Следваща</small>Спрягания</a></nav></main></body></html>

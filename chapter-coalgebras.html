@@ -97,6 +97,6 @@ ana coalg x = Fix (fmap (ana coalg) (coalg x))
 <figure class="codeblock"><figcaption><span class="code-label">Пробвайте в GHCi</span>Haskell</figcaption><pre><code>hylo :: Functor f =&gt; (f b -&gt; b) -&gt; (a -&gt; f a) -&gt; a -&gt; b
 hylo alg coalg = alg . fmap (hylo alg coalg) . coalg</code></pre></figure>
 <h2>Терминална коалгебра от универсалност и като лимит</h2>
-<p>Терминалната коалгебра е лимит на все по-дълги наблюдения: първо едно, после две, после всички. Две състояния са еднакви, когато всичките им наблюдения съвпадат.</p>
+<p>Внимавайте: анаморфизмът по-горе връща <code>Fix f</code> само защото Haskell е мързелив. Категорийно терминалната коалгебра се записва <code>Nu f</code> и не е същият обект като началната алгебра <code>Fix f</code>, макар в Haskell двете да се пишат еднакво. Терминалната коалгебра е лимит на все по-дълги наблюдения: първо едно, после две, после всички. Две състояния са еднакви, когато всичките им наблюдения съвпадат.</p>
 <h2>Упражнения</h2>
-<div class="exercise"><p>Напишете коалгебра за числата на Фибоначи като поток.</p></div><div class="exercise"><p>Обяснете защо take е нужен при безкраен поток.</p></div></article></article><nav class="pager"><a href="index.html">Съдържание</a></nav></main></body></html>
+<div class="exercise"><p>Напишете коалгебра за числата на Фибоначи като поток.</p></div><div class="exercise"><p>Обяснете защо take е нужен при безкраен поток.</p></div></article></article><nav class="pager" aria-label="Навигация между страници"><a class="prev" href="chapter-algebras.html"><small>Предишна</small>Алгебри</a><a class="next" href="chapter-18.html"><small>Следваща</small>Глава 9. Ефекти</a></nav></main></body></html>

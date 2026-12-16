@@ -87,7 +87,7 @@ evalAlg (Add x y) = x + y</code></pre></figure>
 <h2>Категория на алгебрите</h2>
 <p>Хомоморфизмът между алгебри пази операцията: първо сгъвате, после превеждате, или обратно - резултатът е същият. Началната алгебра е тази, от която към всяка друга има точно една стрелка. Тя е самият рекурсивен тип с конструкторите си.</p>
 <h2>Лема на Ламбек и неподвижни точки</h2>
-<p>Структурата на началната алгебра е изоморфизъм: F (Fix F) и Fix F са едно и също. В Haskell това е newtype Fix f = Fix (f (Fix f)).</p>
+<p>Структурата на началната алгебра е изоморфизъм: стрелката <code>in : F (Fix F) -&gt; Fix F</code> има обратна, така че един слой и цялата структура се определят взаимно. Това е лемата на Ламбек. В Haskell това е newtype Fix f = Fix (f (Fix f)).</p>
 <figure class="codeblock"><figcaption><span class="code-label">Пробвайте в GHCi</span>Haskell</figcaption><pre><code>newtype Fix f = Fix (f (Fix f))
 
 λ :type Fix
@@ -103,4 +103,4 @@ cata alg (Fix x) = alg (fmap (cata alg) x)
 <h2>Начална алгебра от универсалност и като колимит</h2>
 <p>Началната алгебра се строи и като колимит на веригата от все по-дълбоки слоеве: празен слой, един слой, два слоя и така нататък. Всеки краен терм се появява на някой етап.</p>
 <h2>Упражнения</h2>
-<div class="exercise"><p>Напишете алгебра, която брои листата на ExprF.</p></div><div class="exercise"><p>Покажете, че дължината на списък е катаморфизъм.</p></div></article></article><nav class="pager"><a href="index.html">Съдържание</a></nav></main></body></html>
+<div class="exercise"><p>Напишете алгебра, която брои листата на ExprF.</p></div><div class="exercise"><p>Покажете, че дължината на списък е катаморфизъм.</p></div></article></article><nav class="pager" aria-label="Навигация между страници"><a class="prev" href="chapter-17.html"><small>Предишна</small>Глава 8. Рекурсия</a><a class="next" href="chapter-coalgebras.html"><small>Следваща</small>Коалгебри</a></nav></main></body></html>
