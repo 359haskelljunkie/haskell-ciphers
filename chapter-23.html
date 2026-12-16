@@ -175,6 +175,38 @@ fstEx = ExLens id id
 </tbody></table>
 <p>Главата започна с въпрос как се говори за всички обекти наведнъж. Отговорът е интегралният знак с условие: краят събира семействата, които стрелките не разкъсват, кокраят събира стойностите, които стрелките отъждествяват. Естествеността, конусът, композицията на мостове, тензорът на функторите и скритият остатък на лещата се оказаха един запис. Следващата глава взима профунктора и му добавя структура: модулите на Tambara са профунктори, които се държат добре спрямо тензор, и точно те ще дадат на лещата нейния трети, най-удобен за композиция запис.</p>
 
+<h2>Код: кокраят като скрит тип</h2>
+<p>Кокраят в Haskell най-често се появява като екзистенциален тип: вътре има някакъв тип, който отвън не се вижда. Конструкцията на Койонеда е точно това. Тя пази стойност от <code>f b</code> за скрит тип <code>b</code> заедно със стрелка <code>b -&gt; a</code>, която я превежда към видимия тип:</p>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ :set -XGADTs
+λ :{
+data Coyoneda f a where
+  Coyoneda :: (b -&gt; a) -&gt; f b -&gt; Coyoneda f a
+instance Functor (Coyoneda f) where
+  fmap g (Coyoneda h fb) = Coyoneda (g . h) fb
+liftCoyoneda :: f a -&gt; Coyoneda f a
+liftCoyoneda fa = Coyoneda id fa
+lowerCoyoneda :: Functor f =&gt; Coyoneda f a -&gt; f a
+lowerCoyoneda (Coyoneda h fb) = fmap h fb
+:}
+λ lowerCoyoneda (fmap (* 2) (liftCoyoneda [1, 2, 3]))
+[2,4,6]
+λ lowerCoyoneda (Coyoneda length [&quot;a&quot;, &quot;bc&quot;, &quot;def&quot;])
+[1,2,3]</code></pre></figure>
+<p>Забележете какво не се случва при <code>fmap</code>: списъкът вътре не се обхожда. Новата стрелка просто се композира със запазената, а работата се върши чак при <code>lowerCoyoneda</code>. Скритият тип <code>b</code> е променливата на кокрая, а отъждествяванията на коклина казват, че преместването на стрелка от едната страна на границата към другата не променя резултата.</p>
+<p>Същата форма има и конволюцията на Day, когато двата функтора са списъци. Скритите типове са типовете на елементите в двата списъка, а свалянето обратно е двойното обхождане:</p>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ :{
+data DayList a where
+  DayList :: [b] -&gt; [c] -&gt; (b -&gt; c -&gt; a) -&gt; DayList a
+lowerDayList :: DayList a -&gt; [a]
+lowerDayList (DayList bs cs h) = [h b c | b &lt;- bs, c &lt;- cs]
+:}
+λ lowerDayList (DayList [10, 20] [1, 2] (+))
+[11,12,21,22]
+λ lowerDayList (DayList [1] [2] (+))
+[3]
+λ lowerDayList (DayList [3] [0] (+))
+[3]</code></pre></figure>
+<p>Последните два реда показват защо кокраят не е просто сума. Двете представяния са различни като данни, но след свалянето дават един и същ резултат: кокраят отъждествява представяния, които се различават само по това къде минава границата между скрития тип и стрелката.</p>
 <h2><strong>Упражнения</strong></h2>
 <div class="exercise"><p><strong>Упражнение 1.</strong> За профунктора <code>Star f a b = a -&gt; f b</code>, където <code>f</code> е функтор от Глава 4, напишете инстанцията на <code>Profunctor</code> от главата и проверете двата закона за <code>dimap</code>. Направете същото за <code>Costar f a b = f a -&gt; b</code> и обяснете защо при единия <code>fmap</code> се прилага на изхода, а при другия на входа.</p></div>
 <div class="exercise"><p><strong>Упражнение 2.</strong> Нека категорията има два обекта <code>x</code> и <code>y</code> и една неидентична стрелка <code>f : x -&gt; y</code>. За профунктор <code>P</code> запишете условието на коклина и условието на клина само за тази стрелка и опишете кокрая и края като фактормножество и подмножество на произведение. Кои елементи се отъждествяват и кои семейства оцеляват?</p></div>
@@ -185,6 +217,7 @@ fstEx = ExLens id id
 <div class="exercise"><p><strong>Упражнение 7.</strong> От <code>ExLens s a</code> извлечете <code>get</code> и <code>set</code> като в главата и проверете трите закона на лещата от Глава 13 върху <code>fstEx</code> и стойността <code>(42, 7)</code>. После запишете лещата към втората компонента като <code>ExLens</code> и кажете кой е скритият остатък.</p></div>
 <div class="exercise"><p><strong>Упражнение 8.</strong> С формулите за непрекъснатост и Fubini начертайте сметката за асоциативността на композицията на профунктори: започнете от <code>∫<sup>y</sup> (∫<sup>x</sup> Q(a, x) × P(x, y)) × R(y, b)</code> и стигнете до двойния кокрай по <code>x</code> и <code>y</code> на <code>Q(a, x) × P(x, y) × R(y, b)</code>. На всяка стъпка кажете коя формула се прилага.</p></div>
 
+<div class="exercise"><p><strong>Упражнение 9.</strong> Проверете в GHCi, че <code>lowerCoyoneda (liftCoyoneda [1, 2, 3])</code> връща изходния списък, и че две последователни <code>fmap</code> върху <code>Coyoneda</code> дават същия резултат след сваляне като едно <code>fmap</code> с композицията. Кое отъждествяване на кокрая стои зад втората проверка?</p></div>
 <nav class="pager" aria-label="Навигация между страници"><a href="chapter-22.html"><small>Предишна</small>Глава 13. Комонади</a><a class="next" href="chapter-24.html"><small>Следваща</small>Глава 15. Tambara модули</a></nav>
 </article></main>
 <footer>Intus - <span style="font-size:.85em">haskell junkie</span></footer>

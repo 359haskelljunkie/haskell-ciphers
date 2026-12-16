@@ -150,6 +150,31 @@ Nothing</code></pre></figure>
 </tbody></table>
 <p>С това картината от Глава 11 се затваря. Монадата е моноид в ендофункторите, но и кръг през чужда категория, и двете описания казват едно: <code>pure</code> вкарва стойност в света на програмите, <code>join</code> изпълнява програма от програми, а законите гарантират, че заместването и оценяването не си пречат. Групата от Глава 7 пази обратимостта, монадата пази заместването. Следващата глава обръща кръга: <code>L ∘ R</code>, стойност в контекст, от който се изважда, вместо програма, която се изпълнява.</p>
 
+<h2>Код: единицата и коединицата върху конкретни стойности</h2>
+<p>Спрягането зад <code>Maybe</code> се вижда най-ясно, когато единицата и коединицата се напишат с имената им от Haskell. Единицата вкарва стойност като налична, коединицата слива два слоя наличност в един:</p>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ import Control.Monad (join, (&gt;=&gt;))
+λ let unit = Just
+λ let counit = join :: Maybe (Maybe Int) -&gt; Maybe Int
+λ counit (fmap unit (Just 42))
+Just 42
+λ counit (unit (Just 42))
+Just 42
+λ counit (fmap unit Nothing)
+Nothing</code></pre></figure>
+<p>Първите два реда са двете триъгълни тъждества, проверени върху една стойност: вкарването и последващото сливане не губят нищо, в който и ред да се срещнат. Третият ред показва границата на картината в Haskell: <code>Nothing</code> няма вътрешна стойност, която да се запази, и сливането честно връща <code>Nothing</code>.</p>
+<p>Същите закони за списъчната монада се проверяват наведнъж за няколко входа, вместо един по един:</p>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ [join (fmap pure xs) == xs | xs &lt;- [[1, 2], [], [3]]]
+[True,True,True]
+λ [join (pure xs) == xs | xs &lt;- [[1, 2], [], [3]]]
+[True,True,True]</code></pre></figure>
+<p>Тук <code>pure</code> е единицата, а <code>join</code> е обградената коединица. Двата списъка от <code>True</code> са двата закона за единицата от тази глава, преведени на проверим код.</p>
+<p>Накрая, композицията в категорията на Клайсли е обикновена функция в Haskell. Стрелка, която може да се провали, се композира с друга такава, без ръчно разглобяване на <code>Maybe</code>:</p>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">λ let half x = if even x then Just (x `div` 2) else Nothing
+λ (half &gt;=&gt; half) 84
+Just 21
+λ (half &gt;=&gt; half) 42
+Nothing</code></pre></figure>
+<p>При <code>84</code> двете половини успяват една след друга. При <code>42</code> първата половина дава <code>21</code>, втората се проваля и цялата композиция е <code>Nothing</code>. Това е композицията на Клайсли: провалът на една стрелка е провал на слепената стрелка.</p>
 <h2><strong>Упражнения</strong></h2>
 <div class="exercise"><p><strong>Упражнение 1.</strong> Нарисувайте стринг диаграма за второто триъгълно тъждество: правата линия е <code>L</code>, чашата и капачката са в другия ред. После го запишете като равенство на естествени трансформации с обграждане, по модела <code>fmap counit . unit = id</code> за първото.</p></div>
 <div class="exercise"><p><strong>Упражнение 2.</strong> За списъчната монада изчислете <code>join [[1, 2], [], [3]]</code> и <code>foldMap id [[1, 2], [], [3]]</code> и обяснете защо съвпадат. Коя е коединицата при моноида <code>(Int, (+), 0)</code> и какво дава тя върху <code>[20, 22]</code>?</p></div>
@@ -159,6 +184,7 @@ Nothing</code></pre></figure>
 <div class="exercise"><p><strong>Упражнение 6.</strong> С <code>StateT</code> и <code>MaybeT</code> от <code>transformers</code> запишете програма, която записва 99 в състоянието и после се проваля, в двата реда: <code>StateT Int Maybe</code> и <code>MaybeT (State Int)</code>. Какъв е резултатът при начално състояние 0 във всеки ред и кой ред отговаря на банковата сметка от Глава 11?</p></div>
 <div class="exercise"><p><strong>Упражнение 7.</strong> За монадата <code>Maybe</code> опишете свободната алгебра върху <code>Int</code> в категорията на Айленберг-Мур: носител и оценяване. После дайте алгебра, която не е свободна, и стрелка между двете, която пази оценяването. Къде в тази картина стои категорията на Клайсли?</p></div>
 
+<div class="exercise"><p><strong>Упражнение 8.</strong> Заменете <code>half</code> от главата с функция, която връща <code>Just (x - 1)</code> при положително <code>x</code> и <code>Nothing</code> иначе. Изчислете композицията ѝ със себе си върху <code>2</code>, <code>1</code> и <code>0</code>, първо на ръка, после в GHCi. Къде точно се проваля всяка от трите сметки?</p></div>
 <nav class="pager" aria-label="Навигация между страници"><a href="chapter-20.html"><small>Предишна</small>Глава 11. Монади</a><a class="next" href="chapter-22.html"><small>Следваща</small>Глава 13. Комонади</a></nav>
 </article></main>
 <footer>Intus - <span style="font-size:.85em">haskell junkie</span></footer>
